@@ -739,8 +739,8 @@ export function collectSDKInfo(share: Object): {
   if (process.env.externalApiPaths) {
     const externalApiPaths = path.resolve(process.env.externalApiPaths, '../');
     const externalInteropSDKBasePath = getStaticInteropSDKBasePath(externalApiPaths);
-    staticSDKGlueCodePath.add(path.resolve(externalInteropSDKBasePath, './bridge/api'));
-    staticSDKInteropDecl.add(path.resolve(externalInteropSDKBasePath, './declaration/api'));
+    staticSDKGlueCodePath.add(toUnixPath(path.resolve(externalInteropSDKBasePath, './bridge/api')));
+    staticSDKInteropDecl.add(toUnixPath(path.resolve(externalInteropSDKBasePath, './declaration/api')));
   }
 
   dynamicSDKPath.add(declarationsPath);

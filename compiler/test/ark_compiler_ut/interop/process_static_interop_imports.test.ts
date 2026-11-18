@@ -177,7 +177,9 @@ mocha.describe('process static interop imports tests', function() {
       'export { value, other };'
     ].join('\n'), ts.ScriptTarget.ES2021, true, ts.ScriptKind.ETS);
     const originalProcessTs: boolean = projectConfig.processTs;
+    const originalMixCompile: string | undefined = process.env.mixCompile;
     projectConfig.processTs = true;
+    process.env.mixCompile = 'true';
     resetReExportCheckLog();
     try {
       const result: ts.TransformationResult<ts.SourceFile> = ts.transform(sourceFile, [
@@ -195,6 +197,11 @@ mocha.describe('process static interop imports tests', function() {
       expect(reExportCheckLog.errors[0].message).to.include("'other' of lazy-import is re-export");
     } finally {
       projectConfig.processTs = originalProcessTs;
+      if (originalMixCompile === undefined) {
+        delete process.env.mixCompile;
+      } else {
+        process.env.mixCompile = originalMixCompile;
+      }
       resetReExportCheckLog();
     }
   });
