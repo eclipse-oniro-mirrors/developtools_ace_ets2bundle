@@ -50,9 +50,11 @@ export interface IntentLinkInfo extends IntentInfo {
 export interface IntentEntryInfo extends IntentInfo {
   abilityName: string;
   executeMode: number[];
+  cancellable?: boolean;
 }
 
 export interface IntentFunctionInfo extends IntentInfo {
+  cancellable?: boolean;
 }
 
 export interface IntentPageInfo extends IntentInfo {
@@ -117,6 +119,11 @@ function validateRequiredString(v: ts.Expression): boolean {
 
 function validateOptionalString(v: ts.Expression): boolean {
   return v !== undefined && v !== null && ts.isStringLiteral(v);
+}
+
+function validateOptionalBoolean(v: ts.Expression): boolean {
+  return v !== undefined && v !== null &&
+    (v.kind === ts.SyntaxKind.TrueKeyword || v.kind === ts.SyntaxKind.FalseKeyword);
 }
 
 function validateIcon(v: ts.Expression): boolean {
@@ -214,7 +221,7 @@ IntentLinkInfoChecker.nestedCheckers = new Map([['paramMappings', IntentLinkPara
 
 export const intentEntryInfoChecker: ParamChecker<IntentEntryInfo> = new ParamChecker<IntentEntryInfo>();
 intentEntryInfoChecker.requiredFields = [...BASE_REQUIRED as Array<keyof IntentEntryInfo>, 'abilityName', 'executeMode'];
-intentEntryInfoChecker.allowFields = new Set<keyof IntentEntryInfo>([...BASE_ALLOW as Array<keyof IntentEntryInfo>, 'abilityName', 'executeMode', 'permissions']);
+intentEntryInfoChecker.allowFields = new Set<keyof IntentEntryInfo>([...BASE_ALLOW as Array<keyof IntentEntryInfo>, 'abilityName', 'executeMode', 'permissions', 'cancellable']);
 intentEntryInfoChecker.paramValidators = {
   example: validateOptionalString,
   result: validateParameters,
@@ -222,6 +229,7 @@ intentEntryInfoChecker.paramValidators = {
   icon: validateIcon,
   keywords: validateKeywords,
   permissions: validateKeywords,
+  cancellable: validateOptionalBoolean,
   schema: validateOptionalString,
   abilityName: validateRequiredString,
   displayDescription: validateRequiredString,
@@ -249,7 +257,8 @@ export const intentMethodInfoChecker: ParamChecker<IntentFunctionInfo> = new Par
 intentMethodInfoChecker.requiredFields = [...BASE_REQUIRED as Array<keyof IntentFunctionInfo>];
 intentMethodInfoChecker.allowFields = new Set<keyof IntentFunctionInfo>([
   ...BASE_ALLOW as Array<keyof IntentFunctionInfo>,
-  'permissions'
+  'permissions',
+  'cancellable'
 ]);
 
 intentMethodInfoChecker.paramValidators = {
@@ -259,6 +268,7 @@ intentMethodInfoChecker.paramValidators = {
   icon: validateIcon,
   keywords: validateKeywords,
   permissions: validateKeywords,
+  cancellable: validateOptionalBoolean,
   schema: validateOptionalString,
   intentName: validateRequiredString,
   domain: validateRequiredString,
