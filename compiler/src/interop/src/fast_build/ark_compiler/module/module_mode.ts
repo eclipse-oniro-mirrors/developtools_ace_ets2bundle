@@ -317,6 +317,9 @@ export class ModuleMode extends CommonMode {
     } else if (this.projectConfig.pkgContextInfo) {
       compileContextInfo.pkgContextInfo = this.projectConfig.pkgContextInfo;
     }
+    if (this.projectConfig.compileShared && this.projectConfig.deduplicateHar) {
+      compileContextInfo.deduplicatedHarInfo = this.projectConfig.deduplicatedHarInfo;
+    }
     // The bundleType is 'shared' in cross-app hsp.
     if (this.projectConfig.bundleType === 'shared' || this.projectConfig.bundleType === 'appPlugin' ||
       this.projectConfig.bundleType === 'appService'
