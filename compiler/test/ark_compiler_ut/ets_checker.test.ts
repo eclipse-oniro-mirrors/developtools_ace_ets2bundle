@@ -942,7 +942,9 @@ function snapshotProjectConfig(): void {
     compileHar: projectConfig.compileHar,
     compileShared: projectConfig.compileShared,
     hotReload: projectConfig.hotReload,
-    xtsMode: projectConfig.xtsMode
+    xtsMode: projectConfig.xtsMode,
+    isCrossplatform: projectConfig.isCrossplatform,
+    arkUIXSdkRootPath: projectConfig.arkUIXSdkRootPath
   };
 }
 
@@ -951,6 +953,8 @@ function quarantineProjectConfig(): void {
   projectConfig.compileShared = false;
   projectConfig.hotReload = false;
   projectConfig.xtsMode = false;
+  projectConfig.isCrossplatform = false;
+  projectConfig.arkUIXSdkRootPath = undefined;
 }
 
 function restoreProjectConfig(): void {
@@ -959,9 +963,19 @@ function restoreProjectConfig(): void {
   projectConfig.compileShared = savedExternalApiConfig.compileShared as never;
   projectConfig.hotReload = savedExternalApiConfig.hotReload as never;
   projectConfig.xtsMode = savedExternalApiConfig.xtsMode as never;
+  projectConfig.isCrossplatform = savedExternalApiConfig.isCrossplatform as never;
+  projectConfig.arkUIXSdkRootPath = savedExternalApiConfig.arkUIXSdkRootPath as never;
 }
 
 function runResolveCase(
+  externalApiPaths: string[] | undefined,
+  ...modules: Array<ts.ResolvedModuleFull & { originalPath?: string }>
+): Array<ts.ResolvedModuleFull | null> {
+  return runResolveCaseFrom('/project/src/main/ets/Index.ets', externalApiPaths, ...modules);
+}
+
+function runResolveCaseFrom(
+  containingFile: string,
   externalApiPaths: string[] | undefined,
   ...modules: Array<ts.ResolvedModuleFull & { originalPath?: string }>
 ): Array<ts.ResolvedModuleFull | null> {
@@ -973,7 +987,7 @@ function runResolveCase(
   });
   return resolveModuleNamesIsolated(
     modules.map((unused: ts.ResolvedModuleFull, idx: number): string => `lib${idx}`),
-    '/project/src/main/ets/Index.ets'
+    containingFile
   ) as Array<ts.ResolvedModuleFull | null>;
 }
 
@@ -1042,6 +1056,30 @@ mocha.describe('function resolveModuleNames externalApiPaths filtering', () => {
     const result = runResolveCase(['/sdk/external/'],
       makeResolvedModule('/sdk/external/api/lib.d.ts'));
     expect(result).to.deep.equal([null]);
+  });
+  mocha.it('1-13: should pass through when the containingFile is already inside the externalApiPath', () => {
+    const mod = makeResolvedModule('/sdk/external/api/lib.d.ts', '/sdk/external/api/lib.d.ts');
+    expect(runResolveCaseFrom('/sdk/external/api/entry.d.ts', ['/sdk/external'], mod)).to.deep.equal([mod]);
+  });
+  mocha.it('1-14: should pass through an outside target when the containingFile is inside the externalApiPath', () => {
+    const mod = makeResolvedModule('/project/oh_modules/lib/lib.d.ts');
+    expect(runResolveCaseFrom('/sdk/external/api/entry.d.ts', ['/sdk/external'], mod)).to.deep.equal([mod]);
+  });
+  mocha.it('1-15: should still filter when the containingFile only shares a string prefix with the externalApiPath', () => {
+    const result = runResolveCaseFrom('/sdk/externalbackup/entry.d.ts', ['/sdk/external'],
+      makeResolvedModule('/sdk/external/api/lib.d.ts'));
+    expect(result).to.deep.equal([null]);
+  });
+  mocha.it('1-16: should filter arkui-x sdk paths when the containingFile is outside the externalApiPath', () => {
+    projectConfig.isCrossplatform = true;
+    projectConfig.arkUIXSdkRootPath = '/arkuix/sdk';
+    const result = runResolveCase(['/arkuix/sdk'],
+      makeResolvedModule('/arkuix/sdk/openharmony/ets/api/lib.d.ts'));
+    expect(result).to.deep.equal([null]);
+  });
+  mocha.it('1-17: should pass through when the containingFile is under a different externalApiPath than the target', () => {
+    const mod = makeResolvedModule('/sdk/arkuix/api/lib.d.ts', '/sdk/arkuix/api/lib.d.ts');
+    expect(runResolveCaseFrom('/sdk/hms/entry.d.ts', ['/sdk/hms', '/sdk/arkuix'], mod)).to.deep.equal([mod]);
   });
 });
 
