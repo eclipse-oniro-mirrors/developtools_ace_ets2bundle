@@ -14,6 +14,7 @@
  */
 
 import ts from 'typescript';
+import { getUIExpressionFacts, getUISemantics, UIExpressionFact, uiNodeKey } from './ui_snapshot/snapshot_store';
 const path = require('path');
 
 import {
@@ -99,6 +100,7 @@ import {
 } from './validate_ui_syntax';
 import { updateConstructor } from './process_component_constructor';
 import {
+  useUISemanticSnapshots,
   LogType,
   LogInfo,
   componentInfo,
@@ -1127,6 +1129,9 @@ function manageLocalStorageComponents(node: ts.CallExpression, argumentsArray: t
 }
 
 export function isLocalStorageParameter(node: ts.CallExpression): boolean {
+  if (useUISemanticSnapshots()) {
+    return !!(getUIExpressionFacts(node) & UIExpressionFact.StorageParameter);
+  }
   const checker: ts.TypeChecker | undefined = CurrentProcessFile.getChecker();
   const resolvedSignature = checker?.getResolvedSignature ?
     checker.getResolvedSignature(node) : undefined;
@@ -1247,6 +1252,9 @@ function isForbiddenUseStateType(typeNode: ts.TypeNode): boolean {
 }
 
 export function isSimpleType(typeNode: ts.TypeNode, program: ts.Program, log?: LogInfo[]): boolean {
+  if (useUISemanticSnapshots()) {
+    return isSimpleTypeSemantic(typeNode);
+  }
   typeNode = typeNode || ts.factory.createKeywordTypeNode(ts.SyntaxKind.AnyKeyword);
   let checker: ts.TypeChecker;
   if (globalProgram.program) {
@@ -1259,6 +1267,24 @@ export function isSimpleType(typeNode: ts.TypeNode, program: ts.Program, log?: L
   return getDeclarationType(typeNode, checker, log);
 }
 
+function isSimpleTypeSemantic(typeNode: ts.TypeNode | undefined): boolean {
+  if (!typeNode || typeNode.kind === ts.SyntaxKind.AnyKeyword) {
+    return false;
+  }
+  if (simpleTypes.has(typeNode.kind)) {
+    return true;
+  }
+  if (ts.isTypeReferenceNode(typeNode) && ts.isIdentifier(typeNode.typeName) &&
+    enumCollection.has(typeNode.typeName.escapedText.toString())) {
+    return true;
+  }
+  const result: boolean | undefined = getUISemantics(typeNode)?.simpleStateTypes.get(uiNodeKey(typeNode));
+  if (result === undefined) {
+    throw new Error('UI state type was not prepared: ' + typeNode.getSourceFile()?.fileName + ':' + typeNode.pos);
+  }
+  return result;
+}
+
 function getDeclarationType(typeNode: ts.TypeNode, checker: ts.TypeChecker, log: LogInfo[]): boolean {
   if (simpleTypes.has(typeNode.kind)) {
     return true;
@@ -1267,6 +1293,47 @@ function getDeclarationType(typeNode: ts.TypeNode, checker: ts.TypeChecker, log:
     enumCollection.has(typeNode.typeName.escapedText.toString())) {
     return true;
   }
+  if (!checker) {
+    return false;
+  }
+  const type: ts.Type | ts.Type[] = findNonNullType(checker.getTypeFromTypeNode(typeNode));
+  if (!Array.isArray(type)) {
+    /* Enum */
+    if (type.flags & (32 | 1024)) {
+      return true;
+    }
+    if (type.types && type.types.length) {
+      const types = type.types;
+      let referenceType: boolean = false;
+      for (let i = 0; i < types.length; i++) {
+        referenceType = referenceType || !isBasicType(types[i].flags);
+      }
+      return !referenceType;
+    }
+    return false;
+  }
+  for (let i = 0; i < type.length; i++) {
+    if (isBasicType(type[i].flags)) {
+      continue;
+    }
+    if (type[i].types && type[i].types.length) {
+      const types = type[i].types;
+      let referenceType: boolean = false;
+      for (let j = 0; j < types.length; j++) {
+        referenceType = referenceType || !isBasicType(types[j].flags);
+      }
+      if (!referenceType) {
+        continue;
+      }
+    }
+    return false;
+  }
+  return true;
+}
+
+// Only checker-derived facts belong in the snapshot. File-local enum collection
+// shortcuts are deliberately evaluated by isSimpleType at the original stage.
+export function resolveUISimpleStateType(typeNode: ts.TypeNode, checker: ts.TypeChecker): boolean {
   if (!checker) {
     return false;
   }
@@ -1537,13 +1604,48 @@ function updateSynchedPropertyNesedObjectPU(nameIdentifier: ts.Identifier,
 }
 
 // check @ObjectLink type Non basic types and @Observedv2.
-function checkObjectLinkType(typeNode: ts.TypeNode): boolean {
+export function checkObjectLinkType(typeNode: ts.TypeNode): boolean {
+  if (useUISemanticSnapshots()) {
+    return checkObjectLinkTypeSemantic(typeNode);
+  }
   const checker: ts.TypeChecker | undefined = CurrentProcessFile.getChecker();
   if (!checker) {
     return false;
   }
   const isPropertyDeclaration: boolean = typeNode.parent && ts.isPropertyDeclaration(typeNode.parent);
   if (!isPropertyDeclaration) {
+    return false;
+  }
+  const type: ts.Type | ts.Type[] = findNonNullType(checker.getTypeFromTypeNode(typeNode));
+  if (Array.isArray(type)) {
+    let res = true;
+    for (let i = 0; i < type.length; i++) {
+      if (type[i].types && type[i].types.length) {
+        res = res && checkTypes(type[i]);
+      } else {
+        res = res && (!(isObservedV2(type[i]) || isAllowedTypeForBasic(type[i].flags) || isFunctionType(type[i])));
+      }
+    }
+    return res;
+  }
+  if (type.types && type.types.length) {
+    return checkTypes(type);
+  } else {
+    return !(isObservedV2(type) || isAllowedTypeForBasic(type.flags) || isFunctionType(type));
+  }
+}
+
+function checkObjectLinkTypeSemantic(typeNode: ts.TypeNode): boolean {
+  const result: boolean | undefined = getUISemantics(typeNode)?.objectLinkTypes.get(uiNodeKey(typeNode));
+  if (result === undefined) {
+    throw new Error('UI ObjectLink type was not prepared: ' + typeNode.getSourceFile()?.fileName + ':' + typeNode.pos);
+  }
+  return result;
+}
+
+export function resolveUIObjectLinkType(typeNode: ts.TypeNode, checker: ts.TypeChecker | undefined): boolean {
+  const isPropertyDeclaration: boolean = typeNode.parent && ts.isPropertyDeclaration(typeNode.parent);
+  if (!isPropertyDeclaration || !checker) {
     return false;
   }
   const type: ts.Type | ts.Type[] = findNonNullType(checker.getTypeFromTypeNode(typeNode));

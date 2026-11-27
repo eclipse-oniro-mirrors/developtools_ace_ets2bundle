@@ -14,28 +14,13 @@
  */
 import ts from 'typescript';
 import { projectConfig } from '../../main';
-import { FileUISemantics, getUISemantics, uiNodeKey } from './semantic_snapshot';
+import { FileUISemantics, getUIBuilderReceiver, hasDollarReference, setUIExpressionFact, UIBuilderReceiver,
+  UIBuilderReceiverKind, UIExpressionFact, uiNodeKey } from './snapshot_store';
+export { getUIExpressionFacts, hasDollarReference, isUIParameterReference, setUIExpressionFact, UIBuilderReceiver,
+  UIExpressionFact } from './snapshot_store';
+export type { UIBuilderReceiverKind } from './snapshot_store';
 import { BUILDER_TYPE, WRAPPEDBUILDER_CLASS, MUTABLEBUILDER_CLASS } from '../pre_define';
-import { CurrentProcessFile, findNonNullType, hasInitialRenderCondition } from '../utils';
-import { useUISemanticSnapshots } from './context';
-
-export const UIExpressionFact = {
-  Const: 1, Enum: 2, SimpleProperty: 4, BuilderType: 8, StorageParameter: 16,
-  UnresolvedDollar: 32, ForbiddenV2: 64, ApiAvailable: 128
-} as const;
-
-export function getUIExpressionFacts(node: ts.Node): number {
-  const snapshot = getUISemantics(node);
-  if (!snapshot?.validationPrepared || ts.getOriginalNode(node).pos < 0) {
-    throw new Error('UI expression semantics were not prepared: ' + node.getSourceFile()?.fileName + ':' + node.pos);
-  }
-  return snapshot.expressionFacts.get(uiNodeKey(node)) || 0;
-}
-
-export function setUIExpressionFact(snapshot: FileUISemantics, node: ts.Node, fact: number): void {
-  const key = uiNodeKey(node);
-  snapshot.expressionFacts.set(key, (snapshot.expressionFacts.get(key) || 0) | fact);
-}
+import { useUISemanticSnapshots, CurrentProcessFile, findNonNullType, hasInitialRenderCondition } from '../utils';
 
 function prepareIdentifier(node: ts.Identifier, checker: ts.TypeChecker, snapshot: FileUISemantics): void {
   const collectConst = hasInitialRenderCondition();
@@ -81,13 +66,6 @@ function prepareProperty(node: ts.PropertyAccessExpression, checker: ts.TypeChec
   }
 }
 
-export function hasDollarReference(expression: ts.Expression): boolean {
-  if (ts.isPropertyAccessExpression(expression)) {
-    expression = expression.name;
-  }
-  return ts.isIdentifier(expression) && expression.getText().startsWith('$');
-}
-
 function prepareBuilderCall(node: ts.Node, checker: ts.TypeChecker, snapshot: FileUISemantics): void {
   if (!ts.isExpressionStatement(node) ||
     !(ts.isCallExpression(node.expression) || ts.isEtsComponentExpression(node.expression))) {
@@ -128,16 +106,6 @@ export function prepareUIExpressionNode(node: ts.Node, checker: ts.TypeChecker, 
   prepareUnresolvedDollar(node, checker, snapshot);
 }
 
-export function isUIParameterReference(node: ts.Identifier, parameter: ts.ParameterDeclaration): boolean {
-  getUIExpressionFacts(node);
-  const reference = getUISemantics(node).parameterReferences.get(uiNodeKey(node));
-  return !!reference && reference.key === uiNodeKey(parameter) &&
-    reference.fileName === ts.getOriginalNode(parameter).getSourceFile().fileName;
-}
-
-export const UIBuilderReceiver = { Other: 0, Wrapped: 1, Mutable: 2 } as const;
-export type UIBuilderReceiverKind = typeof UIBuilderReceiver[keyof typeof UIBuilderReceiver];
-
 export function resolveUIBuilderReceiver(node: ts.PropertyAccessExpression,
   checker: ts.TypeChecker | undefined): UIBuilderReceiverKind {
   if (!checker) {
@@ -159,9 +127,5 @@ export function consumeUIBuilderReceiver(node: ts.PropertyAccessExpression): UIB
   if (!useUISemanticSnapshots()) {
     return resolveUIBuilderReceiver(node, CurrentProcessFile.getChecker());
   }
-  const result: UIBuilderReceiverKind | undefined = getUISemantics(node)?.builderReceivers.get(uiNodeKey(node));
-  if (result === undefined) {
-    throw new Error('UI Builder receiver was not prepared: ' + node.getSourceFile()?.fileName + ':' + node.pos);
-  }
-  return result;
+  return getUIBuilderReceiver(node);
 }

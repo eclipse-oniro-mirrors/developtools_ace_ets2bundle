@@ -14,6 +14,8 @@
  */
 
 import ts from 'typescript';
+import * as env from './parse_env_decorators';
+import { parseMonitorDecorators } from './parse_monitor_decorators';
 import path from 'path';
 import fs from 'fs';
 import { fileInfoCache } from './file_info_cache';
@@ -117,9 +119,8 @@ import {
   storedFileInfo,
   ExtendResult,
   CurrentProcessFile,
+  useUISemanticSnapshots,
   getOriginPropertyType,
-  isIdentifierConst,
-  isArrayEqualIgnoreOrder,
   findBuilderDecorator as findBuilderDecoratorOf,
   parseBuilderDecoratorOptions,
   BuilderDecoratorOptions
@@ -222,43 +223,44 @@ const classVariables: Map<string, string[]> = new Map();
 const classGetters: Map<string, string[]> = new Map();
 const classComputedGetters: Map<string, string[]> = new Map();
 
-const envSupportClass: string = 'WindowSizeLayoutBreakpointInfo';
-const sizeInVPClass: string = 'SizeInVP';
-const sizeClass: string = 'Size';
-const uiEnvWindowAvoidAreaInfoPXClass: string = 'UIEnvWindowAvoidAreaInfoPX';
-const uiEnvWindowAvoidAreaInfoVPClass: string = 'UIEnvWindowAvoidAreaInfoVP';
-const envPrimitiveNumberType: string = 'number';
-const envPrimitiveBooleanType: string = 'boolean';
-
 export let stmgmtWhiteList: Set<string> = new Set();
 
-const SYSTEM_PROPERTIES: string = 'SystemProperties';
-const WRITABLE_SYSTEMENV: string = 'WritableEnvKey';
-const READONLY_SYSTEMENV: string = 'ReadonlyEnvKey';
+interface PreparedValidationRules {
+  checker: ts.TypeChecker;
+}
 
-const envSupportArg: string = 'SystemProperties.BREAK_POINT';
-const envWindowAvoidArea: string = 'SystemProperties.WINDOW_AVOID_AREA';
-const envWindowAvoidAreaPx: string = 'SystemProperties.WINDOW_AVOID_AREA_PX';
-const envWindowSize: string = 'SystemProperties.WINDOW_SIZE';
-const envWindowSizePx: string = 'SystemProperties.WINDOW_SIZE_PX';
+let activeValidation: PreparedValidationRules | undefined;
 
-const envIsFocused: string = 'SystemProperties.WINDOW_IS_FOCUSED';
-const envIsHighlighted: string = 'SystemProperties.WINDOW_IS_HIGHLIGHTED';
-const systemDensity: string = 'SystemProperties.WINDOW_SYSTEM_DENSITY';
-const systemDisplayId: string = 'SystemProperties.WINDOW_DISPLAY_ID';
+function getValidationChecker(): ts.TypeChecker | undefined {
+  if (useUISemanticSnapshots() && activeValidation?.checker) {
+    return activeValidation.checker;
+  }
+  return CurrentProcessFile.getChecker();
+}
 
-const envAllowTypesAndArgs: Map<string, Array<string>> = new Map([
-  [envSupportClass, [envSupportArg]],
-  [uiEnvWindowAvoidAreaInfoVPClass, [envWindowAvoidArea]],
-  [uiEnvWindowAvoidAreaInfoPXClass, [envWindowAvoidAreaPx]],
-  [sizeInVPClass, [envWindowSize]],
-  [sizeClass, [envWindowSizePx]],
-  [envPrimitiveNumberType, [systemDisplayId, systemDensity]],
-  [envPrimitiveBooleanType, [envIsFocused, envIsHighlighted]]
-]);
+export function withPreparedValidation<T>(rules: PreparedValidationRules, validate: () => T): T {
+  const prior = activeValidation;
+  activeValidation = rules;
+  try {
+    return validate();
+  } finally {
+    activeValidation = prior;
+  }
+}
 
-const CUSTOM_ENV_KEY: string = 'CustomEnvKey';
-const CREATE: string = 'create';
+export function validatePreparedUIComponents(source: string, content: string, filePath: string, fileQuery: string,
+  sourceFile: ts.SourceFile, preparation: UIValidationPreparation, log: LogInfo[]): void {
+  componentCollection = new ComponentCollection();
+  readStmgmtWhiteList();
+  const res: LogInfo[] = checkComponentDecorator(source, filePath, fileQuery, sourceFile, preparation);
+  if (res) {
+    log.push(...res);
+  }
+  const allComponentNames: Set<string> =
+    new Set([...INNER_COMPONENT_NAMES, ...componentCollection.customComponents]);
+  checkUISyntax(filePath, allComponentNames, content, log, sourceFile, fileQuery);
+  componentCollection.customComponents.forEach(item => componentInfo.componentNames.add(item));
+}
 
 export function validateUISyntax(source: string, content: string, filePath: string,
   fileQuery: string, sourceFile: ts.SourceFile = null): LogInfo[] {
@@ -285,7 +287,7 @@ export function validateUISyntax(source: string, content: string, filePath: stri
 }
 
 function checkComponentDecorator(source: string, filePath: string,
-  fileQuery: string, sourceFile: ts.SourceFile | null): LogInfo[] | null {
+  fileQuery: string, sourceFile: ts.SourceFile | null, preparation?: UIValidationPreparation): LogInfo[] | null {
   const log: LogInfo[] = [];
   if (!sourceFile) {
     sourceFile = ts.createSourceFile(filePath, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.ETS);
@@ -317,6 +319,10 @@ function checkComponentDecorator(source: string, filePath: string,
         }
       }
     });
+    if (preparation) {
+      preparation.entry = { ...result, diagnosticIndex: log.length };
+      return log.length ? log : null;
+    }
     if (process.env.compileTool === 'rollup') {
       if (result.entryCount > 0) {
         storedFileInfo.wholeFileInfo[filePath].hasEntry = true;
@@ -349,7 +355,7 @@ function validateStructSpec(item: ts.StructDeclaration, result: DecoratorResult,
   }
 }
 
-function validateEntryAndPreviewCount(result: DecoratorResult, fileQuery: string,
+export function validateEntryAndPreviewCount(result: DecoratorResult, fileQuery: string,
   fileName: string, isPreview: boolean, checkEntry: boolean, log: LogInfo[]): void {
   if (result.previewCount > 10 && (fileQuery === '?entry' || process.env.watchMode === 'true')) {
     log.push({
@@ -574,6 +580,9 @@ function visitAllNode(node: ts.Node, sourceFileNode: ts.SourceFile, allComponent
     const structInfo: StructInfo = processStructComponentV2.getOrCreateStructInfo(structName);
     if (structInfo.isComponentV2) {
       processStructComponentV2.parseComponentProperty(node, structInfo, log, sourceFileNode);
+      if (useUISemanticSnapshots() && activeValidation?.checker) {
+        validateComponentV2Semantics(node, structInfo, activeValidation);
+      }
       isComponentV2 = true;
     } else {
       collectComponentProps(node, structInfo);
@@ -669,7 +678,7 @@ function validatePropertyInStruct(structContext: boolean, decoratorNode: ts.Iden
     }
     const classResult: ClassDecoratorResult = new ClassDecoratorResult();
     const propertyNode: ts.PropertyDeclaration = getPropertyNodeByDecorator(decoratorNode);
-    const checker: ts.TypeChecker | undefined = CurrentProcessFile.getChecker();
+    const checker: ts.TypeChecker | undefined = getValidationChecker();
     if (propertyNode && propertyNode.type && checker) {
       validatePropertyType(propertyNode.type, classResult);
     }
@@ -700,7 +709,7 @@ function validatePropertyType(node: ts.TypeNode, classResult: ClassDecoratorResu
     });
   }
   if (ts.isTypeReferenceNode(node) && node.typeName) {
-    const checker: ts.TypeChecker | undefined = CurrentProcessFile.getChecker();
+    const checker: ts.TypeChecker | undefined = getValidationChecker();
     const typeNode: ts.Type = checker?.getTypeAtLocation(node.typeName);
     parsePropertyType(typeNode, classResult);
   }
@@ -1063,7 +1072,7 @@ const monitorDecorators: string[] = [constantDefine.SYNC_MONITOR, constantDefine
 
 function validTypeCallback(node: ts.Identifier): boolean {
   let isSdkPath: boolean = true;
-  const checker: ts.TypeChecker | undefined = CurrentProcessFile.getChecker();
+  const checker: ts.TypeChecker | undefined = getValidationChecker();
   if (checker && process.env.compileTool === 'rollup') {
     const symbolObj: ts.Symbol = getSymbolIfAliased(node);
     const fileName: string = symbolObj?.valueDeclaration?.getSourceFile()?.fileName;
@@ -1125,6 +1134,10 @@ function validateMemberInClass(isObservedClass: boolean, decoratorName: string, 
 
 function checkMonitorDecorators(parentCallExpression: ts.CallExpression, sourceFileNode: ts.SourceFile,
   log: LogInfo[], classNode: ts.ClassDeclaration | ts.StructDeclaration, isMonitor: boolean): void {
+  if (useUISemanticSnapshots() && activeValidation?.checker) {
+    log.push(...parseMonitorDecorators(parentCallExpression, sourceFileNode, classNode, isMonitor, activeValidation.checker));
+    return;
+  }
   if (!parentCallExpression.arguments || !parentCallExpression.arguments.length) {
     return;
   }
@@ -1934,8 +1947,8 @@ function validateMutilObserved(node: ts.ClassDeclaration, classResult: ClassDeco
 
 function parseInheritClass(node: ts.ClassDeclaration, childClassResult: ClassDecoratorResult,
   sourceFileNode: ts.SourceFile, log: LogInfo[]): void {
-    const checker: ts.TypeChecker | undefined = CurrentProcessFile.getChecker();
-    if (checker && process.env.compileTool === 'rollup' && node.heritageClauses) {
+  const checker: ts.TypeChecker | undefined = getValidationChecker();
+  if (checker && process.env.compileTool === 'rollup' && node.heritageClauses) {
     for (const heritageClause of node.heritageClauses) {
       if (heritageClause.token === ts.SyntaxKind.ExtendsKeyword && heritageClause.types &&
         heritageClause.types.length) {
@@ -1946,7 +1959,12 @@ function parseInheritClass(node: ts.ClassDeclaration, childClassResult: ClassDec
 }
 
 function getClassNode(parentType: ts.Node, childClassResult: ClassDecoratorResult,
-  childClass: ts.ClassDeclaration, sourceFileNode: ts.SourceFile, log: LogInfo[]): void {
+  childClass: ts.ClassDeclaration, sourceFileNode: ts.SourceFile, log: LogInfo[],
+  visited: Set<ts.Node> | undefined = useUISemanticSnapshots() && activeValidation?.checker ? new Set() : undefined): void {
+  if (visited?.has(parentType)) {
+    return;
+  }
+  visited?.add(parentType);
   const symbol: ts.Symbol = parentType && getSymbolIfAliased(parentType);
   if (symbol && symbol.valueDeclaration) {
     if (ts.isClassDeclaration(symbol.valueDeclaration)) {
@@ -1954,7 +1972,7 @@ function getClassNode(parentType: ts.Node, childClassResult: ClassDecoratorResul
       return;
     }
     if (ts.isPropertyAssignment(symbol.valueDeclaration)) {
-      getClassNode(symbol.valueDeclaration.initializer, childClassResult, childClass, sourceFileNode, log);
+      getClassNode(symbol.valueDeclaration.initializer, childClassResult, childClass, sourceFileNode, log, visited);
       return;
     }
     if (ts.isShorthandPropertyAssignment(symbol.valueDeclaration)) {
@@ -1966,7 +1984,7 @@ function getClassNode(parentType: ts.Node, childClassResult: ClassDecoratorResul
 
 function parseShorthandPropertyForClass(node: ts.ShorthandPropertyAssignment, childClassResult: ClassDecoratorResult,
   childClass: ts.ClassDeclaration, sourceFileNode: ts.SourceFile, log: LogInfo[]): void {
-  const checker: ts.TypeChecker | undefined = CurrentProcessFile.getChecker();
+  const checker: ts.TypeChecker | undefined = getValidationChecker();
   const shortSymbol: ts.Symbol = checker?.getShorthandAssignmentValueSymbol(node);
   if (shortSymbol && shortSymbol.valueDeclaration && ts.isClassDeclaration(shortSymbol.valueDeclaration)) {
     validateInheritClassDecorator(shortSymbol.valueDeclaration, childClassResult, childClass, sourceFileNode, log);
@@ -1974,7 +1992,7 @@ function parseShorthandPropertyForClass(node: ts.ShorthandPropertyAssignment, ch
 }
 
 export function getSymbolIfAliased(node: ts.Node): ts.Symbol {
-  const checker: ts.TypeChecker | undefined = CurrentProcessFile.getChecker();
+  const checker: ts.TypeChecker | undefined = getValidationChecker();
   const symbol: ts.Symbol = checker?.getSymbolAtLocation(node);
   if (symbol && (symbol.getFlags() & ts.SymbolFlags.Alias) !== 0) {
     return checker?.getAliasedSymbol(symbol);
@@ -2680,23 +2698,11 @@ function checkEnvDecorator(node: ts.StructDeclaration, recordRequire: RecordRequ
       pos: item.getStart()
     });
   }
-  const propertyType: ts.Type | undefined = CurrentProcessFile.getChecker()?.getTypeAtLocation?.(item);
-  if (!propertyType) {
+  if (useUISemanticSnapshots() && activeValidation?.checker) {
+    env.parseEnvDecoratorV1(item, activeValidation.checker);
     return;
   }
-  const envTypeName: EnvTypeName = { currentTypeName: '', envArgStatus: ENV_ARG_STATUS.SYSTEM_PROPERTIES };
-  recordRequire.envDecorator && preCheckEnvDecoratorArg(recordRequire.envDecorator, envTypeName);
-  if (envTypeName.envArgStatus === ENV_ARG_STATUS.WRITABLE_SYSTEM_ENV ||
-    envTypeName.envArgStatus === ENV_ARG_STATUS.READONLY_SYSTEM_ENV
-  ) {
-    checkNonSystemEnvDecoratorExp(recordRequire.envDecorator, item.type);
-    return;
-  }
-  if (!checkEnvType(propertyType, envTypeName)) {
-    validateEnvType(item);
-  } else if (recordRequire.envDecorator) {
-    checkEnvDecoratorExp(recordRequire.envDecorator, envTypeName.currentTypeName);
-  }
+  env.parseEnvDecoratorV1(item, CurrentProcessFile.getChecker(), recordRequire.envDecorator);
 }
 
 function checkCustomEnvDecorator(node: ts.StructDeclaration, recordRequire: RecordRequire,
@@ -2714,249 +2720,19 @@ function checkCustomEnvDecorator(node: ts.StructDeclaration, recordRequire: Reco
       pos: item.getStart()
     });
   }
-  const customEnvTypeNames: CustomEnvTypeName = { currentTypeNames: [] };
-  checkCustomEnvType(item.type, customEnvTypeNames);
+  if (useUISemanticSnapshots() && activeValidation?.checker) {
+    env.parseCustomEnvDecoratorV2(item, activeValidation.checker);
+    return;
+  }
+  const customEnvTypeNames: env.CustomEnvTypeName = { currentTypeNames: [] };
+  env.checkCustomEnvType(item.type, customEnvTypeNames);
   if (recordRequire.customEnvDecorator) {
     checkCustomEnvDecoratorExp(recordRequire.customEnvDecorator, customEnvTypeNames.currentTypeNames);
   }
 }
 
-export interface CustomEnvTypeName {
-  currentTypeNames: string[]
-}
-
-export function checkCustomEnvType(
-  propertyTypeNode: ts.TypeNode | undefined,
-  customEnvTypeName: CustomEnvTypeName
-): void {
-  if (!propertyTypeNode) {
-    return;
-  }
-  const result: string[] = [];
-  if (!ts.isUnionTypeNode(propertyTypeNode)) {
-    result.push(propertyTypeNode.getText());
-    customEnvTypeName.currentTypeNames = result;
-    return;
-  }
-  result.push(...collectUnionTypes(propertyTypeNode));
-  customEnvTypeName.currentTypeNames = result;
-}
-
-export function checkCustomEnvDecoratorExp(
-  node: ts.Decorator,
-  currentTypeNames: string[]
-): void {
-  const checker: ts.TypeChecker | undefined = CurrentProcessFile.getChecker();
-  if (!checker || !node.expression || !ts.isCallExpression(node.expression) ||
-    !node.expression.arguments || !node.expression.arguments.length) {
-    return;
-  }
-  const customEnvArg: ts.Expression = node.expression.arguments[0];
-  if (ts.isIdentifier(customEnvArg)) {
-    checkCustomEnvIdentifierType(
-      customEnvArg,
-      checker,
-      currentTypeNames
-    );
-    return;
-  }
-  if (!ts.isCallExpression(customEnvArg) ||
-    !ts.isPropertyAccessExpression(customEnvArg.expression)) {
-    validateInvalidCustomEnvCreation(customEnvArg);
-    return;
-  }
-  const TEMP_PROPERTYACCESS: ts.PropertyAccessExpression = customEnvArg.expression;
-  const shouldContinue: boolean = validateCustomEnvPropertyAccess(TEMP_PROPERTYACCESS, customEnvArg);
-  if (!shouldContinue) {
-    return;
-  }
-  if (!customEnvArg.typeArguments ||
-    !customEnvArg.typeArguments.length) {
-    validateInvalidCustomEnvCreation(customEnvArg);
-    return;
-  }
-  const TEMP_REFERENCE_NODE: ts.TypeNode = customEnvArg.typeArguments[0];
-  const TYPE_NAMES: string[] = [];
-  if (!ts.isUnionTypeNode(TEMP_REFERENCE_NODE)) {
-    TYPE_NAMES.push(TEMP_REFERENCE_NODE.getText());
-  } else {
-    TYPE_NAMES.push(...collectUnionTypes(TEMP_REFERENCE_NODE));
-  }
-  (!isArrayEqualIgnoreOrder(TYPE_NAMES, currentTypeNames)) &&
-    validateCustomEnvArgType(customEnvArg);
-}
-
-function checkCustomEnvInitializer(
-  initializer: ts.Expression,
-  currentTypeNames: string[],
-  customEnvArg: ts.Identifier
-): void {
-  let shouldContinue: boolean = true;
-  if (!ts.isCallExpression(initializer) ||
-    !ts.isPropertyAccessExpression(initializer.expression) ||
-    !initializer.typeArguments ||
-    !initializer.typeArguments.length) {
-    validateInvalidCustomEnvCreation(customEnvArg);
-    return;
-  }
-  const TEMP_PROPERTYACCESS: ts.PropertyAccessExpression = initializer.expression;
-  shouldContinue = validateCustomEnvPropertyAccess(TEMP_PROPERTYACCESS, customEnvArg);
-  if (!shouldContinue) {
-    return;
-  }
-  const TEMP_REFERENCE_NODE: ts.TypeNode = initializer.typeArguments[0];
-  const TYPE_NAMES: string[] = [];
-  if (!ts.isUnionTypeNode(TEMP_REFERENCE_NODE)) {
-    TYPE_NAMES.push(TEMP_REFERENCE_NODE.getText());
-  } else {
-    TYPE_NAMES.push(...collectUnionTypes(TEMP_REFERENCE_NODE));
-  }
-  (!isArrayEqualIgnoreOrder(TYPE_NAMES, currentTypeNames)) &&
-    validateCustomEnvArgType(customEnvArg);
-}
-
-function validateCustomEnvPropertyAccess(
-  tempPropertyAccess: ts.PropertyAccessExpression,
-  customEnvArg: ts.Expression
-): boolean {
-  if (!ts.isIdentifier(tempPropertyAccess.expression) || !ts.isIdentifier(tempPropertyAccess.name) ||
-tempPropertyAccess.expression.escapedText.toString() !== CUSTOM_ENV_KEY ||
-tempPropertyAccess.name.escapedText.toString() !== CREATE) {
-  validateInvalidCustomEnvCreation(customEnvArg);
-  return false;
-}
-return true;
-}
-
-function checkCustomEnvIdentifierType(
-  customEnvArg: ts.Identifier,
-  checker: ts.TypeChecker,
-  currentTypeNames: string[]
-): void {
-  const symbol: ts.Symbol | undefined = checker.getSymbolAtLocation(customEnvArg);
-  if (!symbol) {
-    validateInvalidCustomEnvCreation(customEnvArg);
-    return;
-  }
-  const variableDecl: ts.VariableDeclaration | undefined =
-    isIdentifierConst(customEnvArg, checker);
-  if (!variableDecl || !variableDecl.initializer) {
-    validateInvalidCustomEnvCreation(customEnvArg);
-    return;
-  }
-  const variableInitializer: ts.Expression = variableDecl.initializer;
-  checkCustomEnvInitializer(variableInitializer, currentTypeNames, customEnvArg);
-}
-
-function validateCustomEnvArgType(
-  customEnvArg: ts.Expression,
-  isEnv: boolean = false
-): void {
-  const CURRENT_DECORATORNAME: string = isEnv ? COMPONENT_ENV_DECORATOR : COMPONENT_CUSTOM_ENV_DECORATOR;
-  transformLog.errors.push({
-    type: LogType.ERROR,
-    code: '10905381',
-    message: `The type of the property decorated with '${CURRENT_DECORATORNAME}' must be consistent with the generic type of the key.`,
-    pos: customEnvArg.getStart()
-  });
-}
-
-function validateInvalidCustomEnvCreation(
-  customEnvArg: ts.Expression
-): void {
-  transformLog.errors.push({
-    type: LogType.ERROR,
-    code: '10905382',
-    message: `Invalid key for '@CustomEnv', '@CustomEnv' key must be global const and created from CustomEnvKey.create<T>().`,
-    pos: customEnvArg.getStart()
-  });
-}
-
-export function preCheckEnvDecoratorArg(
-  node: ts.Decorator,
-  envTypeName: EnvTypeName
-): void {
-  if (!node.expression || !ts.isCallExpression(node.expression) ||
-    !node.expression.arguments || !node.expression.arguments.length) {
-    return;
-  }
-  const envExp: ts.Expression = node.expression.arguments[0];
-  if (!ts.isPropertyAccessExpression(envExp) ||
-    !ts.isIdentifier(envExp.expression) ||
-    !ts.isIdentifier(envExp.name)) {
-    return;
-  }
-  const EXPRESSION_NAME: string = envExp.expression.text;
-  if (EXPRESSION_NAME === SYSTEM_PROPERTIES) {
-    envTypeName.envArgStatus = ENV_ARG_STATUS.SYSTEM_PROPERTIES;
-  } else if (EXPRESSION_NAME === WRITABLE_SYSTEMENV) {
-    envTypeName.envArgStatus = ENV_ARG_STATUS.WRITABLE_SYSTEM_ENV;
-  } else if (EXPRESSION_NAME === READONLY_SYSTEMENV) {
-    envTypeName.envArgStatus = ENV_ARG_STATUS.READONLY_SYSTEM_ENV;
-  }
-}
-
-export function checkNonSystemEnvDecoratorExp(
-  node: ts.Decorator,
-  propertyTypeNode: ts.TypeNode | undefined
-): void {
-  const checker: ts.TypeChecker | undefined = CurrentProcessFile.getChecker();
-  if (!propertyTypeNode || !checker || !node.expression ||
-    !ts.isCallExpression(node.expression) ||
-    !node.expression.arguments || !node.expression.arguments.length) {
-    return;
-  }
-  const envExp: ts.Expression = node.expression.arguments[0];
-  if (!ts.isPropertyAccessExpression(envExp) ||
-    !ts.isIdentifier(envExp.expression) ||
-    !ts.isIdentifier(envExp.name)) {
-    return;
-  }
-  const NAME_SYMBOL: ts.Symbol | undefined = checker.getSymbolAtLocation(envExp.name);
-  if (!NAME_SYMBOL) {
-    validateCustomEnvArgType(envExp, true);
-    return;
-  }
-  const ARG_TYPES: string[] = findPropertyDeclTypeArg(NAME_SYMBOL);
-  const PROPERTY_TYPES: string[] = [];
-  if (!ts.isUnionTypeNode(propertyTypeNode)) {
-    PROPERTY_TYPES.push(propertyTypeNode.getText());
-  } else {
-    PROPERTY_TYPES.push(...collectUnionTypes(propertyTypeNode));
-  }
-  if (isArrayEqualIgnoreOrder(ARG_TYPES, PROPERTY_TYPES)) {
-    return;
-  }
-  validateCustomEnvArgType(envExp, true);
-}
-
-function findPropertyDeclTypeArg(
-  symbol: ts.Symbol
-): string[] {
-  const decls: ts.Declaration[] | undefined = symbol.getDeclarations();
-  if (!decls || !decls.length || !ts.isPropertyDeclaration(decls[0]) ||
-    !ts.isTypeReferenceNode(decls[0].type)) {
-    return [];
-  }
-  const CURRENT_TYPE: ts.TypeReferenceNode = decls[0].type;
-  if (!CURRENT_TYPE.typeArguments || !CURRENT_TYPE.typeArguments.length) {
-    return [];
-  }
-  if (!ts.isUnionTypeNode(CURRENT_TYPE.typeArguments[0])) {
-    return [CURRENT_TYPE.typeArguments[0].getText()];
-  }
-  return collectUnionTypes(CURRENT_TYPE.typeArguments[0]);
-}
-
-function collectUnionTypes(
-  unionType: ts.UnionTypeNode
-): string[] {
-  const result: string[] = [];
-  unionType.types.forEach(typeNode => {
-    result.push(typeNode.getText());
-  });
-  return result;
-}
+export type { CustomEnvTypeName } from './parse_env_decorators';
+export { checkCustomEnvType, preCheckEnvDecoratorArg, validateEnvDecoratorExp, validateEnvType } from './parse_env_decorators';
 
 export const enum ENV_ARG_STATUS {
   SYSTEM_PROPERTIES,
@@ -2964,110 +2740,25 @@ export const enum ENV_ARG_STATUS {
   READONLY_SYSTEM_ENV
 };
 
-export function checkEnvDecoratorExp(node: ts.Decorator, currentTypeName: string): void {
-  const checker: ts.TypeChecker | undefined = CurrentProcessFile.getChecker();
-  if (!checker || !node.expression || !ts.isCallExpression(node.expression) ||
-    !node.expression.arguments || !node.expression.arguments.length) {
-    return;
-  }
-  const envExp: ts.Expression = node.expression.arguments[0];
-  if (!ts.isPropertyAccessExpression(envExp) ||
-    !ts.isIdentifier(envExp.expression) ||
-    !isIdentifierHasEnumDecl(envExp.expression, checker) ||
-    !ts.isIdentifier(envExp.name)) {
-    validateEnvDecoratorExp(envExp, currentTypeName);
-    return;
-  }
-  const argText: string = envExp.getText();
-  if (!envAllowTypesAndArgs.has(currentTypeName)) {
-    return;
-  }
-  if (!envAllowTypesAndArgs.get(currentTypeName)?.includes(argText)) {
-    validateEnvDecoratorExp(envExp, currentTypeName);
-  }
-}
-
-export function validateEnvDecoratorExp(node: ts.Expression, currentTypeName: string): void {
-  const trueArgs: Array<string> | undefined = envAllowTypesAndArgs.get(currentTypeName);
-  if (trueArgs === undefined || trueArgs.length === 0) {
-    return;
-  }
-  const acceptArgStr: string = trueArgs.join(', ');
-  transformLog.errors.push({
-    type: LogType.ERROR,
-    code: '10905368',
-    message: `Invalid parameter. State variables decorated with '@Env' of type '${currentTypeName}' can only accept ${acceptArgStr}.`,
-    pos: node.getStart()
-  });
-}
-
-function isIdentifierHasEnumDecl(
-  identifier: ts.Identifier,
-  checker: ts.TypeChecker
-): boolean {
-  const symbol = checker.getSymbolAtLocation(identifier);
-  if (!symbol) {
-    return false;
-  }
-  const declarations = symbol.getDeclarations() || [];
-  const hasEnumDeclaration: boolean = declarations.some(decl => ts.isEnumDeclaration(decl));
-  return hasEnumDeclaration;
-}
-
 export interface EnvTypeName {
   currentTypeName: string;
   envArgStatus: ENV_ARG_STATUS;
 }
 
-export function checkEnvType(propertyType: ts.Type, envTypeName: EnvTypeName): boolean {
-  if (!propertyType) {
-    return false;
-  }
-  const symbol = propertyType.getSymbol();
-  const checker: ts.TypeChecker | undefined = CurrentProcessFile.getChecker();
-  if (!checker) {
-    return false;
-  }
-  const typeName = checker.typeToString(propertyType);
-  if (envAllowTypesAndArgs.has(typeName)) {
-    envTypeName.currentTypeName = typeName;
-    return true;
-  }
-  if (['string', 'number', 'boolean'].includes(typeName)) {
-    return false;
-  }
-  if (symbol.declarations && symbol.declarations.some(declaration => ts.isTypeAliasDeclaration(declaration))) {
-    const typeAliasDeclaration = symbol.declarations.find(ts.isTypeAliasDeclaration);
-    if (typeAliasDeclaration) {
-      const aliasType = checker.getTypeAtLocation(typeAliasDeclaration);
-      return checkEnvType(aliasType, envTypeName);
-    }
-  }
-  if (propertyType.isClassOrInterface()) {
-    const typeName = checker.typeToString(propertyType);
-    if (envAllowTypesAndArgs.has(typeName)) {
-      envTypeName.currentTypeName = typeName;
-      return true;
-    }
-    const baseTypes = checker.getBaseTypes(propertyType);
-    for (const baseType of baseTypes) {
-      const checkBaseType = checkEnvType(baseType, envTypeName);
-      if (checkBaseType) {
-        return true;
-      }
-    }
-  }
-  return false;
+export function checkCustomEnvDecoratorExp(node: ts.Decorator, currentTypeNames: string[]): void {
+  env.checkCustomEnvDecoratorExp(node, currentTypeNames, CurrentProcessFile.getChecker());
 }
 
-export function validateEnvType(item: ts.PropertyDeclaration): void {
-  transformLog.errors.push({
-    type: LogType.ERROR,
-    code: '10905251',
-    message: `The '@Env' decorator can only decorate 'WindowSizeLayoutBreakpointInfo', 'SizeInVP', 'Size', ` +
-      `'UIEnvWindowAvoidAreaInfoPX', 'UIEnvWindowAvoidAreaInfoVP' classes or their child classes.`,
-    pos: item.getStart()
-  });
+export function checkNonSystemEnvDecoratorExp(node: ts.Decorator, propertyTypeNode: ts.TypeNode | undefined): void {
+  env.checkNonSystemEnvDecoratorExp(node, propertyTypeNode, CurrentProcessFile.getChecker());
+}
+
+export function checkEnvDecoratorExp(node: ts.Decorator, currentTypeName: string): void {
+  env.checkEnvDecoratorExp(node, currentTypeName, CurrentProcessFile.getChecker());
+}
+
+export function checkEnvType(propertyType: ts.Type, envTypeName: EnvTypeName): boolean {
+  return !!propertyType && env.checkEnvType(propertyType, envTypeName, CurrentProcessFile.getChecker());
 }
 
 function collectionStates(node: ts.Decorator, decorator: string, name: string,
@@ -3447,7 +3138,7 @@ function checkComponentV1Reuse(methodNode: ts.MethodDeclaration): boolean {
 function checkParamsMethod(
   node: ts.MethodDeclaration
 ): boolean {
-  const checker: ts.TypeChecker | undefined = CurrentProcessFile.getChecker();
+  const checker: ts.TypeChecker | undefined = getValidationChecker();
   if (!node.parameters || !node.parameters.length || node.parameters.length > 1 || !checker) {
     return false;
   }
@@ -3503,4 +3194,61 @@ export function resetValidateUiSyntax(): void {
   sourcemapNamesCollection.clear();
   originalImportNamesMap.clear();
   stmgmtWhiteList.clear();
+}
+
+export interface UIValidationPreparation {
+  share?: object;
+  getModuleInfo?: () => object;
+  skipUIValidation?: boolean;
+  checker: ts.TypeChecker;
+  entry?: { entryCount: number; previewCount: number; diagnosticIndex: number };
+}
+
+export function getUIValidationCollections(): Record<string, Map<string, unknown> | Set<string>> {
+  return {
+    observedClassCollection, enumCollection, classMethodCollection, dollarCollection, propertyCollection,
+    stateCollection, linkCollection, propCollection, regularCollection, storagePropCollection,
+    storageLinkCollection, provideCollection, consumeCollection, objectLinkCollection,
+    builderParamObjectCollection, localStorageLinkCollection, localStoragePropCollection,
+    builderParamInitialization, propInitialization, regularInitialization, stateInitialization,
+    provideInitialization, privateCollection, regularStaticCollection, envCollection, customEnvCollection,
+    isStaticViewCollection, useOSFiles, sourcemapNamesCollection, originalImportNamesMap, classTraceVariables,
+    classVariables, classGetters, classComputedGetters
+  };
+}
+
+export function replaceUIComponentCollection(value: ComponentCollection): void {
+  componentCollection = value;
+}
+
+export function replaceUIValidationWhiteList(value: Set<string>): void {
+  stmgmtWhiteList = value;
+}
+
+export function validateComputedGetter(member: ts.ClassElement, log: LogInfo[], checker: ts.TypeChecker): void {
+  if (!ts.isGetAccessor(member) || !member.name || !ts.isIdentifier(member.name) ||
+    !member.modifiers?.some(modifier => ts.isDecorator(modifier) && ts.isIdentifier(modifier.expression) &&
+      modifier.expression.text === constantDefine.COMPUTED)) {
+    return;
+  }
+  const symbol: ts.Symbol | undefined = checker.getSymbolAtLocation(member.name);
+  for (const declaration of symbol?.declarations || []) {
+    logMessageCollection.checkComputedGetter(symbol, declaration, log);
+  }
+}
+
+function validateComponentV2Semantics(node: ts.StructDeclaration, structInfo: StructInfo, rules: PreparedValidationRules): void {
+  const { checker } = rules;
+  node.members.forEach(member => {
+    validateComputedGetter(member, transformLog.errors, checker);
+    if (ts.isPropertyDeclaration(member)) {
+      const name: string = member.name.getText();
+      if (structInfo.envDecoratorSet.has(name)) {
+        env.parseEnvDecoratorV2(member, checker, transformLog.errors);
+      }
+      if (structInfo.customEnvDecoratorSet.has(name)) {
+        env.parseCustomEnvDecoratorV2(member, checker);
+      }
+    }
+  });
 }

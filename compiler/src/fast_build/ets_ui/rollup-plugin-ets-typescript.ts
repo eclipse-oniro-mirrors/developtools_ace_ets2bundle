@@ -1,3 +1,5 @@
+/* eslint-disable complexity */
+/* eslint-disable max-lines-per-function */
 /*
  * Copyright (c) 2023-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -21,8 +23,14 @@ import fs from 'fs';
 import { createFilter } from '@rollup/pluginutils';
 import MagicString from 'magic-string';
 import nodeEvents from 'node:events';
+import { withUIProgram, withoutUIChecker, getUIProgram } from '../../ui_snapshot/checker_scope';
+import { createUITemporaryProgram } from '../../ui_snapshot/temporary_program';
+import { getUISemantics, prepareUISemantics, deleteUISemantics, resetUISemantics } from '../../ui_snapshot/prepare_file_snapshot';
+import { prepareUISyntaxSnapshot, restoreUISyntaxSnapshot } from '../../ui_snapshot/syntax_validation_snapshot';
+import { prepareUIValidation } from '../../ui_snapshot/collect_validation_facts';
 
 import {
+  useUISemanticSnapshots,
   LogInfo,
   componentInfo,
   emitLogInfo,
@@ -55,6 +63,8 @@ import {
   resetValidateUiSyntax
 } from '../../validate_ui_syntax';
 import {
+  clearUIStyleBlocks,
+  releaseUITransformContext,
   processUISyntax,
   resetLog,
   transformLog,
@@ -139,6 +149,7 @@ import {
   getCheckerlessKitResolver,
   getCheckerlessLazyImportResolver,
   isEarlyReleaseCheckerEnabled,
+  preprocessSourceFileForCheckerlessImport,
   registerCheckerlessImportHooks,
   resetCheckerlessImportTransform
 } from '../../checkerless_import_transform';
@@ -273,11 +284,21 @@ export function etsTransform() {
       shouldDisable = shouldDisable || checkRelateToConstEnum(options.id);
       if (!shouldDisable) {
         storedFileInfo.collectCachedFiles(fileName);
+        if (useUISemanticSnapshots() && !obfuscationConfigChanged) {
+          deleteUISemantics(fileName);
+        }
       }
       stopEvent(eventEtsShouldInvalidCache);
       return shouldDisable || obfuscationConfigChanged;
     },
-    buildEnd(): void {
+    buildEnd(error?: Error): void {
+      if (useUISemanticSnapshots()) {
+        resetUISemantics();
+        releaseUITransformContext();
+        if (error) {
+          parseIntent.clear();
+        }
+      }
       const fileToDelete: string[] = Array.from(CreateProgramMoment.deleteFileCollect);
       globalProgram.program.deleteProgramSourceFiles(fileToDelete);
       CreateProgramMoment.resetDeleteFiles();
@@ -343,6 +364,9 @@ export function etsTransform() {
       }
       shouldDisableCache = false;
       this.cache.set('disableCacheOptions', disableCacheOptions);
+      if (useUISemanticSnapshots() || this.cache.get('earlyReleaseChecker') === true) {
+        this.cache.set('earlyReleaseChecker', useUISemanticSnapshots());
+      }
       this.cache.set('lastResourcesArr', new Set(storedFileInfo.resourcesArr));
       storedFileInfo.resourcesForFiles.forEach((value, key) => {
         storedFileInfo.lastResourcesForFiles.set(key, value);
@@ -364,6 +388,7 @@ export function etsTransform() {
       resetEtsTransform();
       resetProcessComponentMember();
       resetProcessUiSyntax();
+      resetUISemantics();
       resetUtils();
       resetValidateUiSyntax();
       resetObfuscation();
@@ -403,6 +428,10 @@ function judgeCacheShouldDisabled(): void {
     }
     storedFileInfo.judgeShouldHaveEntryFiles(abilityPagesFullPath);
   }
+  // Invalidate the incremental cache once when the early-release-checker mode
+  // toggles, so cached transform results never mix across modes.
+  shouldDisableCache = shouldDisableCache ||
+    (this.cache.get('earlyReleaseChecker') === true) !== useUISemanticSnapshots();
 }
 
 
@@ -533,6 +562,11 @@ async function transform(code: string, id: string) {
   const useCheckerlessImportTransform: boolean = isEarlyReleaseCheckerEnabled(this.share.projectConfig);
   let tsProgram: ts.Program = globalProgram.program;
   let targetSourceFile: ts.SourceFile | undefined = tsProgram.getSourceFile(id);
+
+  if (useUISemanticSnapshots()) {
+    return transformWithUISemanticSnapshot.call(this, code, id, tsProgram, targetSourceFile,
+      eventEtsTransformForEsmodule, logger, hvigorLogger, useCheckerlessImportTransform);
+  }
 
   // createProgram from the file which does not have corresponding ast from ets-checker's program
   // by those following cases:
@@ -683,6 +717,154 @@ async function transform(code: string, id: string) {
   return result;
 }
 
+function transformWithUISemanticSnapshot(code: string, id: string, tsProgram: ts.Program, targetSourceFile: ts.SourceFile | undefined,
+  eventEtsTransformForEsmodule: CompileEvent, logger: Object, hvigorLogger: Object | undefined,
+  useCheckerlessImportTransform: boolean) {
+  const transformSource = () => {
+    setPkgNameForFile(this.getModuleInfo(id));
+    const metaInfo: Object = this.getModuleInfo(id).meta;
+    ProjectCollections.projectWhiteListManager?.setCurrentCollector(id);
+    const eventValidateEts = createAndStartEvent(eventEtsTransformForEsmodule, 'validateEts');
+    validateEts(code, id, this.getModuleInfo(id).isEntry, logger, targetSourceFile, hvigorLogger, metaInfo);
+    stopEvent(eventValidateEts);
+    const emitResult: EmitResult = { outputText: '', sourceMapText: '' };
+    const writeFile: ts.WriteFileCallback = (fileName: string, data: string) => {
+      if (/.map$/.test(fileName)) {
+        emitResult.sourceMapText = data;
+      } else {
+        emitResult.outputText = data;
+      }
+    };
+
+    // close `noEmit` to make invoking emit() effective.
+    tsProgram.getCompilerOptions().noEmit = false;
+    const lazyImportOptions: LazyImportOptions = {
+      autoLazyImport: this.share.projectConfig?.autoLazyImport ?? false,
+      reExportCheckMode: this.share.projectConfig?.reExportCheckMode ?? reExportNoCheckMode,
+      autoLazyFilter: this.share.projectConfig?.autoLazyFilter ?? {}
+    };
+    // use `try finally` to restore `noEmit` when error thrown by `processUISyntax` in preview mode
+    const eventShouldEmitJs = createAndStartEvent(eventEtsTransformForEsmodule, 'shouldEmitJs');
+    const shouldEmitJsFlag: boolean = getShouldEmitJs(projectConfig.shouldEmitJs, targetSourceFile, id);
+    shouldEmitJsFlagMap.set(id, shouldEmitJsFlag);
+    stopEvent(eventShouldEmitJs);
+    let transformResult: ts.TransformationResult<ts.SourceFile> = null;
+    try {
+      const eventTsProgramEmit = createAndStartEvent(eventEtsTransformForEsmodule, 'tsProgramEmit');
+      const recordInfo = MemoryMonitor.recordStage(MemoryDefine.GLOBAL_PROGRAM_UI_KIT);
+      if (projectConfig.useArkoala) {
+        tsProgram = getArkoalaTsProgram(tsProgram);
+        targetSourceFile = tsProgram.getSourceFile(id);
+      }
+      const importPathExpandChecker: ts.TypeChecker | undefined = useCheckerlessImportTransform ?
+        undefined : CurrentProcessFile.getChecker();
+      const importPathExpandDataSource = useCheckerlessImportTransform ?
+        getCheckerlessImportPathExpandDataSource() : undefined;
+      const kitResolver = getCheckerlessKitResolver();
+      const lazyResolver = getCheckerlessLazyImportResolver();
+      if (shouldEmitJsFlag) {
+        const eventEmit = createAndStartEvent(eventTsProgramEmit, 'emit');
+        const uiKitrecordInfo = MemoryMonitor.recordStage(MemoryDefine.GLOBAL_PROGRAM_UI_KIT);
+        const [captureSourceFile, restoreSourceFile] = createSourceFileReturnTransformers();
+        tsProgram.emit(targetSourceFile, writeFile, undefined, undefined,
+          {
+            before: [
+              processUISyntax(null, false, eventEmit, id, this.share, metaInfo),
+              expandAllImportPaths(importPathExpandChecker, this, eventEmit, importPathExpandDataSource),
+              captureSourceFile,
+              processKitImport(id, metaInfo, eventEmit, kitResolver),
+              processLazyImport(metaInfo, eventEmit, lazyImportOptions, lazyResolver),
+              collectModuleSourceFile(id, metaInfo, eventEmit),
+              restoreSourceFile,
+              collectReservedNameForObf(this.share.arkProjectConfig?.obfuscationMergedObConfig,
+                shouldETSOrTSFileTransformToJSWithoutRemove(id, projectConfig, metaInfo), eventEmit)
+            ]
+          }
+        );
+        MemoryMonitor.stopRecordStage(uiKitrecordInfo);
+        stopEvent(eventEmit);
+      } else {
+        const uiKitrecordInfo = MemoryMonitor.recordStage(MemoryDefine.GLOBAL_PROGRAM_UI_KIT);
+        const eventTransformNodes = createAndStartEvent(eventTsProgramEmit, 'transformNodes');
+        const emitResolver: ts.EmitResolver | undefined = CurrentProcessFile.getChecker()?.getEmitResolver(outFile(tsProgram.getCompilerOptions()) ?
+          undefined : targetSourceFile, undefined);
+        transformResult = ts.transformNodes(emitResolver, tsProgram.getEmitHost?.(), ts.factory,
+          tsProgram.getCompilerOptions(), [targetSourceFile],
+          [processUISyntax(null, false, eventTransformNodes, id, this.share, metaInfo),
+            expandAllImportPaths(importPathExpandChecker, this, eventTransformNodes, importPathExpandDataSource),
+            processKitImport(id, metaInfo, eventTransformNodes, kitResolver),
+            processLazyImport(metaInfo, eventTransformNodes, lazyImportOptions, lazyResolver),
+            collectModuleSourceFile(id, metaInfo, eventTransformNodes),
+            collectReservedNameForObf(this.share.arkProjectConfig?.obfuscationMergedObConfig,
+              shouldETSOrTSFileTransformToJSWithoutRemove(id, projectConfig, metaInfo), eventTransformNodes)], false);
+        stopEvent(eventTransformNodes);
+        MemoryMonitor.stopRecordStage(uiKitrecordInfo);
+      }
+      stopEvent(eventTsProgramEmit);
+      MemoryMonitor.stopRecordStage(recordInfo);
+    } finally {
+      // restore `noEmit` to prevent tsc's watchService emitting automatically.
+      tsProgram.getCompilerOptions().noEmit = true;
+    }
+    const eventmemoryUtils = createAndStartEvent(eventEtsTransformForEsmodule, 'TSMemoryUtilsGC');
+    ts.MemoryUtils.tryGC();
+    stopEvent(eventmemoryUtils);
+    resetCollection();
+    processStructComponentV2.resetStructMapInEts();
+    if (((transformLog && transformLog.errors.length) || (kitTransformLog && kitTransformLog.errors.length)) &&
+      !projectConfig.ignoreWarning) {
+      emitLogInfo(logger, getTransformLog(kitTransformLog), true, id);
+      emitLogInfo(logger, getTransformLog(transformLog), true, id, hvigorLogger);
+      resetLog();
+      resetKitImportLog();
+    }
+
+    const result = shouldEmitJsFlag ? {
+      code: emitResult.outputText,
+      // Use magicString to generate sourceMap because of Typescript do not emit sourceMap in some cases
+      map: emitResult.sourceMapText ? JSON.parse(emitResult.sourceMapText) : new MagicString(code).generateMap(),
+      meta: {
+        shouldEmitJs: true
+      }
+    } : switchTsAst ? {
+      meta: {
+        tsAst: transformResult.transformed[0]
+      }
+    } : printSourceFile(transformResult.transformed[0], eventEtsTransformForEsmodule);
+
+    stopEvent(eventEtsTransformForEsmodule);
+    return result;
+  };
+
+  let temporary: ts.Program | undefined;
+  try {
+    if (!targetSourceFile || !getUISemantics(targetSourceFile)) {
+      temporary = createUITemporaryProgram(id, targetSourceFile?.text ?? code, tsProgram, compilerHost ?? getCompilerHost());
+      tsProgram = temporary;
+      targetSourceFile = tsProgram.getSourceFile(id);
+      if (!targetSourceFile) {
+        throw new Error('Temporary UI Program did not load: ' + id);
+      }
+      collectAllFiles(tsProgram, undefined, undefined, this.share);
+      preprocessSourceFileForCheckerlessImport(tsProgram, targetSourceFile);
+      const meta = this.getModuleInfo(id).meta;
+      prepareUISemantics(targetSourceFile, CurrentProcessFile.getChecker(tsProgram), prepareUIValidation,
+        source => prepareUISyntaxSnapshot(source, tsProgram, () => meta, this.share));
+    }
+    return withUIProgram(tsProgram, transformSource);
+  } catch (error) {
+    clearUIStyleBlocks();
+    resetCollection();
+    processStructComponentV2.resetStructMapInEts();
+    throw error;
+  } finally {
+    deleteUISemantics(id);
+    releaseUITransformContext();
+    transformLog.sourceFile = undefined;
+    temporary?.releaseTypeChecker();
+  }
+}
+
 async function processNoTargetSourceFile(id: string, code: string, parentEvent?: CompileEvent): Promise<void> {
   const eventNoSourceFileRebuildProgram = createAndStartEvent(parentEvent, 'noSourceFileRebuildProgram');
   if (storedFileInfo.isFirstBuild && storedFileInfo.changeFiles.length) {
@@ -792,6 +974,17 @@ function setPkgNameForFile(moduleInfo: Object): void {
 
 function validateEts(code: string, id: string, isEntry: boolean, logger: Object, sourceFile: ts.SourceFile, 
   hvigorLogger: Object | undefined = undefined, metaInfo: Object = undefined): void {
+  if (useUISemanticSnapshots()) {
+    if (/\.ets$/.test(id)) {
+      clearCollection();
+    }
+    const fileQuery = isEntry && !abilityPagesFullPath.has(path.resolve(id).toLowerCase()) ? '?entry' : '';
+    const log = withoutUIChecker(() => restoreUISyntaxSnapshot(sourceFile, getUIProgram() ?? globalProgram.program, fileQuery));
+    if (log.length && !projectConfig.ignoreWarning) {
+      emitLogInfo(logger, log, true, id, hvigorLogger);
+    }
+    return;
+  }
   if (/\.ets$/.test(id)) {
     clearCollection();
     const fileQuery: string = isEntry && !abilityPagesFullPath.has(path.resolve(id).toLowerCase()) ? '?entry' : '';

@@ -1,3 +1,4 @@
+/* eslint-disable max-lines-per-function */
 /*
  * Copyright (c) 2022 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -64,6 +65,7 @@ import {
 } from './component_map';
 import { logger } from './compile_info';
 import {
+  useUISemanticSnapshots,
   hasDecorator,
   isString,
   generateSourceFilesInHar,
@@ -857,7 +859,7 @@ let mixCompile: boolean = false;
 let skipArkTSLinter: boolean = false;
 export let maxMemoryInServiceChecker: number = 0;
 export function serviceChecker(rootFileNames: string[], newLogger: Object = null, resolveModulePaths: string[] = null,
-  parentEvent?: CompileEvent, rollupShareObject?: Object): void {
+  parentEvent?: CompileEvent, rollupShareObject?: Object, prepareSnapshots?: (program: ts.Program) => void): void {
   fastBuildLogger = newLogger;
   let cacheFile: string = null;
   tsImportSendable = rollupShareObject?.projectConfig.tsImportSendable;
@@ -932,6 +934,14 @@ export function serviceChecker(rootFileNames: string[], newLogger: Object = null
     }
   }
 
+  if (prepareSnapshots) {
+    globalProgram.program.releaseTypeChecker();
+    const allowGC: boolean = global && global.gc && typeof global.gc === 'function';
+    if (allowGC) {
+      global.gc();
+    }
+    prepareSnapshots(globalProgram.program);
+  }
   maxMemoryInServiceChecker = process.memoryUsage().heapUsed;
   // Release the typeChecker early and perform GC in the following scenarios:
   // In memory-priority mode or default mode, when the preview mode is disabled in a full compilation scenario, 
@@ -939,6 +949,10 @@ export function serviceChecker(rootFileNames: string[], newLogger: Object = null
   let shouldReleaseTypeChecker: boolean = rollupShareObject?.projectConfig?.executionMode !== 'performance' && globalProgram.program &&
     process.env.watchMode !== 'true' && !projectConfig.isPreview && !projectConfig.hotReload && !projectConfig.coldReload;
   if (shouldReleaseTypeChecker) {
+    if (useUISemanticSnapshots()) {
+      globalProgram.checker = null;
+      globalProgram.strictChecker = null;
+    }
     globalProgram.program.releaseTypeChecker();
     const allowGC: boolean = global && global.gc && typeof global.gc === 'function';
     if (allowGC) {

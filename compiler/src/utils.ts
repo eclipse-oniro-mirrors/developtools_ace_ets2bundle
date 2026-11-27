@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+import { assertUICheckerAllowed, getUIProgram } from './ui_snapshot/checker_scope';
 import path from 'path';
 import ts from 'typescript';
 import fs from 'fs';
@@ -1153,7 +1154,26 @@ class SpecialArkTSFileInfo extends TSFileInfo {
   }
 }
 
+export function useUISemanticSnapshots(): boolean {
+  return projectConfig.earlyReleaseChecker === true && projectConfig.compileMode === 'esmodule' &&
+    process.env.compileTool === 'rollup' && process.env.watchMode !== 'true' &&
+    projectConfig.executionMode !== 'performance' && !projectConfig.isPreview && !projectConfig.hotReload &&
+    !projectConfig.coldReload && !projectConfig.useArkoala;
+}
+
+export function isUIResourceFile(fileName: string): boolean {
+  return /\.ts$/.test(fileName) || process.env.compileMode !== 'moduleJson' &&
+    path.resolve(fileName) === path.resolve(projectConfig.projectPath || '', 'app.ets');
+}
+
 export function setChecker(): void {
+  if (useUISemanticSnapshots()) {
+    // buildStart invokes this after serviceChecker has released its checkers.
+    // Do not eagerly rebuild them or retain aliases across subsequent releases.
+    globalProgram.checker = null;
+    globalProgram.strictChecker = null;
+    return;
+  }
   if (globalProgram.program) {
     globalProgram.checker = globalProgram.program.getTypeChecker();
     globalProgram.strictChecker = globalProgram.program.getLinterTypeChecker();
@@ -1638,6 +1658,10 @@ export class CurrentProcessFile {
    * @returns { ts.TypeChecker | undefined }
    */
   static getChecker(program?: ts.Program): ts.TypeChecker | undefined {
+    if (useUISemanticSnapshots()) {
+      assertUICheckerAllowed();
+      program = program ?? getUIProgram();
+    }
     if (CurrentProcessFile.isProcessingFileETS) {
       return (program ?? globalProgram.program)?.getLinterTypeChecker();
     }
