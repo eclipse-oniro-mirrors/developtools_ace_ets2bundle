@@ -17,6 +17,8 @@ import ts from 'typescript';
 import path from 'path';
 import fs from 'fs';
 import { fileInfoCache } from './file_info_cache';
+import { withoutUIChecker } from './ui_snapshot/checker_scope';
+import { getUISemantics, uiNodeKey } from './ui_snapshot/snapshot_store';
 
 import {
   PAGE_ENTRY_FUNCTION_NAME,
@@ -92,6 +94,7 @@ import {
   ACE_END_SCROLL_PLACEHOLDER
 } from './pre_define';
 import {
+  useUISemanticSnapshots,
   componentInfo,
   LogInfo,
   LogType,
@@ -215,7 +218,19 @@ export function processUISyntax(program: ts.Program, ut = false,
     let ReusePool: { hasReusePool: boolean } = { hasReusePool: false };
     let needProcessAvailable: boolean = false;
     let needsAvailableHelper = false;
-    let useCheckerlessImportTransform: boolean = isEarlyReleaseCheckerEnabled(share?.projectConfig);
+    const snapshotMode = useUISemanticSnapshots();
+    // Snapshot validation replays diagnostics and does not populate processedAvailableNodes.
+    const useCachedAvailableNodes = !snapshotMode && isEarlyReleaseCheckerEnabled(share?.projectConfig);
+    if (snapshotMode) {
+      return (node: ts.SourceFile) => {
+        needProcessAvailable = /\.apiAvailable/.test(node.getText());
+        // The existing apiAvailable transform resolves SDK symbols through the current Program.
+        if (needProcessAvailable && !isPointVersion(projectConfig.originCompatibleSdkVersion)) {
+          return transformSourceWithSnapshot(node);
+        }
+        return withoutUIChecker(() => transformSourceWithSnapshot(node));
+      };
+    }
     return (node: ts.SourceFile) => {
       eventProcessUISyntax = createAndStartEvent(parentEvent, 'processUISyntax');
       pagesDir = path.resolve(path.dirname(node.fileName));
@@ -304,6 +319,93 @@ export function processUISyntax(program: ts.Program, ut = false,
       }
     };
 
+    function transformSourceWithSnapshot(node: ts.SourceFile): ts.SourceFile {
+      eventProcessUISyntax = createAndStartEvent(parentEvent, 'processUISyntax');
+      pagesDir = path.resolve(path.dirname(node.fileName));
+      resourceFileName = path.resolve(node.fileName);
+      pageFile = path.resolve(filePath !== '' ? filePath : node.fileName);
+      if (process.env.compiler === BUILD_ON || process.env.compileTool === 'rollup') {
+        const fileHash = share?.getHashByFilePath ? share?.getHashByFilePath(pageFile) : '';
+        storedFileInfo.transformCacheFiles[pageFile] = {
+          mtimeMs: fileInfoCache.getMtimeMs(pageFile),
+          hash: fileHash,
+          children: storedFileInfo.transformCacheFiles[pageFile]?.children || []
+        };
+        transformLog.sourceFile = node;
+        preprocessIdAttrs(node.fileName);
+        if (!ut && (process.env.compileMode !== 'moduleJson' &&
+          path.resolve(node.fileName) === path.resolve(projectConfig.projectPath, 'app.ets') ||
+          /\.ts$/.test(node.fileName))) {
+          node = ts.visitEachChild(node, processResourceNodeWithSnapshot, context);
+          const statements: ts.Statement[] = Array.from(node.statements);
+          if (needsAvailableHelper) {
+            statements.push(createHelperFunctionDeclaration());
+          }
+          insertImportModuleNode(statements, hasUseResource);
+          node = ts.factory.updateSourceFile(node, statements);
+          if (projectConfig.compileMode === ESMODULE && projectConfig.processTs === true) {
+            if (process.env.compileTool !== 'rollup') {
+              const processedNode: ts.SourceFile = ts.getTypeExportImportAndConstEnumTransformer(context)(node);
+              writeFileSyncByNode(processedNode, projectConfig, undefined);
+            }
+          }
+          const visitEachChildNode: ts.SourceFile = ts.visitEachChild(node, visitor, context);
+          stopEvent(eventProcessUISyntax);
+          return visitEachChildNode;
+        }
+        const id: number = ++componentInfo.id;
+        parseIntent.recordCompiledFile(pageFile, metaInfo);
+        node = ts.visitEachChild(node, processAllNodes, context);
+        if (context.getCompilerOptions().etsAnnotationsEnable) {
+          node = ts.getAnnotationTransformer()(context)(node);
+        }
+        node = createEntryNode(node, context, entryNodeKey, id);
+        GLOBAL_STYLE_FUNCTION.forEach((block, styleName) => {
+          BUILDIN_STYLE_NAMES.delete(styleName);
+        });
+        GLOBAL_STYLE_FUNCTION.clear();
+        GLOBAL_STYLE_VERSION.clear();
+        const statements: ts.Statement[] = Array.from(node.statements);
+        if (needsAvailableHelper) {
+          statements.push(createHelperFunctionDeclaration());
+        }
+        if (storedFileInfo.hasAttributeExtension) {
+          statements.push(mockIsVersionInRange());
+        }
+        if (!partialUpdateConfig.partialUpdateMode) {
+          generateId(statements, node);
+        }
+        INTERFACE_NODE_SET.forEach(item => {
+          statements.unshift(item);
+        });
+        if (StateManagementV2.hasReusableV2) {
+          statements.unshift(processStructComponentV2.createReusableV2ReflectFunction());
+        }
+        if (partialUpdateConfig.partialUpdateMode && hasStruct) {
+          if (storedFileInfo.hasLocalBuilderInFile) {
+            statements.unshift(checkContextStack());
+          }
+          statements.unshift(checkFinalizeConstruction());
+        }
+        createNavigationInit(resourceFileName, statements);
+        insertImportModuleNode(statements, hasUseResource);
+        node = ts.factory.updateSourceFile(node, statements);
+        INTERFACE_NODE_SET.clear();
+        if (projectConfig.compileMode === ESMODULE && projectConfig.processTs === true) {
+          if (process.env.compileTool !== 'rollup') {
+            const processedNode: ts.SourceFile = ts.getTypeExportImportAndConstEnumTransformer(context)(node);
+            writeFileSyncByNode(processedNode, projectConfig, undefined);
+          }
+        }
+        const visitEachChildNode: ts.SourceFile = ts.visitEachChild(node, visitor, context);
+        stopEvent(eventProcessUISyntax);
+        return visitEachChildNode;
+      } else {
+        stopEvent(eventProcessUISyntax);
+        return node;
+      }
+    }
+
     function entryKeyNode(node: ts.Node): ts.Expression {
       const decorators: readonly ts.Decorator[] = ts.getAllDecorators(node);
       if (node && decorators && decorators.length) {
@@ -330,7 +432,7 @@ export function processUISyntax(program: ts.Program, ut = false,
 
     function processAllNodes(node: ts.Node): ts.Node {
       if (projectConfig.compileMode === 'esmodule' && process.env.compileTool === 'rollup' &&
-        ts.isImportDeclaration(node)) {
+        !useUISemanticSnapshots() && ts.isImportDeclaration(node)) {
         const eventProcessImport = createAndStartEvent(eventProcessUISyntax, 'processImport');
         processImportModule(node, pageFile, transformLog.errors, share);
         stopEvent(eventProcessImport);
@@ -485,7 +587,7 @@ export function processUISyntax(program: ts.Program, ut = false,
         }
         // 若CompatibleSdkVersion为点分格式，且首位大于等于26时，不进行转换
       } else if (needProcessAvailable && !isPointVersion(projectConfig.originCompatibleSdkVersion) && isRealNode(node)) {
-        if (useCheckerlessImportTransform) {
+        if (useCachedAvailableNodes) {
           const key: string = node.getSourceFile().fileName + '_' + node.pos + '_' + node.end;
           if (processedAvailableNodes && processedAvailableNodes.has(key)) {
             node = processedAvailableNodes.get(key)!;
@@ -512,7 +614,7 @@ export function processUISyntax(program: ts.Program, ut = false,
         checkTypeReference(node, transformLog);
         // 若CompatibleSdkVersion为点分格式，且首位大于等于26时，不进行转换
       } else if (needProcessAvailable && !isPointVersion(projectConfig.originCompatibleSdkVersion) && isRealNode(node)) {
-        if (useCheckerlessImportTransform) {
+        if (useCachedAvailableNodes) {
           const key: string = node.getSourceFile().fileName + '_' + node.pos + '_' + node.end;
           if (processedAvailableNodes && processedAvailableNodes.has(key)) {
             node = processedAvailableNodes.get(key)!;
@@ -527,6 +629,23 @@ export function processUISyntax(program: ts.Program, ut = false,
         }
       }
       return ts.visitEachChild(node, processResourceNode, context);
+    }
+
+    function processResourceNodeWithSnapshot(node: ts.Node): ts.Node {
+      if (ts.isImportDeclaration(node)) {
+        validateModuleSpecifier(node.moduleSpecifier, transformLog.errors);
+      } else if (isResource(node)) {
+        hasUseResource = true;
+        node = processResourceData(node as ts.CallExpression, filePath);
+      } else if (needProcessAvailable && !isPointVersion(projectConfig.originCompatibleSdkVersion) &&
+        isRealNode(node) && isApiAvailableStatement(node)) {
+        const result = processAvailableStatement(node);
+        if (result !== undefined) {
+          node = result;
+          needsAvailableHelper = true;
+        }
+      }
+      return ts.visitEachChild(node, processResourceNodeWithSnapshot, context);
     }
 
     function isRealNode(node: ts.Node): boolean {
@@ -590,6 +709,15 @@ export function processUISyntax(program: ts.Program, ut = false,
           return false;
         }
         const memberName: string = argument.name.escapedText.toString();
+        if (useUISemanticSnapshots()) {
+          const snapshot = getUISemantics(argument);
+          const key: string = uiNodeKey(argument);
+          if (!snapshot?.builderArguments.has(key)) {
+            throw new Error('UI builder semantics were not prepared: ' + argument.getSourceFile().fileName);
+          }
+          const result: boolean | null = snapshot.builderArguments.get(key);
+          return result === null ? GLOBAL_CUSTOM_BUILDER_METHOD.has(memberName) : result;
+        }
         const checker: ts.TypeChecker | undefined = CurrentProcessFile.getChecker();
         const symbol: ts.Symbol | undefined = checker?.getSymbolAtLocation(argument.name);
         if (symbol) {
@@ -2367,6 +2495,19 @@ export function validatorCard(log: LogInfo[], type: number, pos: number,
     }
     log.push(logInfo);
   }
+}
+
+export function clearUIStyleBlocks(): void {
+  for (const styles of [GLOBAL_STYLE_FUNCTION, INNER_STYLE_FUNCTION]) {
+    styles.forEach((_, name) => BUILDIN_STYLE_NAMES.delete(name));
+    styles.clear();
+  }
+  GLOBAL_STYLE_VERSION.clear();
+  INNER_STYLE_VERSION.clear();
+}
+
+export function releaseUITransformContext(): void {
+  contextGlobal = undefined;
 }
 
 export function resetProcessUiSyntax(): void {

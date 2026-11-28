@@ -1,3 +1,4 @@
+/* eslint-disable max-lines-per-function */
 /*
  * Copyright (c) 2023 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -15,6 +16,10 @@
 
 import path from 'path';
 import { EventEmitter } from 'events';
+import parseIntent from '../../userIntents_parser/parseUserIntents';
+import { prepareProgramUISemantics } from '../../ui_snapshot/prepare_file_snapshot';
+import { getUIValidationModuleInfo, prepareUISyntaxSnapshot } from '../../ui_snapshot/syntax_validation_snapshot';
+import { prepareUIValidation } from '../../ui_snapshot/collect_validation_facts';
 import * as ts from 'typescript';
 
 import {
@@ -38,6 +43,7 @@ import {
 import { initCheckerlessImportPreprocess } from '../../checkerless_import_transform';
 import { TS_WATCH_END_MSG } from '../../pre_define';
 import {
+  useUISemanticSnapshots,
   setChecker
 } from '../../utils';
 import {
@@ -92,6 +98,7 @@ export function etsChecker() {
         projectConfig.resetBundleName = this.share.projectConfig.integratedHsp;
       }
       Object.assign(projectConfig, this.share.projectConfig, {
+        earlyReleaseChecker: this.share.projectConfig.earlyReleaseChecker === true,
         harWidgetMerge: projectConfig.harWidgetMerge,
         harWidgetPaths: projectConfig.harWidgetPaths
       });
@@ -164,6 +171,9 @@ export function etsChecker() {
         });
         fastBuildLogger.debug(TS_WATCH_END_MSG);
         tsWatchEmitter.emit(TS_WATCH_END_MSG);
+      } else if (useUISemanticSnapshots()) {
+        serviceChecker(rootFileNames, logger, resolveModulePaths, eventServiceChecker, this.share,
+          program => prepareSnapshots(program, this.share, id => this.getModuleInfo?.(id)?.meta));
       } else {
         serviceChecker(rootFileNames, logger, resolveModulePaths, eventServiceChecker, this.share);
       }
@@ -190,4 +200,15 @@ function rootFileNamesCollect(rootFileNames: string[]): void {
   entryFiles.forEach((fileName: string) => {
     rootFileNames.push(path.resolve(fileName));
   });
+}
+
+function prepareSnapshots(program: ts.Program, share: Object, getModuleMeta: (id: string) => object): void {
+  parseIntent.clear();
+  try {
+    prepareProgramUISemantics(program, prepareUIValidation, source => prepareUISyntaxSnapshot(source, program,
+      () => getModuleMeta(source.fileName) ?? getUIValidationModuleInfo(source.fileName), share));
+  } catch (error) {
+    parseIntent.clear();
+    throw error;
+  }
 }

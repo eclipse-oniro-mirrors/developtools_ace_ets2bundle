@@ -11,7 +11,7 @@
  * limitations under the License.
  */
 import ts from 'typescript';
-import { detachUISnapshotData } from './snapshot_data';
+import { detachUISnapshotData } from './detach_snapshot_data';
 
 export type ValidationData = null | undefined | string | number | boolean | ValidationContainer;
 export interface ValidationContainer {

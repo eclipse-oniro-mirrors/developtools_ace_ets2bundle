@@ -14,14 +14,14 @@
  */
 
 import ts from 'typescript';
-import type { UISyntaxSnapshot } from './syntax_snapshot';
+import type { UISyntaxSnapshot } from './syntax_validation_snapshot';
 import path from 'path';
 import { COMPONENT_BUILDER_DECORATOR, WRAPBUILDER_FUNCTION, MUTABLEBUILDER_FUNCTION } from '../pre_define';
-import type { LogInfo } from '../utils';
-import { hasDecorator } from '../utils';
-import { isUIResourceFile } from './context';
-import { detachUISnapshotData } from './snapshot_data';
-import type { UIBuilderReceiverKind } from './expression_semantics';
+import { isUIResourceFile, hasDecorator } from '../utils';
+import { detachUISnapshotData } from './detach_snapshot_data';
+import { FileUISemantics, deleteUISemantics, publishUISemantics, resetUISemantics, uiNodeKey } from './snapshot_store';
+export type { FileUISemantics, UISnapshotStoreStats } from './snapshot_store';
+export { deleteUISemantics, getUISemantics, getUISnapshotStoreStats, resetUISemantics, uiNodeKey } from './snapshot_store';
 
 export interface UIDeclarationLocation {
   fileName: string;
@@ -30,60 +30,7 @@ export interface UIDeclarationLocation {
   kind: ts.SyntaxKind;
 }
 
-export interface FileUISemantics {
-  syntaxValidation?: UISyntaxSnapshot;
-  fileName: string;
-  identity: number;
-  validationPrepared: boolean;
-  expressionFacts: Map<string, number>;
-  parameterReferences: Map<string, { fileName: string; key: string }>;
-  builderArguments: Map<string, boolean | null>;
-  builderReceivers: Map<string, UIBuilderReceiverKind>;
-  simpleStateTypes: Map<string, boolean>;
-  objectLinkTypes: Map<string, boolean>;
-  validations: Map<string, { twoWayComputed?: LogInfo[] }>;
-}
-
-const files: Map<string, FileUISemantics> = new Map();
-let identities: WeakMap<ts.SourceFile, number> = new WeakMap();
 let nextIdentity: number = 0;
-
-export function uiNodeKey(node: ts.Node): string {
-  const original: ts.Node = ts.getOriginalNode(node);
-  return `${original.kind}:${original.pos}:${original.end}`;
-}
-
-export function resetUISemantics(): void {
-  files.clear();
-  identities = new WeakMap();
-}
-
-export function deleteUISemantics(fileName: string): void {
-  files.delete(path.resolve(fileName));
-}
-
-export interface UISnapshotStoreStats {
-  files: number; validations: number; builderFacts: number;
-  stateTypes: number;
-  expressionFacts: number; parameterReferences: number;
-}
-
-export function getUISnapshotStoreStats(): UISnapshotStoreStats {
-  let validations: number = 0;
-  let builderFacts: number = 0;
-  let stateTypes: number = 0;
-  let expressionFacts: number = 0;
-  let parameterReferences: number = 0;
-  files.forEach(snapshot => {
-    validations += snapshot.validations.size;
-    builderFacts += snapshot.builderArguments.size + snapshot.builderReceivers.size;
-    stateTypes += snapshot.simpleStateTypes.size + snapshot.objectLinkTypes.size;
-    expressionFacts += snapshot.expressionFacts.size;
-    parameterReferences += snapshot.parameterReferences.size;
-  });
-  return { files: files.size, validations, builderFacts, stateTypes,
-    expressionFacts, parameterReferences };
-}
 
 function internParameterReferences(snapshot: FileUISemantics): void {
   const parameters: Map<string, { fileName: string; key: string }> = new Map();
@@ -96,12 +43,6 @@ function internParameterReferences(snapshot: FileUISemantics): void {
       parameters.set(key, reference);
     }
   });
-}
-
-export function getUISemantics(node: ts.Node): FileUISemantics | undefined {
-  const source: ts.SourceFile = ts.getOriginalNode(node).getSourceFile();
-  const snapshot: FileUISemantics | undefined = source && files.get(path.resolve(source.fileName));
-  return snapshot && identities.get(source) === snapshot.identity ? snapshot : undefined;
 }
 
 export function findUIDeclaration(program: ts.Program, target: UIDeclarationLocation): ts.Node {
@@ -164,17 +105,16 @@ export function prepareUISemantics(source: ts.SourceFile, checker: ts.TypeChecke
   prepareValidation?.(source, checker, snapshot);
   internParameterReferences(snapshot);
   const detached: FileUISemantics = detachUISnapshotData(snapshot);
-  files.set(detached.fileName, detached);
-  identities.set(source, detached.identity);
+  publishUISemantics(source, detached);
   if (prepareSyntax) {
     try {
-      files.set(detached.fileName, Object.freeze({ ...detached, syntaxValidation: prepareSyntax(source) }));
+      return publishUISemantics(source, Object.freeze({ ...detached, syntaxValidation: prepareSyntax(source) }));
     } catch (error) {
       deleteUISemantics(source.fileName);
       throw error;
     }
   }
-  return files.get(detached.fileName);
+  return detached;
 }
 
 export function prepareProgramUISemantics(program: ts.Program,

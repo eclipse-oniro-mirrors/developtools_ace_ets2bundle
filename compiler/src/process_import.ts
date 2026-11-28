@@ -65,6 +65,7 @@ import {
 } from './validate_ui_syntax';
 import {
   CurrentProcessFile,
+  useUISemanticSnapshots,
   getExtensionIfUnfullySpecifiedFilepath,
   hasDecorator,
   LogInfo,
@@ -750,16 +751,29 @@ function validateModuleName(moduleNode: ts.Identifier, log: LogInfo[], sourceFil
 }
 
 interface PageInfo {
+  checker?: ts.TypeChecker;
+  activeExports?: Set<ts.SymbolTable>;
   pageFile: string;
   setChildOnce: boolean;
 }
 
+function getImportChecker(pageInfo: PageInfo): ts.TypeChecker | undefined {
+  if (useUISemanticSnapshots() && pageInfo.checker) {
+    return pageInfo.checker;
+  }
+  return CurrentProcessFile.getChecker();
+}
+
 export function processImportModule(node: ts.ImportDeclaration, pageFile: string, log: LogInfo[],
-  share: object = null): void {
+  share: object = null, checker?: ts.TypeChecker): void {
   let importSymbol: ts.Symbol;
   let realSymbol: ts.Symbol;
   let originNode: ts.Node;
-  const pageInfo: PageInfo = { pageFile: pageFile, setChildOnce: false };
+  const pageInfo: PageInfo = { pageFile, setChildOnce: false };
+  if (useUISemanticSnapshots() && checker) {
+    pageInfo.checker = checker;
+    pageInfo.activeExports = new Set();
+  }
   validateModuleSpecifier(node.moduleSpecifier, log);
 
   // import xxx from 'xxx'
@@ -789,7 +803,7 @@ export function processImportModule(node: ts.ImportDeclaration, pageFile: string
 
 function getDefinedNode(importSymbol: ts.Symbol, realSymbol: ts.Symbol, originNode: ts.Node,
   usedNode: ts.Identifier, pageInfo: PageInfo, share: object = null): void {
-  const checker: ts.TypeChecker | undefined = CurrentProcessFile.getChecker();
+  const checker: ts.TypeChecker | undefined = getImportChecker(pageInfo);
   importSymbol = checker?.getSymbolAtLocation(usedNode);
   if (importSymbol) {
     realSymbol = checker?.getAliasedSymbol(importSymbol);
@@ -816,9 +830,13 @@ function getDefinedNode(importSymbol: ts.Symbol, realSymbol: ts.Symbol, originNo
 
 function getIntegrationNodeInfo(originNode: ts.Node, usedNode: ts.Identifier, exportsMap: ts.SymbolTable,
   pageInfo: PageInfo, share: object = null): void {
+  if (pageInfo.activeExports?.has(exportsMap)) {
+    return;
+  }
+  pageInfo.activeExports?.add(exportsMap);
   for (const usedSymbol of exportsMap) {
     try {
-      originNode = CurrentProcessFile.getChecker()?.getAliasedSymbol(usedSymbol[1]).declarations[0];
+      originNode = getImportChecker(pageInfo)?.getAliasedSymbol(usedSymbol[1]).declarations[0];
     } catch (e) {
       if (usedSymbol[1] && usedSymbol[1].declarations) {
         for (let i = 0; i < usedSymbol[1].declarations.length; i++) {
@@ -829,13 +847,14 @@ function getIntegrationNodeInfo(originNode: ts.Node, usedNode: ts.Identifier, ex
     }
     processImportNode(originNode, usedNode, true, usedSymbol[0], pageInfo, share);
   }
+  pageInfo.activeExports?.delete(exportsMap);
 }
 
 // export * from 'xxx';
 function exportAllManage(originNode: ts.Node, usedNode: ts.Identifier, pageInfo: PageInfo, share: object = null): void {
   let exportOriginNode: ts.Node;
   if (!originNode.exportClause && originNode.moduleSpecifier && ts.isStringLiteral(originNode.moduleSpecifier)) {
-    const checker: ts.TypeChecker | undefined = CurrentProcessFile.getChecker();
+    const checker: ts.TypeChecker | undefined = getImportChecker(pageInfo);
     const exportSymbol: ts.Symbol = checker?.getSymbolAtLocation(originNode.moduleSpecifier);
     if (exportSymbol && exportSymbol.declarations) {
       exportOriginNode = exportSymbol.declarations[0];
