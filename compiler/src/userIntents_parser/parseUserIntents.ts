@@ -52,6 +52,8 @@ interface methodParametersInfo {
   functionName: string;
   parameters: Record<string, string>,
   args: ts.NodeArray<ts.Expression>;
+  hasExecutionContext: boolean;
+  pos: number;
 }
 
 interface schemaVerifyType {
@@ -471,27 +473,7 @@ class ParseIntent {
       return;
     }
     const expr: ts.Expression = decorator.expression;
-    if (ts.isCallExpression(expr)) {
-      Object.assign(intentObj, {
-        'bundleName': projectConfig.bundleName,
-        'moduleName': projectConfig.moduleName,
-        'decoratorType': COMPONENT_USER_INTENTS_DECORATOR_METHOD
-      });
-      const methodParameters: methodParametersInfo[] = this.parseClassMethods(node, COMPONENT_USER_INTENTS_DECORATOR_METHOD);
-      methodParameters?.forEach(methodDecorator => {
-        const functionName: string = methodDecorator.functionName;
-        const methodArgs: ts.NodeArray<ts.Expression> = methodDecorator.args;
-        const properties: Record<string, string> = methodDecorator.parameters;
-        const functionParamList: Array<string> = Object.keys(properties);
-        const methodObj: object = Object.assign({}, intentObj, { functionName, 'functionParamList': functionParamList });
-        this.analyzeDecoratorArgs(methodArgs, methodObj, intentMethodInfoChecker);
-        if (this.isUpdateCompile) {
-          this.updateIntentObj.get(methodObj.decoratorFile).push(methodObj);
-        }
-        this.intentData.push(methodObj);
-      });
-      this.createObfuscation(node);
-    } else {
+    if (!ts.isCallExpression(expr)) {
       const errorMessage: string = 'Decorators must be called as functions.';
       this.transformLog.push({
         type: LogType.ERROR,
@@ -503,6 +485,34 @@ class ParseIntent {
       });
       return;
     }
+    Object.assign(intentObj, {
+      'bundleName': projectConfig.bundleName,
+      'moduleName': projectConfig.moduleName,
+      'decoratorType': COMPONENT_USER_INTENTS_DECORATOR_METHOD
+    });
+    const methodParameters: methodParametersInfo[] = this.parseClassMethods(node, COMPONENT_USER_INTENTS_DECORATOR_METHOD);
+    methodParameters?.forEach(methodDecorator => this.processMethodDecorator(methodDecorator, intentObj));
+    this.createObfuscation(node);
+  }
+
+  private processMethodDecorator(methodDecorator: methodParametersInfo, intentObj: object): void {
+    const functionName: string = methodDecorator.functionName;
+    const methodArgs: ts.NodeArray<ts.Expression> = methodDecorator.args;
+    const properties: Record<string, string> = methodDecorator.parameters;
+    const functionParamList: Array<string> = Object.keys(properties);
+    const methodObj: object = Object.assign({}, intentObj, { functionName, 'functionParamList': functionParamList });
+    this.analyzeDecoratorArgs(methodArgs, methodObj, intentMethodInfoChecker);
+    // Compile-time contract: cancellable: true must be paired with an executionContext trailing
+    // parameter, and vice versa.
+    this.validateCancellableExecutionContextContract(
+      methodObj.cancellable === true,
+      methodDecorator.hasExecutionContext,
+      methodDecorator.pos
+    );
+    if (this.isUpdateCompile) {
+      this.updateIntentObj.get(methodObj.decoratorFile).push(methodObj);
+    }
+    this.intentData.push(methodObj);
   }
 
   private handleLinkDecorator(intentObj: object, node: ts.ClassDeclaration, decorator: ts.Decorator): void {
@@ -562,6 +572,13 @@ class ParseIntent {
       const properties: Record<string, schemaVerifyType> = this.parseClassNode(node, intentObj.intentName, COMPONENT_USER_INTENTS_DECORATOR_ENTRY);
       this.schemaValidateSync(properties, intentObj.parameters);
       this.analyzeBaseClass(node, pkgParams, intentObj, COMPONENT_USER_INTENTS_DECORATOR_ENTRY);
+      // Compile-time contract: cancellable: true must be paired with an onExecute override that
+      // declares an InsightIntentExecutionContext trailing parameter, and vice versa.
+      this.validateCancellableExecutionContextContract(
+        intentObj.cancellable === true,
+        this.entryOnExecuteHasExecutionContext(node),
+        node.getStart()
+      );
       this.createObfuscation(node);
       this.processExecuteModeParam(intentObj);
       if (this.isUpdateCompile) {
@@ -786,47 +803,115 @@ class ParseIntent {
       if (!ts.isMethodDeclaration(member)) {
         continue;
       }
-      const decorator: ts.ModifierLike = member.modifiers?.find(modifier => {
-        if (!ts.isDecorator(modifier)) {
-          return false;
-        }
-        let decoratorName: string | undefined;
-        if (ts.isCallExpression(modifier.expression)) {
-          decoratorName = `@${modifier.expression.expression.getText()}`;
-        }
-        return decoratorName === decoratorType;
-      });
-      if (decorator && ts.isCallExpression(decorator.expression)) {
-        if (!this.hasModifier(member, ts.SyntaxKind.StaticKeyword)) {
-          const errorMessage: string = `Methods decorated with @InsightIntentFunctionMethod must be static.`;
-          this.transformLog.push({
-            type: LogType.ERROR,
-            message: errorMessage,
-            pos: this.currentNode.getStart(),
-            code: '10110015',
-            description: 'InsightIntent Compiler Error',
-            solutions: ['Change the method to static']
-          });
-          return undefined;
-        }
-        let parameters: Record<string, string> = {};
-        member.parameters.forEach(param => {
-          const paramName: string = param.name.getText();
-          parameters[paramName] = this.checker.typeToString(
-            this.checker.getTypeAtLocation(param),
-            param,
-            ts.TypeFormatFlags.NoTruncation
-          );
-        });
-        const obj: methodParametersInfo = {
-          functionName: member.name.getText(),
-          parameters: parameters,
-          args: decorator.expression.arguments
-        };
-        methodsArr.push(obj);
+      const decoratorExpr: ts.CallExpression | undefined = this.findMethodDecoratorCall(member, decoratorType);
+      if (!decoratorExpr) {
+        continue;
       }
+      if (!this.hasModifier(member, ts.SyntaxKind.StaticKeyword)) {
+        const errorMessage: string = `Methods decorated with @InsightIntentFunctionMethod must be static.`;
+        this.transformLog.push({
+          type: LogType.ERROR,
+          message: errorMessage,
+          pos: this.currentNode.getStart(),
+          code: '10110015',
+          description: 'InsightIntent Compiler Error',
+          solutions: ['Change the method to static']
+        });
+        return undefined;
+      }
+      const parameters: Record<string, string> = this.collectMethodParameters(member);
+      const lastParam: ts.ParameterDeclaration | undefined = member.parameters[member.parameters.length - 1];
+      const obj: methodParametersInfo = {
+        functionName: member.name.getText(),
+        parameters: parameters,
+        args: decoratorExpr.arguments,
+        hasExecutionContext: this.isExecutionContextParam(lastParam),
+        pos: member.getStart()
+      };
+      methodsArr.push(obj);
     }
     return methodsArr;
+  }
+
+  private findMethodDecoratorCall(member: ts.MethodDeclaration, decoratorType: string): ts.CallExpression | undefined {
+    for (const modifier of member.modifiers ?? []) {
+      if (ts.isDecorator(modifier) && ts.isCallExpression(modifier.expression) &&
+        `@${modifier.expression.expression.getText()}` === decoratorType) {
+        return modifier.expression;
+      }
+    }
+    return undefined;
+  }
+
+  private collectMethodParameters(member: ts.MethodDeclaration): Record<string, string> {
+    const parameters: Record<string, string> = {};
+    member.parameters.forEach(param => {
+      const paramName: string = param.name.getText();
+      const paramType: string = this.checker.typeToString(
+        this.checker.getTypeAtLocation(param),
+        param,
+        ts.TypeFormatFlags.NoTruncation
+      );
+      // Filter out the framework-injected executionContext trailing parameter so it does not
+      // leak into functionParamList and cause runtime argument misalignment.
+      if (this.isExecutionContextParam(param)) {
+        return;
+      }
+      parameters[paramName] = paramType;
+    });
+    return parameters;
+  }
+
+  private isExecutionContextParam(param: ts.ParameterDeclaration | undefined): boolean {
+    if (param === undefined) {
+      return false;
+    }
+    const paramName: string = param.name.getText();
+    const paramType: string = this.checker.typeToString(
+      this.checker.getTypeAtLocation(param),
+      param,
+      ts.TypeFormatFlags.NoTruncation
+    );
+    return paramName === 'executionContext' || paramType.includes('InsightIntentExecutionContext');
+  }
+
+  private validateCancellableExecutionContextContract(cancellable: boolean, hasExecutionContext: boolean,
+    pos: number): void {
+    if (cancellable && !hasExecutionContext) {
+      const message: string = `cancellable: true requires an InsightIntentExecutionContext trailing parameter.`;
+      this.transformLog.push({
+        type: LogType.ERROR,
+        message: message,
+        pos: pos,
+        code: '10110026',
+        description: 'InsightIntent Compiler Error',
+        solutions: ['Declare an InsightIntentExecutionContext trailing parameter, or remove cancellable: true']
+      });
+      return;
+    }
+    if (!cancellable && hasExecutionContext) {
+      const message: string = `An InsightIntentExecutionContext trailing parameter was declared but cancellable was not set to true.`;
+      this.transformLog.push({
+        type: LogType.ERROR,
+        message: message,
+        pos: pos,
+        code: '10110027',
+        description: 'InsightIntent Compiler Error',
+        solutions: ['Set cancellable: true, or remove the InsightIntentExecutionContext trailing parameter']
+      });
+      return;
+    }
+  }
+
+  private entryOnExecuteHasExecutionContext(node: ts.ClassDeclaration): boolean {
+    const onExecuteMethod: ts.MethodDeclaration | undefined = node.members.find(member =>
+      ts.isMethodDeclaration(member) && member.name.getText() === 'onExecute'
+    ) as ts.MethodDeclaration | undefined;
+    if (!onExecuteMethod) {
+      return false;
+    }
+    const lastParam: ts.ParameterDeclaration | undefined = onExecuteMethod.parameters[onExecuteMethod.parameters.length - 1];
+    return this.isExecutionContextParam(lastParam);
   }
 
   private isInheritFromIntentEntity(symbol: ts.Symbol, pkgParams: object, visitedSymbols: Set<ts.Symbol> = new Set()): boolean {

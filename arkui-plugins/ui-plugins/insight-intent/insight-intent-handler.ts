@@ -1784,6 +1784,11 @@ export class InsightIntentHandler {
                 data.abilityName = this.extractStringValue(propValue, classNode) as string;
             } else if (propName === 'executeMode') {
                 data.executeMode = this.extractExecuteModeArray(propValue);
+            } else if (propName === 'cancellable') {
+                // Optional field, assign the boolean directly.
+                if (arkts.isBooleanLiteral(propValue)) {
+                    data.cancellable = propValue.value;
+                }
             }
         }
         
@@ -1803,6 +1808,13 @@ export class InsightIntentHandler {
         
         // 分析基类继承信息（InsightIntentEntryExecutor）
         this.analyzeBaseClass(classNode, data, '@InsightIntentEntry');
+        // Compile-time contract: cancellable: true must be paired with an onExecute override that
+        // declares an InsightIntentExecutionContext trailing parameter, and vice versa.
+        this.reportCancellableExecutionContextMismatch(
+            data.cancellable === true,
+            this.entryOnExecuteHasExecutionContext(classNode),
+            classNode
+        );
         this.collectEntityOwnersFromClassProperties(
             classNode,
             data,
@@ -3152,6 +3164,78 @@ export class InsightIntentHandler {
         intent.domain = schemaObj.domain ?? intent.domain;
 
     }
+
+    /**
+     * Checks whether a function parameter is the framework-injected executionContext trailing
+     * parameter (matched by name or by its InsightIntentExecutionContext type).
+     */
+    private isExecutionContextParam(param: arkts.Expression | undefined): boolean {
+        if (!param) {
+            return false;
+        }
+        if (arkts.isIdentifier(param)) {
+            return param.name === 'executionContext';
+        }
+        if (arkts.isETSParameterExpression(param)) {
+            if (arkts.isIdentifier(param.ident) && param.ident.name === 'executionContext') {
+                return true;
+            }
+            const typeText = param.typeAnnotation?.dumpSrc() ?? '';
+            return typeText.includes('InsightIntentExecutionContext');
+        }
+        return false;
+    }
+
+    /**
+     * Checks whether the entry class overrides onExecute with an InsightIntentExecutionContext
+     * trailing parameter.
+     */
+    private entryOnExecuteHasExecutionContext(classNode: arkts.ClassDeclaration): boolean {
+        const members = classNode.definition?.body || [];
+        for (const member of members) {
+            if (!arkts.isMethodDefinition(member)) {
+                continue;
+            }
+            if (!member.id || !arkts.isIdentifier(member.id) || member.id.name !== 'onExecute') {
+                continue;
+            }
+            const params = member.function?.params;
+            if (!params || params.length === 0) {
+                return false;
+            }
+            return this.isExecutionContextParam(params[params.length - 1]);
+        }
+        return false;
+    }
+
+    /**
+     * Enforces the compile-time contract between the cancellable flag and the presence of an
+     * InsightIntentExecutionContext trailing parameter: they must always be declared together.
+     */
+    private reportCancellableExecutionContextMismatch(
+        cancellable: boolean,
+        hasExecutionContext: boolean,
+        node: arkts.ClassDeclaration
+    ): void {
+        if (cancellable && !hasExecutionContext) {
+            LogCollector.getInstance().collectLogInfo({
+                node: node,
+                level: LogType.ERROR,
+                code: '10110026',
+                message: 'cancellable: true requires an InsightIntentExecutionContext trailing parameter.'
+            });
+            return;
+        }
+        if (!cancellable && hasExecutionContext) {
+            LogCollector.getInstance().collectLogInfo({
+                node: node,
+                level: LogType.ERROR,
+                code: '10110027',
+                message: 'An InsightIntentExecutionContext trailing parameter was declared but cancellable was not set to true.'
+            });
+            return;
+        }
+    }
     /**
      * 从方法装饰器中提取 FunctionMethod 意图数据
      */
@@ -3225,8 +3309,11 @@ export class InsightIntentHandler {
             const typeString = returnTypeNode.dumpSrc();
             data.functionReturnType = typeString;
         }
+        let hasExecutionContext: boolean = false;
         if (params && params.length > 0) {
+            hasExecutionContext = this.isExecutionContextParam(params[params.length - 1]);
             data.functionParamList = params
+                .filter((param: arkts.Expression) => !this.isExecutionContextParam(param))
                 .map((param: arkts.Expression) => {
                     if (arkts.isIdentifier(param)) {
                         return param.name;
@@ -3288,6 +3375,13 @@ export class InsightIntentHandler {
                     }
                     break;
                 }
+                case 'cancellable': {
+                    // Optional field, assign the boolean directly.
+                    if (arkts.isBooleanLiteral(propValue)) {
+                        data.cancellable = propValue.value;
+                    }
+                    break;
+                }
                 case 'parameters':
                 case 'result': {
                     // 非必填字段，undefined 或空字符串不写入
@@ -3323,6 +3417,10 @@ export class InsightIntentHandler {
             (data.result && !validateResultSchema(data.result, classNode))) {
             return null;
         }
+
+        // Compile-time contract: cancellable: true must be paired with an executionContext trailing
+        // parameter, and vice versa.
+        this.reportCancellableExecutionContextMismatch(data.cancellable === true, hasExecutionContext, classNode);
 
         return data;
     }

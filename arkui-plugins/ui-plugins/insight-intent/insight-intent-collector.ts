@@ -60,6 +60,7 @@ export interface InsightIntentLinkData extends InsightIntentDataBase {
 export interface InsightIntentEntryData extends InsightIntentDataBase {
     abilityName: string;
     executeMode: number[];
+    cancellable?: boolean;
 }
 
 /**
@@ -78,6 +79,7 @@ export interface InsightIntentPageData extends InsightIntentDataBase {
 export interface InsightIntentFunctionData extends InsightIntentDataBase {
     functionName?: string;
     functionParamList?: string[];
+    cancellable?: boolean;
 }
 
 /**
