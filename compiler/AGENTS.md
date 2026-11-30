@@ -10,6 +10,7 @@
 - `compile_plugin.js`：主入口，按固定顺序导出所有 Rollup 插件。插件链：memoryMonitor -> watchChangeFiles -> etsChecker -> visualTransform -> etsTransform -> apiTransform -> genAbc -> terserPlugin -> babelPlugin -> createProgramPlugin。
 - `main.js`：全局可变状态中心（`projectConfig`、`globalProgram`、`resources`、`partialUpdateConfig`、`systemModules`、`sdkConfigs`）。跨所有插件共享，构建间必须通过 `resetMain()` 重置。
 - `src/`：核心 TypeScript 源实现。不可直接编辑 `lib/`；必须编辑 `src/` 然后 Babel 转译。
+- `src/interop/`：ArkTS 静态 interop 变体的并行源码树（`src/interop/src/` 是完整编译器实现，与 `src/` 已分叉）。`npm run interopBuild` 转译此树生成 `lib/`；`npm run build` 用 `--ignore ./src/interop` 排除它。两个入口共享 `lib/` 输出目录、产物互相覆盖，禁止用另一棵树的产物推断行为。
 - `src/process_component_build.ts`：**核心变换逻辑**。将声明式 UI `build()` 方法转换为命令式 create/pop 模式。
 - `src/validate_ui_syntax.ts`：UI 语法验证。验证装饰器使用、组件继承、状态管理装饰器，收集组件信息到 `componentCollection`、`linkCollection` 等。
 - `src/process_ui_syntax.ts`：UI 语法处理。处理 `$$` 语法（双向绑定）、`$$_` 语法、属性/事件绑定、样式属性。
@@ -30,6 +31,7 @@
 - `form_components/`：Form 特定组件定义（卡片/Widget 场景子集）。
 - `declarations/`：TypeScript 声明文件（.d.ts），从 SDK 接口文件生成。非手写。
 - `config/`：混淆白名单和状态管理白名单配置。
+- `script/`：本地依赖安装脚本，均须在 `compiler/` 目录执行。`install_declgen.sh` 从 `../../../arkcompiler/runtime_core/static_core/plugins/ets/tools/declgen_ts2sts` 构建并 pack 安装 `node_modules/declgen`；`install_arkguard.sh` 从 `ets_frontend/arkguard` 和 `third_party/typescript` 构建并装入 `node_modules/`。
 - `codegen/`：代码生成工具。
 - `insight_intents/`：InsightIntent schema 定义，用于 @InsightIntentPage/@InsightIntentLink 装饰器。
 - `server/`：构建流水线服务器（build_pipe_server.js），用于 preview 模式 WebSocket。
@@ -111,8 +113,8 @@
 | etsTransform | 核心变换插件；编排所有组件处理 | `src/fast_build/ets_ui/rollup-plugin-ets-typescript.ts` |
 | projectConfig | main.js 中的全局构建配置对象；跨所有插件共享 | `main.js` |
 | resetMain | 构建间必须调用以重置全局可变状态 | `main.js` |
-| arkguard | JS 混淆工具；通过安装脚本安装，不是 npm install | `install_arkguard_tsc_declgen.py` |
-| declgen | 声明生成器；通过安装脚本安装 | `install_arkguard_tsc_declgen.py` |
+| arkguard | JS 混淆工具；通过安装脚本安装，不是 npm install | `install_arkguard_tsc_declgen.py`（GN 流程）、`script/install_arkguard.sh`（本地） |
+| declgen | 声明生成器；通过安装脚本安装 | `install_arkguard_tsc_declgen.py`（GN 流程）、`script/install_declgen.sh`（本地） |
 | InsightIntent | 来自 @InsightIntentPage/@InsightIntentLink 的意图/导航元数据 | `insight_intents/`、`src/fast_build/ets_ui/` |
 
 在计划中声明：
@@ -160,6 +162,8 @@
 - Agent 常忘记在构建间调用 `resetMain()`：`main.js` 持有全局可变状态，不重置会导致状态残留和构建错误。
 - Agent 常在修改组件属性时遗漏 `common_attrs.json` 同步：通用属性变更必须同步更新 `common_attrs.json`，否则其他组件的属性校验会失败。
 - Agent 常误判 compiler 和 arkui-plugins 可交叉引用：compiler（动态类型工具链）用 TypeScript AST，arkui-plugins（静态类型工具链）用 es2panda AST，运行时不能互相调用。
+- `script/install_declgen.sh` 在 `node_modules/declgen` 已存在时，其 `mv package ./node_modules/declgen` 会把新包嵌套进旧目录而非替换：运行前必须先删除旧目录。
+- `script/install_declgen.sh` 的 `npm run build` 依赖 declgen_ts2sts 侧 `node_modules/.bin/tsc`：缺失时 `tsc` 回落到全局版本（5.x），与 `@types/node` 组合产生 `Buffer`/`BinaryLike` 类型错配（TS2345/TS2386）；需用其项目自带 ohos-typescript 编译（`node node_modules/typescript/bin/tsc`）。
 
 ### 需确认事项
 - 添加新的 npm 依赖。
@@ -174,7 +178,7 @@
 
 ## 4. 验证闭环
 
-命令均从 `compiler/` 执行。`npm run build` 会生成 `lib/` 和声明相关产物；`npm run lint` 带 `--fix` 会写回 `src/`；`arkTest`/`etsTest` 自带 build 并可能写临时目录或 fixture。在脏工作区运行前必须确认并检查差异。
+命令均从 `compiler/` 执行。`npm run build` 会生成 `lib/` 和声明相关产物；`npm run lint` 带 `--fix` 会写回 `src/`；`arkTest`/`interopArkTest`/`etsTest` 自带 build 并可能写临时目录或 fixture。在脏工作区运行前必须确认并检查差异。
 
 ### 最小检查
 - 构建 compiler 模块：`npm run build`
@@ -183,9 +187,20 @@
 - 运行 compiler 测试：`npm test`
 - 运行特定测试套件：
   - Ark 编译器测试：`npm run arkTest`
+  - ArkTS 静态 interop 编译器测试：`npm run interopArkTest`（环境前置见下方"interopArkTest 环境前置与命令差异"）
   - Transform 测试：`npm run etsTest`
 
-`npm test` 默认运行 UI/transform 回归，不包含 `arkTest`。
+`npm test` 默认运行 UI/transform 回归，不包含 `arkTest` 和 `interopArkTest`。
+
+### interopArkTest 环境前置与命令差异
+`interopArkTest` 与 `arkTest` 是两个独立变体：`arkTest` 走 `npm run build`（Babel 转译 `src/`，`--ignore ./src/interop`），mocha 排除 `ark_compiler_ut/interop/*.test.js`；`interopArkTest` 走 `npm run interopBuild`（Babel 转译 `src/interop/src`），mocha 不排除 interop 用例。两者都自带 clean → build → kitConfigs → 测试 Babel 转译 → mocha → clean 完整链路，且输出到同一个 `lib/` 目录，后跑者覆盖先跑者。
+
+首次运行 `interopArkTest` 前必须从 `compiler/` 执行以下两个安装脚本（相关依赖不能通过 `npm install` 获得）：
+- `./script/install_declgen.sh`：构建 runtime_core 侧 `declgen_ts2sts` 并 pack 安装到 `node_modules/declgen`
+- `./script/install_arkguard.sh`：构建 `ets_frontend/arkguard` 与 `third_party/typescript` 并装入 `node_modules/`
+
+本地依赖缺失时的症状：
+- 无 declgen：mocha 加载 `run_declgen_standalone.test.js` 时报 `Cannot find module '.../node_modules/declgen/dist/declgen.js'`
 
 ### 任务特定检查
 - 仅文档变更 -> 校验 Markdown 链接和路径，运行 `git diff --check`；无需生成 `lib/`
@@ -199,6 +214,8 @@
 - ESLint 规则变更 -> 对所有 src/ 文件运行 `npm run lint`
 - fast build 前置转换、ABC 后端、cache/sourceMap/reload 变更 -> 运行 `npm run arkTest`，并按命中领域文档的“代码和测试”选择邻近测试
 - 聚焦单个 `arkTest` 文件或 `--grep` 用例 -> 按 build → kit config → Babel 转译测试 → Mocha 的顺序执行；无论成功失败都运行 `npm run run:cleanArkTest`，且清理不得掩盖测试失败码
+- 聚焦单个 `interopArkTest` 文件或 `--grep` 用例 -> 按 interopBuild → kit config → Babel 转译测试 → `npm run run:interopArkTest` 的顺序执行（该 mocha 不排除 interop 用例）；结束后同样运行 `npm run run:cleanArkTest`
+- interop 源码（`src/interop/`）或 interop 用例（`test/ark_compiler_ut/interop/`）变更 -> 先完成上述环境前置，再运行 `npm run interopArkTest`
 - UI 语义或装饰器变更 -> 运行 `npm run etsTest`；跨后端行为再运行 `npm run arkTest`
 - 公共声明/API 变更 -> 审查生成声明、签名和生命周期兼容性；仓库没有独立兼容性脚本时在最终报告说明
 
