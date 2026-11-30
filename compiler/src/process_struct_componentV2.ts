@@ -16,6 +16,7 @@
 import ts from 'typescript';
 
 import {
+  useUISemanticSnapshots,
   CurrentProcessFile,
   LogInfo,
   LogType,
@@ -215,7 +216,7 @@ function processStructMembersV2(node: ts.StructDeclaration, context: ts.Transfor
     addStatementsInConstructor.push(...decoratorComponentParamForReusable(componentParamType));
   }
   node.members.forEach((member: ts.ClassElement) => {
-    if (ts.isGetAccessor(member) && member.modifiers?.some(isComputedDecorator) && member.name &&
+    if (!useUISemanticSnapshots() && ts.isGetAccessor(member) && member.modifiers?.some(isComputedDecorator) && member.name &&
       ts.isIdentifier(member.name)) {
       const checker: ts.TypeChecker | undefined = CurrentProcessFile.getChecker();
       const symbol: ts.Symbol = checker?.getSymbolAtLocation(member.name);
@@ -372,28 +373,12 @@ function processComponentProperty(member: ts.PropertyDeclaration, structInfo: St
   if (structInfo.staticPropertySet.has(propName)) {
     initializer = member.initializer;
   }
-  if (structInfo.envDecoratorSet.has(propName)) {
-    checkEnvInitializerV2(member, log);
-    const envDecorator: ts.Decorator | undefined = decorators.find(decorator => getDecoratorName(decorator) === COMPONENT_ENV_DECORATOR);
-    const propertyType: ts.Type | undefined = CurrentProcessFile.getChecker()?.getTypeAtLocation?.(member);
-    const envTypeName: EnvTypeName = { currentTypeName: '', envArgStatus: ENV_ARG_STATUS.SYSTEM_PROPERTIES };
-    envDecorator && preCheckEnvDecoratorArg(envDecorator, envTypeName);
-    if (envTypeName.envArgStatus === ENV_ARG_STATUS.WRITABLE_SYSTEM_ENV ||
-      envTypeName.envArgStatus === ENV_ARG_STATUS.READONLY_SYSTEM_ENV) {
-      checkNonSystemEnvDecoratorExp(envDecorator, member.type);
-    } else if (propertyType && !checkEnvType(propertyType, envTypeName)) {
-      validateEnvType(member);
-    } else if (propertyType && envDecorator) {
-      checkEnvDecoratorExp(envDecorator, envTypeName.currentTypeName);
-    }
+  if (!useUISemanticSnapshots() && structInfo.envDecoratorSet.has(propName)) {
+    validateComponentEnvProperty(member, decorators, log);
   }
   if (structInfo.customEnvDecoratorSet.has(propName)) {
-    const customEnvDecorator: ts.Decorator | undefined =
-      decorators.find(decorator => getDecoratorNameFromAst(decorator) === COMPONENT_CUSTOM_ENV_DECORATOR);
-    const customEnvTypeNames: CustomEnvTypeName = { currentTypeNames: [] };
-    checkCustomEnvType(member.type, customEnvTypeNames);
-    if (customEnvDecorator) {
-      checkCustomEnvDecoratorExp(customEnvDecorator, customEnvTypeNames.currentTypeNames);
+    if (!useUISemanticSnapshots()) {
+      validateComponentCustomEnvProperty(member, decorators);
     }
     return ts.factory.updatePropertyDeclaration(member,
       ts.concatenateDecoratorsAndModifiers(decorators, ts.getModifiers(member)),
@@ -411,6 +396,32 @@ function processComponentProperty(member: ts.PropertyDeclaration, structInfo: St
   return ts.factory.updatePropertyDeclaration(member,
     ts.concatenateDecoratorsAndModifiers(decorators, ts.getModifiers(member)),
     member.name, member.questionToken, member.type, initializer);
+}
+
+function validateComponentEnvProperty(member: ts.PropertyDeclaration, decorators: readonly ts.Decorator[], log: LogInfo[]): void {
+  checkEnvInitializerV2(member, log);
+  const envDecorator: ts.Decorator | undefined = decorators.find(decorator => getDecoratorName(decorator) === COMPONENT_ENV_DECORATOR);
+  const propertyType: ts.Type | undefined = CurrentProcessFile.getChecker()?.getTypeAtLocation?.(member);
+  const envTypeName: EnvTypeName = { currentTypeName: '', envArgStatus: ENV_ARG_STATUS.SYSTEM_PROPERTIES };
+  envDecorator && preCheckEnvDecoratorArg(envDecorator, envTypeName);
+  if (envTypeName.envArgStatus === ENV_ARG_STATUS.WRITABLE_SYSTEM_ENV ||
+    envTypeName.envArgStatus === ENV_ARG_STATUS.READONLY_SYSTEM_ENV) {
+    checkNonSystemEnvDecoratorExp(envDecorator, member.type);
+  } else if (propertyType && !checkEnvType(propertyType, envTypeName)) {
+    validateEnvType(member);
+  } else if (propertyType && envDecorator) {
+    checkEnvDecoratorExp(envDecorator, envTypeName.currentTypeName);
+  }
+}
+
+function validateComponentCustomEnvProperty(member: ts.PropertyDeclaration, decorators: readonly ts.Decorator[]): void {
+  const customEnvDecorator: ts.Decorator | undefined =
+    decorators.find(decorator => getDecoratorNameFromAst(decorator) === COMPONENT_CUSTOM_ENV_DECORATOR);
+  const customEnvTypeNames: CustomEnvTypeName = { currentTypeNames: [] };
+  checkCustomEnvType(member.type, customEnvTypeNames);
+  if (customEnvDecorator) {
+    checkCustomEnvDecoratorExp(customEnvDecorator, customEnvTypeNames.currentTypeNames);
+  }
 }
 
 function checkV2ComponentMemberType(node: ts.Node, propName: string, log: LogInfo[]): void {
@@ -912,3 +923,7 @@ export default {
   getAliasStructInfo: getAliasStructInfo,
   createReusableV2ReflectFunction: createReusableV2ReflectFunction
 };
+
+export function getUIStructMap(): Map<string, StructInfo> {
+  return structMapInEts;
+}

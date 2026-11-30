@@ -14,6 +14,9 @@
  */
 
 import ts from 'typescript';
+import {
+  getUIBuilderReceiver, UIBuilderReceiver, getUIExpressionFacts, UIExpressionFact, isUIParameterReference
+} from './ui_snapshot/snapshot_store';
 import path from 'path';
 import fs from 'fs';
 import {
@@ -194,6 +197,7 @@ import {
   isCompatibleVersionOverTarget
 } from './process_custom_component';
 import {
+  useUISemanticSnapshots,
   LogType,
   LogInfo,
   componentInfo,
@@ -356,6 +360,14 @@ function visitComponent(node: ts.Node): void {
   if (storedFileInfo.lazyForEachInfo && !ts.isBlock(node)) {
     ts.forEachChild(node, (child: ts.Node) => {
       if (storedFileInfo.lazyForEachInfo.isDependItem) {
+        return;
+      }
+      if (useUISemanticSnapshots() && ts.isIdentifier(child)) {
+        if (isUIParameterReference(child, storedFileInfo.lazyForEachInfo.forEachParameters)) {
+          storedFileInfo.lazyForEachInfo.isDependItem = true;
+          return;
+        }
+        visitComponent(child);
         return;
       }
       if (ts.isIdentifier(child)) {
@@ -2615,6 +2627,9 @@ export function isWrappedBuilder(node: ts.PropertyAccessExpression): boolean {
   )) {
     return false;
   }
+  if (useUISemanticSnapshots()) {
+    return getUIBuilderReceiver(node) === UIBuilderReceiver.Wrapped;
+  }
   const checker: ts.TypeChecker | undefined = CurrentProcessFile.getChecker();
   if (checker) {
     const type: ts.Type | ts.Type[] =
@@ -3264,6 +3279,9 @@ function isRegularAttrNode(
     if (enumCollection.has(node.expression.escapedText.toString())) {
       return true;
     }
+    if (useUISemanticSnapshots()) {
+      return !!(getUIExpressionFacts(node) & UIExpressionFact.Enum);
+    }
     const checker: ts.TypeChecker | undefined = CurrentProcessFile.getChecker();
     if (checker) {
       const type: ts.Type = checker.getTypeAtLocation(node);
@@ -3285,6 +3303,9 @@ function isRegularAttrNode(
 function isIdentifierConstVariable(
   identifier: ts.Identifier
 ): boolean {
+  if (useUISemanticSnapshots()) {
+    return !!(getUIExpressionFacts(identifier) & UIExpressionFact.Const);
+  }
   const checker: ts.TypeChecker | undefined = CurrentProcessFile.getChecker();
   if (!checker) {
     return false;
@@ -3315,6 +3336,9 @@ function isLiteralNode(node: ts.Expression): boolean {
 }
 
 function isSimpleType(node: ts.PropertyAccessExpression): boolean {
+  if (useUISemanticSnapshots()) {
+    return !!(getUIExpressionFacts(node) & UIExpressionFact.SimpleProperty);
+  }
   const symbol: ts.Symbol = getSymbolIfAliased(node);
   const simpleTypeCollection: ts.SyntaxKind[] = [ts.SyntaxKind.StringKeyword, ts.SyntaxKind.NumberKeyword, 
     ts.SyntaxKind.BooleanKeyword];
@@ -3858,6 +3882,9 @@ function isWrappedBuilderExpression(node: ts.ExpressionStatement): boolean {
 }
 
 function judgeBuilderType(node: ts.ExpressionStatement): boolean {
+  if (useUISemanticSnapshots()) {
+    return !!(getUIExpressionFacts(node) & UIExpressionFact.BuilderType);
+  }
   let checker: ts.TypeChecker;
   if (globalProgram.program) {
     checker = CurrentProcessFile.getChecker(globalProgram.program);
@@ -4293,6 +4320,9 @@ export function isMutableBuilder(node: ts.PropertyAccessExpression): boolean {
     node.name.escapedText.toString() === MUTABLEBUILDER_BUILDERPROP
   )) {
     return false;
+  }
+  if (useUISemanticSnapshots()) {
+    return getUIBuilderReceiver(node) === UIBuilderReceiver.Mutable;
   }
   const checker: ts.TypeChecker | undefined = CurrentProcessFile.getChecker();
   if (checker) {

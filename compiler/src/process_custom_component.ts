@@ -14,6 +14,9 @@
  */
 
 import ts from 'typescript';
+import {
+  appendTwoWayComputedDiagnostics, getUIExpressionFacts, hasDollarReference, UIExpressionFact
+} from './ui_snapshot/snapshot_store';
 
 import {
   COMPONENT_NON_DECORATOR,
@@ -109,6 +112,7 @@ import {
   isObservedV2
 } from './process_component_member';
 import {
+  useUISemanticSnapshots,
   LogType,
   LogInfo,
   componentInfo,
@@ -187,11 +191,20 @@ export function processCustomComponent(node: ts.ExpressionStatement, newStatemen
         }
       });
       if (ischangeNode) {
-        const newNode: ts.ExpressionStatement = ts.factory.updateExpressionStatement(node,
-          ts.factory.createNewExpression(componentNode.expression, componentNode.typeArguments,
-            [ts.factory.createObjectLiteralExpression(argumentsArray, true)]));
-        customComponentNewExpression = createCustomComponentNewExpression(
-          newNode.expression as ts.CallExpression, name, isBuilder);
+        if (useUISemanticSnapshots()) {
+          const expression = ts.factory.createNewExpression(componentNode.expression, componentNode.typeArguments,
+            [ts.factory.createObjectLiteralExpression(argumentsArray, true)]);
+          ts.setOriginalNode(expression, componentNode);
+          const newNode = ts.factory.updateExpressionStatement(node, expression);
+          customComponentNewExpression = createCustomComponentNewExpression(
+            newNode.expression as ts.CallExpression, name, isBuilder);
+        } else {
+          const newNode: ts.ExpressionStatement = ts.factory.updateExpressionStatement(node,
+            ts.factory.createNewExpression(componentNode.expression, componentNode.typeArguments,
+              [ts.factory.createObjectLiteralExpression(argumentsArray, true)]));
+          customComponentNewExpression = createCustomComponentNewExpression(
+            newNode.expression as ts.CallExpression, name, isBuilder);
+        }
       }
     }
     let judgeIdStart: number;
@@ -655,6 +668,10 @@ function isForbiddenTypeToComponentV1(type: ts.Type): boolean {
 
 function isForbiddenAssignToComponentV2(item: ts.PropertyAssignment, itemName: string,
   info: ChildAndParentComponentInfo): boolean {
+  if (useUISemanticSnapshots()) {
+    return !info.parentStructInfo.isComponentV2 && info.updatePropsDecoratorsV2.includes(itemName) &&
+      isObervedProperty(item.initializer, info) && !!(getUIExpressionFacts(item.initializer) & UIExpressionFact.ForbiddenV2);
+  }
     const checker: ts.TypeChecker | undefined = CurrentProcessFile.getChecker();
   if (!info.parentStructInfo.isComponentV2 && info.updatePropsDecoratorsV2.includes(itemName) &&
     isObervedProperty(item.initializer, info) && checker) {
@@ -662,6 +679,14 @@ function isForbiddenAssignToComponentV2(item: ts.PropertyAssignment, itemName: s
     return !(isAllowedTypeToComponentV2(type) || isForbiddenTypeToComponentV1(type) || !(isObservedV2(type) || isFunctionType(type)));
   }
   return false;
+}
+
+export function resolveForbiddenAssignToComponentV2(node: ts.Expression, checker: ts.TypeChecker): boolean {
+  if (!checker) {
+    return false;
+  }
+  const type: ts.Type = checker.getTypeAtLocation(node);
+  return !(isAllowedTypeToComponentV2(type) || isForbiddenTypeToComponentV1(type) || !(isObservedV2(type) || isFunctionType(type)));
 }
 
 // isFunctionType 
@@ -1233,6 +1258,12 @@ function updatePropertyAssignment(newProperties: ts.PropertyAssignment[],
 }
 
 function validateTwoWayComputed(node: ts.PropertyAccessExpression, log: LogInfo[]): void {
+  if (useUISemanticSnapshots()) {
+    if (ts.isPropertyAccessExpression(node)) {
+      appendTwoWayComputedDiagnostics(node, log);
+    }
+    return;
+  }
   const checker: ts.TypeChecker | undefined = CurrentProcessFile.getChecker();
   if (ts.isPropertyAccessExpression(node) && node.expression && 
     node.expression.kind === ts.SyntaxKind.ThisKeyword && checker) {
@@ -1572,6 +1603,9 @@ function validateCustomComponentPrams(node: ts.CallExpression, name: string,
   validateInitDecorator(node, name, curChildProps, log);
   validateMandatoryToInitViaParam(node, name, curChildProps, log, parentStructInfo);
   validateInitParam(name, curChildProps, node, log, parentStructInfo);
+  if (useUISemanticSnapshots()) {
+    return;
+  }
   validateRequireParamUndefinedType(node, name, log);
 }
 
@@ -1814,6 +1848,21 @@ function isInitFromLocal(node: ts.ObjectLiteralElementLike): boolean {
 
 function getParentPropertyName(node: ts.PropertyAssignment, curPropertyKind: string,
   log: LogInfo[]): string {
+  if (useUISemanticSnapshots()) {
+    const init = node.initializer;
+    if (!init) {
+      return undefined;
+    }
+    const unresolved = hasDollarReference(init) && !!(getUIExpressionFacts(init) & UIExpressionFact.UnresolvedDollar);
+    const name = (init as ts.NamedDeclaration & ts.Expression).name ?? init;
+    if (curPropertyKind === COMPONENT_LINK_DECORATOR) {
+      return unresolved ? name.getText().replace(/^\$/, '') : name.getText();
+    }
+    if (unresolved) {
+      validateNonLinkWithDollar(node, log);
+    }
+    return name.getText();
+  }
   const initExpression: ts.Expression = node.initializer;
   const checker: ts.TypeChecker | undefined = CurrentProcessFile.getChecker();
   if (!initExpression || !checker) {

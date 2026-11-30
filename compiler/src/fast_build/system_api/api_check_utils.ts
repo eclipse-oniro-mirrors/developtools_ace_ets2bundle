@@ -38,6 +38,7 @@ import {
   LogInfo,
   IFileLog,
   CurrentProcessFile,
+  useUISemanticSnapshots,
   findNonNullType
 } from '../../utils';
 import { type ResolveModuleInfo } from '../../ets_checker';
@@ -318,12 +319,14 @@ export function moduleRequestCallback(moduleRequest: string, _: string,
  *
  * @param {ts.TypeReferenceNode} node - typeReferenceNode
  * @param {IFileLog} transformLog - log info
+ * @param {ts.TypeChecker} [preparedChecker] - checker supplied during UI snapshot preparation
  */
-export function checkTypeReference(node: ts.TypeReferenceNode, transformLog: IFileLog): void {
+export function checkTypeReference(node: ts.TypeReferenceNode, transformLog: IFileLog, preparedChecker?: ts.TypeChecker): void {
   const fileName: string = transformLog.sourceFile.fileName;
   const currentTypeName: string = node.getText();
   if (/(?<!\.d)\.ts$/g.test(fileName)) {
-    const checker: ts.TypeChecker | undefined = CurrentProcessFile.getChecker();
+    const checker: ts.TypeChecker | undefined = useUISemanticSnapshots() && preparedChecker ?
+      preparedChecker : CurrentProcessFile.getChecker();
     if (!checker) {
       return;
     }
