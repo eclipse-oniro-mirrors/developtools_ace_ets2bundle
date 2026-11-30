@@ -1694,12 +1694,6 @@ function isResolvedPathUnderExternalApi(target: string | undefined, externalApiP
     return false;
   }
   const resolvedTarget: string = path.resolve(target);
-  if (projectConfig?.isCrossplatform && projectConfig?.arkUIXSdkRootPath) {
-    const arkUIXSdkEtsRoot: string = path.resolve(projectConfig.arkUIXSdkRootPath, 'openharmony', 'ets');
-    if (resolvedTarget.startsWith(arkUIXSdkEtsRoot + path.sep)) {
-      return false;
-    }
-  }
   const resolvedRoot: string = path.resolve(externalApiPath);
   return resolvedTarget === resolvedRoot || resolvedTarget.startsWith(resolvedRoot + path.sep);
 }
@@ -1716,6 +1710,10 @@ function resolveModuleNamesWithCaches(moduleNames: string[], containingFile: str
   const cacheFileContent: ts.ResolvedModuleFull[] = resolvedModulesCache.get(path.resolve(containingFile));
   if (![...shouldResolvedFiles].length || shouldResolvedFiles.has(path.resolve(containingFile)) ||
     !(cacheFileContent && cacheFileContent.length === moduleNames.length)) {
+    // As long as the containingFile is under one of the externalApiPaths, skip the external api
+    // filtering so that all its imports go through the original resolution logic.
+    const containingFileUnderExternalApi: boolean = projectConfig?.externalApiPaths?.some(
+      (externalApiPath: string) => isResolvedPathUnderExternalApi(containingFile, externalApiPath)) || false;
     for (const moduleName of moduleNames) {
       const result = ts.resolveModuleName(moduleName, containingFile, compilerOptions, resolutionHost,
         moduleResolutionCache);
@@ -1724,7 +1722,7 @@ function resolveModuleNamesWithCaches(moduleNames: string[], containingFile: str
       }
       if (result.resolvedModule) {
         const resolvedModule: ts.ResolvedModuleFull & { originalPath?: string } = result.resolvedModule;
-        if (projectConfig?.externalApiPaths?.some((externalApiPath: string) =>
+        if (!containingFileUnderExternalApi && projectConfig?.externalApiPaths?.some((externalApiPath: string) =>
           isResolvedPathUnderExternalApi(resolvedModule.resolvedFileName, externalApiPath) ||
           isResolvedPathUnderExternalApi(resolvedModule.originalPath, externalApiPath))) {
           resolvedModules.push(null);
