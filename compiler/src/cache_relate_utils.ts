@@ -23,6 +23,9 @@
  * the transform plugin and widen the existing `ets_checker <-> rollup-plugin-ets-checker`
  * circular module init, which breaks load-order-sensitive entries.
  */
+
+import ts from 'typescript';
+
 export const InvalidCacheReason = {
   SHOULD_DISABLE_CACHE: 'InvalidCacheReason: shouldDisableCache',
   ENABLE_DEBUG_LINE: 'InvalidCacheReason: enableDebugLine',
@@ -37,3 +40,31 @@ export const InvalidCacheReason = {
   CACHED: 'InvalidCacheReason: cached',
   UNATTRIBUTED: 'InvalidCacheReason: unattributed'
 };
+
+const SNAPSHOT_GC_MIN_GROWTH = 256 * 1024 * 1024;
+const SNAPSHOT_GC_GROWTH_RATIO = 0.20;
+const snapshotHeapBaselines = new WeakMap<object, number>();
+
+export function initializeSnapshotGrowth(build: object, checkerHeapUsed: number): void {
+  snapshotHeapBaselines.set(build, checkerHeapUsed || process.memoryUsage().heapUsed);
+}
+
+export function trySnapshotGrowth(build: object): void {
+  if (typeof global.gc !== 'function') {
+    return;
+  }
+  const heapUsed = process.memoryUsage().heapUsed;
+  const base = snapshotHeapBaselines.get(build);
+  if (base === undefined || heapUsed < base) {
+    snapshotHeapBaselines.set(build, heapUsed);
+  } else if (heapUsed - base > Math.max(SNAPSHOT_GC_MIN_GROWTH, base * SNAPSHOT_GC_GROWTH_RATIO)) {
+    ts.PerformanceDotting.startAdvanced('tryGC');
+    global.gc();
+    ts.PerformanceDotting.stopAdvanced('tryGC');
+    const afterGC = process.memoryUsage().heapUsed;
+    snapshotHeapBaselines.set(build, afterGC);
+    ts.MemoryUtils.updateBaseMemory(afterGC);
+    return;
+  }
+  ts.MemoryUtils.tryGC();
+}

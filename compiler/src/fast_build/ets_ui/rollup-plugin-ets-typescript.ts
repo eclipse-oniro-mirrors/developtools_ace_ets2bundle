@@ -158,7 +158,7 @@ import {
 } from '../../checkerless_import_transform';
 import { fileInfoCache } from '../../file_info_cache';
 import { clearExtendBlockCache } from '../../scroll_container_size_check';
-import { InvalidCacheReason } from '../../cache_relate_utils';
+import { initializeSnapshotGrowth, InvalidCacheReason, trySnapshotGrowth } from '../../cache_relate_utils';
 
 let switchTsAst: boolean = true;
 
@@ -244,6 +244,9 @@ export function etsTransform() {
       // trigger GC and update a new baseline.
       const TSMemoryInitializeBaseMemory = createAndStartEvent(eventEtsTransformBuildStart, 'TS_MemoryInitializeBaseMemory');
       ts.MemoryUtils.initializeBaseMemory(maxMemoryInServiceChecker);
+      if (useUISemanticSnapshots()) {
+        initializeSnapshotGrowth(this.share, maxMemoryInServiceChecker);
+      }
       stopEvent(TSMemoryInitializeBaseMemory);
       stopEvent(eventEtsTransformBuildStart);
     },
@@ -814,7 +817,7 @@ function transformPreparedUISource(code: string, id: string, program: ts.Program
     useCheckerlessImportTransform, shouldEmitJs, emitted);
 
   const gcEvent = createAndStartEvent(parentEvent, 'TSMemoryUtilsGC');
-  ts.MemoryUtils.tryGC();
+  trySnapshotGrowth(this.share);
   stopEvent(gcEvent);
   resetCollection();
   processStructComponentV2.resetStructMapInEts();
