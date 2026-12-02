@@ -1,6 +1,6 @@
 # system_api 模块总览
 
-> 本知识库是源码的导航与补充，不是替代。帮你定位代码位置、提供源码外上下文（陷阱）。修改代码前必须读源码，以源码为准。
+> 本知识库是源码的导航与补充，不是替代。帮助定位代码位置、提供源码外上下文（陷阱）。修改代码前必须读源码，以源码为准。
 > 最后核对：2026-11-28
 
 > 路径：`compiler/src/fast_build/system_api/`
@@ -36,8 +36,8 @@ system_api/
 │   ├── api_validate_utils.ts     #   SdkComparisonHelper（SDK 版本比较辅助）
 │   └── apiAvailable_validate_utils.ts # apiAvailable() 参数校验
 └── docs/
-    └── kb/                            #   知识库（地图+实现参考+专项+排错）
-        ├── README.md                  #     地图+实现路由（本文件）
+    └── kb/                            #   知识库（路由+实现参考+专项+排错）
+        ├── README.md                  #     实现路由（本文件）
         ├── implementation/            #     实现参考（01-17）
         │   ├── 01-plugin-and-transform.md  #  插件入口与系统API变换
         │   ├── 02-constants-define.md#  常量定义
@@ -64,7 +64,7 @@ system_api/
             └── README.md             #  排错（按症状排查）
 ```
 
-**阅读路径**：README（本文件，地图+路由）→ implementation/01-17（按需）。各标签速查见 §7。
+**阅读路径**：README（本文件，路由）→ implementation/01-17（按需）。各标签速查见 §7。
 
 ---
 
@@ -293,9 +293,9 @@ system_api/
 | `@atomicservice` | [16-atomicservice-check.md](implementation/16-atomicservice-check.md) | 模式 B（支持声明） | Error | 11706010 |
 | `@deprecated` | [17-deprecated-check.md](implementation/17-deprecated-check.md) | 无回调（存在即告警） | Warning | 无 |
 
-### 其他知识
+### 其它知识
 
-| 你的问题 | 去哪 |
+| 问题 | 去哪 |
 |---|---|
 | 常见陷阱/排查 | [troubleshooting/README.md](troubleshooting/README.md) |
 | 怎么自测/端到端验证/性能 | [specialized/](specialized/README.md) |

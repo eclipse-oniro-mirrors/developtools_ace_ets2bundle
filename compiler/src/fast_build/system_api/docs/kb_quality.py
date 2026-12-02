@@ -1,5 +1,17 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+# Copyright (c) 2026 Huawei Device Co., Ltd.
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
 """
 system_api KB 质量评分脚本（docs/kb_quality.py）。
 
@@ -85,7 +97,7 @@ def check_consistency(text: str, doc_path: Path) -> tuple[int, list]:
     - / 或 < 开头的示例/占位路径
     - 跨仓/跨模块文件（ets_checker.ts、third_party/ 等不在 system_api/ 下）
     """
-    INTERNAL_PREFIXES = ("api_check_", "rollup-plugin-system-api",
+    internal_prefixes = ("api_check_", "rollup-plugin-system-api",
                          "api_checker/", "api_validator/")
 
     def is_internal(ref: str) -> bool:
@@ -96,7 +108,7 @@ def check_consistency(text: str, doc_path: Path) -> tuple[int, list]:
         if ref.startswith(("/", "<")):
             return False
         return any(ref.startswith(p) or ref.lstrip("./").startswith(p)
-                   for p in INTERNAL_PREFIXES)
+                   for p in internal_prefixes)
 
     got = 35
     ded: list[tuple[str, int, str]] = []
@@ -207,6 +219,11 @@ def score_doc(path: Path) -> Score:
     )
 
 
+def _format_deductions(deductions: list[tuple[str, int, str]]) -> list[str]:
+    """格式化扣分明细为带缩进的字符串列表（抽出 run() 最内层循环以降低嵌套深度）。"""
+    return [f"        - [{dim}-{pt}] {reason}" for dim, pt, reason in deductions]
+
+
 def run(min_score: float = 80, detail: bool = False) -> int:
     # 收集文档：跳过 README.md（索引页）、specialized/（承认的占位）和 troubleshooting/（模板页）
     docs = [
@@ -244,8 +261,7 @@ def run(min_score: float = 80, detail: bool = False) -> int:
         for s in low:
             out.append(f"  {s.score:>5.1f}  {s.path}  [{s.kind}]")
             if detail:
-                for dim, pt, reason in s.deductions:
-                    out.append(f"        - [{dim}-{pt}] {reason}")
+                out.extend(_format_deductions(s.deductions))
     else:
         out.append(f"\n【低分清单】无 (< {min_score})")
 
@@ -254,8 +270,7 @@ def run(min_score: float = 80, detail: bool = False) -> int:
         for s in scores:
             if s.deductions:
                 out.append(f"\n  {s.score:>5.1f}  {s.path}  [{s.kind}]  最后核对: {s.date or '无'}")
-                for dim, pt, reason in s.deductions:
-                    out.append(f"        - [{dim}-{pt}] {reason}")
+                out.extend(_format_deductions(s.deductions))
 
     # 准确性抽检队列：一致性通过（无一致性扣分）+ 按日期老→新排序
     out.append("\n【准确性抽检队列】(一致性通过，按日期老→新，优先抽检最老的)")
