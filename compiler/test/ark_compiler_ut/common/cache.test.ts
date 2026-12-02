@@ -123,24 +123,24 @@ mocha.describe('test cache file api', function () {
     expect(metaInfoArr === returnInfo).to.be.true;
   });
 
-  mocha.it('3-1: test getMetaInfo with valid compatibleApiMeta', function () {
+  mocha.it('3-1: test getMetaInfo with valid originCompatibleSdkVersion', function () {
     this.rollup.build();
     this.rollup.share.projectConfig.compatibleSdkVersion = 26;
     const metaInfoWithoutApiMeta: string = utCache.getMetaInfo(this.rollup.share.projectConfig);
-    this.rollup.share.projectConfig.compatibleApiMeta = { api: '26.0.1', version: 26, type: 1 };
+    this.rollup.share.projectConfig.originCompatibleSdkVersion = '26.0.1';
     const metaInfoWithApiMeta: string = utCache.getMetaInfo(this.rollup.share.projectConfig);
     expect(metaInfoWithApiMeta === metaInfoWithoutApiMeta).to.be.false;
     expect(metaInfoWithApiMeta.includes('26.0.1')).to.be.true;
   });
 
-  mocha.it('3-2: test getMetaInfo with invalid compatibleApiMeta', function () {
+  mocha.it('3-2: test getMetaInfo with invalid originCompatibleSdkVersion', function () {
     this.rollup.build();
     this.rollup.share.projectConfig.compatibleSdkVersion = 26;
     const metaInfoWithoutApiMeta: string = utCache.getMetaInfo(this.rollup.share.projectConfig);
-    this.rollup.share.projectConfig.compatibleApiMeta = { api: 'invalid', version: 26, type: 1 };
+    this.rollup.share.projectConfig.originCompatibleSdkVersion = 'invalid';
     expect(utCache.getMetaInfo(this.rollup.share.projectConfig) === metaInfoWithoutApiMeta).to.be.true;
-    this.rollup.share.projectConfig.compatibleApiMeta =
-      { api: `${this.rollup.share.projectConfig.compatibleSdkVersion}` };
+    this.rollup.share.projectConfig.originCompatibleSdkVersion =
+      `${this.rollup.share.projectConfig.compatibleSdkVersion}`;
     expect(utCache.getMetaInfo(this.rollup.share.projectConfig) === metaInfoWithoutApiMeta).to.be.true;
   });
 
@@ -148,7 +148,7 @@ mocha.describe('test cache file api', function () {
     this.rollup.build();
     this.rollup.clearCache();
     this.rollup.share.projectConfig.compatibleSdkVersion = 26;
-    this.rollup.share.projectConfig.compatibleApiMeta = { api: '26.0.1', version: 26, type: 1 };
+    this.rollup.share.projectConfig.originCompatibleSdkVersion = '26.0.1';
     checkArkCompilerCacheInfo(this.rollup);
     expect(this.rollup.cache.get(ARK_COMPILER_META_INFO).length > 0).to.be.true;
     expect(this.rollup.cache.get(IS_CACHE_INVALID) === true).to.be.true;
@@ -157,16 +157,24 @@ mocha.describe('test cache file api', function () {
     checkArkCompilerCacheInfo(this.rollup);
     expect(this.rollup.cache.get(IS_CACHE_INVALID) === false).to.be.true;
 
-    this.rollup.share.projectConfig.compatibleApiMeta = { api: '26.0.2', version: 26, type: 1 };
+    this.rollup.share.projectConfig.originCompatibleSdkVersion = '26.0.2';
     checkArkCompilerCacheInfo(this.rollup);
     expect(this.rollup.cache.get(IS_CACHE_INVALID) === true).to.be.true;
   });
 
-  mocha.it('3-4: test getMetaInfo with release version api keeps metaInfo unchanged', function () {
+  mocha.it('3-4: test getMetaInfo with release version origin keeps metaInfo unchanged', function () {
     this.rollup.build();
     this.rollup.share.projectConfig.compatibleSdkVersion = 21;
     const metaInfoWithoutApiMeta: string = utCache.getMetaInfo(this.rollup.share.projectConfig);
-    this.rollup.share.projectConfig.compatibleApiMeta = { api: '6.0.1', version: 21, type: 1 };
+    this.rollup.share.projectConfig.originCompatibleSdkVersion = '6.0.1';
+    expect(utCache.getMetaInfo(this.rollup.share.projectConfig) === metaInfoWithoutApiMeta).to.be.true;
+  });
+
+  mocha.it('3-5: test getMetaInfo with single-digit major dotted origin keeps metaInfo unchanged', function () {
+    this.rollup.build();
+    this.rollup.share.projectConfig.compatibleSdkVersion = 26;
+    const metaInfoWithoutApiMeta: string = utCache.getMetaInfo(this.rollup.share.projectConfig);
+    this.rollup.share.projectConfig.originCompatibleSdkVersion = '7.0.0';
     expect(utCache.getMetaInfo(this.rollup.share.projectConfig) === metaInfoWithoutApiMeta).to.be.true;
   });
 });
