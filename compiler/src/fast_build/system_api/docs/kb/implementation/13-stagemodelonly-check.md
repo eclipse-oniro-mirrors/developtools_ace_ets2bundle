@@ -1,5 +1,7 @@
 # 13 - @stagemodelonly 标签校验
 
+> 最后核对：2026-11-28
+
 > 标签：`@stagemodelonly` / `@StageModelOnly` | 常量：`STAGE_TAG_CHECK_NAME` / `STAGE_TAG_HUMP_CHECK_NAME` | 错误码：`11706009`
 > 校验类型：版本范围模式（模式 A） | 告警级别：Error
 
@@ -145,11 +147,11 @@ checkStageModuleValue(jsDocTags, config, node, declaration)
 
 ## 9. 开发任务指南
 
-### 7.1 修改编译模式判断
+### 9.1 修改编译模式判断
 
 修改 `getJsDocNodeCheckConfig`（`:976-982`）的 `process.env.compileMode` 分支。
 
-### 7.2 新增抑制策略
+### 9.2 新增抑制策略
 
 1. 在 `SUPPRESSWARNINGS_RULE_INFO` 和 `ANNOTATION_RULE_INFO` 中注册
 2. 新建抑制器

@@ -1,5 +1,7 @@
 # 17 - @deprecated 标签校验
 
+> 最后核对：2026-11-28
+
 > 标签：`@deprecated` | 常量：`DEPRECATED_TAG_CHECK_NAME` | 错误码：无（纯 Warning）
 > 校验类型：无回调（标签存在即告警） | 告警级别：Warning
 

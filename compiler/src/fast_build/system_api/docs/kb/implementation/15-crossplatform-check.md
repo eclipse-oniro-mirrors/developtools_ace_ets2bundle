@@ -1,5 +1,7 @@
 # 15 - @crossplatform 标签校验
 
+> 最后核对：2026-11-28
+
 > 标签：`@crossplatform` | 常量：`CROSSPLATFORM_TAG_CHECK_NAME` | 错误码：`11706007`
 > 校验类型：版本范围模式（模式 B）+ 外部模块收集 | 告警级别：Error/Warning（可配）
 

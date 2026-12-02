@@ -1,5 +1,7 @@
 # 04 - 版本检查器（策略模式）
 
+> 最后核对：2026-11-28
+
 > 目录：`api_checker/`
 > 文件：`base_version_checker.ts`、`since_version_checker.ts`、`available_version_checker.ts`
 
@@ -327,16 +329,25 @@ export class NewAnnotationChecker extends BaseVersionChecker {
 
 ## 8. 关键函数索引
 
-| 类/方法 | 文件 | 行号 | 职责 |
-|---------|------|------|------|
-| `ComparisonStrategy` | base_version_checker.ts | :37 | 策略接口 |
-| `BaseVersionChecker` | base_version_checker.ts | :66 | 抽象基类 |
-| `BaseVersionChecker.checkTargetVersion` | base_version_checker.ts | :134 | 模板方法入口 |
-| `SinceJSDocChecker` | since_version_checker.ts | :41 | @since 检查器 |
-| `SinceJSDocChecker.init` | since_version_checker.ts | :66 | 初始化 |
-| `SinceJSDocChecker.parseVersion` | since_version_checker.ts | :119 | 从 JSDoc 提取版本 |
-| `SinceJSDocChecker.compare` | since_version_checker.ts | :162 | 版本比较 |
-| `AvailableAnnotationChecker` | available_version_checker.ts | :47 | @Available 检查器 |
-| `AvailableAnnotationChecker.init` | available_version_checker.ts | :68 | 初始化 |
-| `AvailableAnnotationChecker.parseVersion` | available_version_checker.ts | :106 | 从装饰器提取版本 |
-| `AvailableAnnotationChecker.compare` | available_version_checker.ts | :140 | 版本比较 |
+| 类/方法 | 文件 | 职责 |
+|---------|------|------|
+| `ComparisonStrategy` | base_version_checker.ts | 策略接口 |
+| `BaseVersionChecker` | base_version_checker.ts | 抽象基类 |
+| `BaseVersionChecker.checkTargetVersion` | base_version_checker.ts | 模板方法入口 |
+| `SinceJSDocChecker` | since_version_checker.ts | @since 检查器 |
+| `SinceJSDocChecker.init` | since_version_checker.ts | 初始化 |
+| `SinceJSDocChecker.parseVersion` | since_version_checker.ts | 从 JSDoc 提取版本 |
+| `SinceJSDocChecker.compare` | since_version_checker.ts | 版本比较 |
+| `AvailableAnnotationChecker` | available_version_checker.ts | @Available 检查器 |
+| `AvailableAnnotationChecker.init` | available_version_checker.ts | 初始化 |
+| `AvailableAnnotationChecker.parseVersion` | available_version_checker.ts | 从装饰器提取版本 |
+| `AvailableAnnotationChecker.compare` | available_version_checker.ts | 版本比较 |
+
+---
+
+## 被引用清单
+
+| 本文档内容 | 被谁引用 |
+|------------|----------|
+| §3 SinceJSDocChecker | impl/06 @since 检查使用此检查器 |
+| §4 AvailableAnnotationChecker | impl/07 @Available 检查使用此检查器 |

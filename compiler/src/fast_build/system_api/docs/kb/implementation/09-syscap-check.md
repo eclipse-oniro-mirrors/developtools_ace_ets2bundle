@@ -1,5 +1,7 @@
 # 09 - @syscap 标签校验
 
+> 最后核对：2026-11-28
+
 > 标签：`@syscap` | 常量：`SYSCAP_TAG_CHECK_NAME` | 错误码：无（纯 Warning）
 > 校验类型：设备能力集检查 + 外部扩展校验器 | 告警级别：Warning
 

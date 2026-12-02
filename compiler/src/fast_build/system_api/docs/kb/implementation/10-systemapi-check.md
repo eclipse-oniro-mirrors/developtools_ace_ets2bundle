@@ -1,5 +1,7 @@
 # 10 - @systemapi 标签校验
 
+> 最后核对：2026-11-28
+
 > 标签：`@systemapi` | 常量：`SYSTEM_API_TAG_CHECK_NAME` | 错误码：无（纯 Warning）
 > 校验类型：版本范围模式（模式 A） | 告警级别：Warning
 

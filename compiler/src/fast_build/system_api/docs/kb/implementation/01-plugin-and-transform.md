@@ -1,5 +1,7 @@
 # 01 - 插件入口与系统 API 变换
 
+> 最后核对：2026-11-28
+
 > 文件：`rollup-plugin-system-api.ts`
 
 ---
@@ -206,18 +208,18 @@ function buildEnd(): void {
 
 ## 7. 关键函数索引
 
-| 函数 | 行号 | 职责 |
-|------|------|------|
-| `apiTransform()` | :51 | 插件入口，返回 Rollup 插件对象 |
-| `processSystemApi()` | :141 | 非 esmodule：系统 API 导入 -> requireNapi |
-| `processLibso()` | :198 | 非 esmodule：libso 导入 -> requireNapi |
-| `processSystemApiAndLibso()` | :213 | esmodule：规范化导入语法 + 收集 |
-| `checkModuleExist()` | :189 | 检查 .js 文件中系统模块是否存在 |
-| `checkModuleType()` | :179 | 判断模块类型是否在 SDK 配置中 |
-| `isExtendModuleType()` | :169 | 判断是否为扩展 SDK 模块 |
-| `collectKitModules()` | :246 | 收集 kit 模块映射（外部调用） |
-| `replaceKitModules()` | :281 | 将 kit 导入替换为实际模块 |
-| `mergeModuleOrComponentCollection()` | :304 | 合并跨平台模块/组件收集 |
+| 函数 | 职责 |
+|------|------|
+| `apiTransform()` | 插件入口，返回 Rollup 插件对象 |
+| `processSystemApi()` | 非 esmodule：系统 API 导入 -> requireNapi |
+| `processLibso()` | 非 esmodule：libso 导入 -> requireNapi |
+| `processSystemApiAndLibso()` | esmodule：规范化导入语法 + 收集 |
+| `checkModuleExist()` | 检查 .js 文件中系统模块是否存在 |
+| `checkModuleType()` | 判断模块类型是否在 SDK 配置中 |
+| `isExtendModuleType()` | 判断是否为扩展 SDK 模块 |
+| `collectKitModules()` | 收集 kit 模块映射（外部调用） |
+| `replaceKitModules()` | 将 kit 导入替换为实际模块 |
+| `mergeModuleOrComponentCollection()` | 合并跨平台模块/组件收集 |
 
 ---
 
@@ -228,3 +230,9 @@ function buildEnd(): void {
 3. **sourceMap 的 hires**：`hasTsNoCheckOrTsIgnoreFiles` 中的文件或非 esmodule 模式使用高精度 sourceMap
 4. **`cleanUp` 必须清理**：`allFiles`、`appImportModuleCollection`、`useOSFiles`、`kitModules` 四个局部全局状态
 5. **`this.share` 共享数据**：`allFiles` 和 `allComponents` 通过 `this.share` 跨插件共享
+
+---
+
+## 被引用清单
+
+无（README §7.1 标注"01 无交叉引用"，无 impl 文档引用）。

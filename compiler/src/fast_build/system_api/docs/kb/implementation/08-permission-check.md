@@ -1,5 +1,7 @@
 # 08 - @permission 标签校验
 
+> 最后核对：2026-11-28
+
 > 标签：`@permission` | 常量：`PERMISSION_TAG_CHECK_NAME` | 错误码：无（纯 Warning）
 > 校验类型：权限表达式解析（递归求值） | 告警级别：Warning
 
@@ -135,7 +137,7 @@ checkPermissionValue(jsDocTags, config, node, declaration)
 - **相交**（当前 SDK 在 10-20 之间）：去掉 `[since 10 - 20]`，继续校验权限是否已申请
 - **不相交**（当前 SDK 不在范围）：跳过该权限（`continue`），该权限在当前版本不适用
 
-> `checkVersionRangeIntersection` 返回 `true = 相交`（详见 [14-crossplatform-check.md](14-crossplatform-check.md) §6）。
+> `checkVersionRangeIntersection` 返回 `true = 相交`（详见 [14-form-check.md](14-form-check.md) §6）。
 
 ---
 
@@ -225,7 +227,7 @@ constructor() {
 ```
 
 `super(PERMISSION_TAG_CHECK_NAME)` 注册：
-- `AnnotateAnimationsModuleValidator`：`@SuppressWarnings({rules: [SuppressWarningsType.PERMISSION]})`
+- `AnnotateSuppressWarningsValidator`：`@SuppressWarnings({rules: [SuppressWarningsType.PERMISSION]})`
 - `CommentSuppressWarningsValidator`：`// @SuppressWarnings permission`
 
 **注意**：PermissionWarningSuppressor **仅支持** @SuppressWarnings 抑制，不支持 TryCatch、UndefinedCheck、SdkComparison 等策略。

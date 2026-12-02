@@ -1,6 +1,8 @@
-# 02 - 常量定义与权限校验
+# 02 - 常量定义
 
-> 文件：`api_check_define.ts`、`api_check_permission.ts`
+> 最后核对：2026-11-28
+
+> 文件：`api_check_define.ts`
 
 ---
 
@@ -259,106 +261,8 @@ export const comparisonFunctions = {
 
 ---
 
-## Part B: api_check_permission.ts
+## 被引用清单
 
-本文件实现 `JsDocCheckService`，用于解析和求值 `@permission` JSDoc 标签中的权限表达式。
-
-### 1. 权限表达式语法
-
-```
-@permission ohos.permission.A
-@permission ohos.permission.A and ohos.permission.B
-@permission ohos.permission.A or ohos.permission.B
-@permission (ohos.permission.A or ohos.permission.B) and ohos.permission.C
-```
-
-支持运算符：
-- `and`：与（两个权限都需要）
-- `or`：或（任一权限即可）
-- `()`：括号分组
-
-### 2. 核心类 JsDocCheckService
-
-```typescript
-export class JsDocCheckService {
-  // 入口：校验权限表达式是否满足
-  static validPermission(comment: string, permissionsArray: string[]): boolean
-}
-```
-
-**参数**：
-- `comment`：`@permission` 标签的注释内容（权限表达式）
-- `permissionsArray`：项目配置中申请的权限列表
-
-**返回**：`true` = 权限满足，`false` = 权限不满足
-
-### 3. 解析算法
-
-```
-STEP1: 分词
-  ├─ 按空格分割
-  ├─ 按 '(' 分割
-  ├─ 按 ')' 分割
-  └─ 按 '\n' 分割
-  → 得到 token 队列 permissionsQueue
-
-STEP2: 递归求值
-  ├─ 如果队列含 '(' ')' → groupWithParenthesis 分组
-  │   ├─ 括号内子队列递归求值
-  │   └─ 括号外正常处理
-  └─ 如果不含括号 → getPermissionVaildAtoms 原子求值
-```
-
-### 3.1 状态机
-
-```typescript
-enum PermissionVaildTokenState {
-  Init,              // 初始
-  LeftParenthesis,  // 左括号
-  RightParenthesis, // 右括号
-  PermissionChar,   // 权限名
-  And,              // and 运算符
-  Or,               // or 运算符
-}
-
-interface PermissionVaildCalcInfo {
-  valid: boolean;                  // 最终结果
-  currentToken: PermissionVaildTokenState; // 当前 token 类型
-  finish: boolean;                 // 是否结束
-  currentPermissionMatch: boolean; // 当前匹配结果
-}
-```
-
-### 3.2 求值逻辑
-
-- **and 运算**：`inValidAndExpression` — 前后两个权限都必须满足
-- **or 运算**：`inValidOrExpression` — 前后两个权限只要有一个满足即可
-- **单个权限**：`validPermissionItem` — 检查权限名是否在 `permissionsArray` 中
-
-### 4. 使用场景
-
-在 `api_check_utils.ts` 的 `checkPermissionValue` 中调用：
-
-```typescript
-if (JsDocCheckService.validPermission(comment, permissionsArray)) {
-  continue; // 权限满足，不报错
-}
-// 权限不满足，收集错误信息
-```
-
-### 5. PermissionModule 接口
-
-```typescript
-export interface PermissionModule {
-  modulePath: string;
-  testPermissions: string[];  // 测试权限
-  permissions: string[];       // 正式权限
-}
-```
-
-### 6. 注意事项
-
-1. **空白 token 过滤**：分词后过滤空字符串
-2. **括号嵌套**：支持多层括号嵌套，通过 `groupWithParenthesis` 递归处理
-3. **权限名匹配**：精确匹配，`atomStackItem === ''` 视为满足（兼容空 token）
-4. **版本范围**：`@permission` 标签支持 `[since x.y.z - a.b.c]` 版本范围，由 `checkPermissionValue` 中先提取版本范围再求值
+| 本文档内容 | 被谁引用 |
+|------------|----------|
+| §6 允许列表（API_INTERFACE_WHITE_LIST） | impl/05 §4.8（WhiteListValidator 告警抑制） |
