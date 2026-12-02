@@ -268,13 +268,15 @@ export function getEs2abcFileThreadNumber(): number {
 }
 
 const MIN_DOTTED_API_VERSION: number = 26;
+// must align with hvigor newDotSeparatedVersion: dotted api versions start from two-digit major,
+// so release version strings like '7.0.0' can never be mistaken for dotted api versions
+const NEW_DOT_API_REGEX: RegExp = /^([2-9][0-9])\.[0-9]+\.[0-9]+$/;
 
 export function getEffectiveTargetApiVersion(projectConfig: Object): string {
-  const apiMeta: Object = projectConfig.compatibleApiMeta;
-  if (apiMeta && typeof apiMeta === 'object' && typeof apiMeta.api === 'string' &&
-    /^\d+\.\d+\.\d+$/.test(apiMeta.api) &&
+  const originCompatibleSdkVersion = projectConfig.originCompatibleSdkVersion?.toString();
+  if (originCompatibleSdkVersion && NEW_DOT_API_REGEX.test(originCompatibleSdkVersion) &&
     Number(projectConfig.compatibleSdkVersion) >= MIN_DOTTED_API_VERSION) {
-    return apiMeta.api;
+    return originCompatibleSdkVersion;
   }
   return `${projectConfig.compatibleSdkVersion}`;
 }

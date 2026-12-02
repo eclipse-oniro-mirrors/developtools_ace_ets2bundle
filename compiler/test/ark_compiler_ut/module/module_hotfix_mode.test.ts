@@ -116,10 +116,10 @@ mocha.describe('test module_hotfix_mode file api', function () {
     expect(moduleMode.cmdArgs.includes('--enable-callable-name')).to.be.false;
   });
 
-  mocha.it('1-7: test generateEs2AbcCmdForHotfix with valid compatibleApiMeta', function () {
+  mocha.it('1-7: test generateEs2AbcCmdForHotfix with valid originCompatibleSdkVersion', function () {
     this.rollup.build();
     this.rollup.share.projectConfig.compatibleSdkVersion = 26;
-    this.rollup.share.projectConfig.compatibleApiMeta = { api: '26.0.1', version: 26, type: 1 };
+    this.rollup.share.projectConfig.originCompatibleSdkVersion = '26.0.1';
     const moduleMode = new ModuleHotfixMode(this.rollup);
     moduleMode.generateEs2AbcCmdForHotfix();
     const targetApiVersion = `${TARGET_API_VERSION}26.0.1`;
@@ -130,9 +130,9 @@ mocha.describe('test module_hotfix_mode file api', function () {
     checkCmdArgs(moduleMode.cmdArgs, targetApiVersion);
   });
 
-  mocha.it('1-8: test generateEs2AbcCmdForHotfix with invalid compatibleApiMeta falls back', function () {
+  mocha.it('1-8: test generateEs2AbcCmdForHotfix with invalid originCompatibleSdkVersion falls back', function () {
     this.rollup.build();
-    this.rollup.share.projectConfig.compatibleApiMeta = { api: 'invalid', version: 26, type: 1 };
+    this.rollup.share.projectConfig.originCompatibleSdkVersion = 'invalid';
     const moduleMode = new ModuleHotfixMode(this.rollup);
     moduleMode.generateEs2AbcCmdForHotfix();
     const compatibleSdkVersion = `${TARGET_API_VERSION}${this.rollup.share.projectConfig.compatibleSdkVersion}`;
@@ -143,10 +143,10 @@ mocha.describe('test module_hotfix_mode file api', function () {
     checkCmdArgs(moduleMode.cmdArgs, compatibleSdkVersion);
   });
 
-  mocha.it('1-9: test generateEs2AbcCmdForHotfix with release version api falls back', function () {
+  mocha.it('1-9: test generateEs2AbcCmdForHotfix with release version origin falls back', function () {
     this.rollup.build();
     this.rollup.share.projectConfig.compatibleSdkVersion = 21;
-    this.rollup.share.projectConfig.compatibleApiMeta = { api: '6.0.1', version: 21, type: 1 };
+    this.rollup.share.projectConfig.originCompatibleSdkVersion = '6.0.1';
     const moduleMode = new ModuleHotfixMode(this.rollup);
     moduleMode.generateEs2AbcCmdForHotfix();
     const compatibleSdkVersion = `${TARGET_API_VERSION}${this.rollup.share.projectConfig.compatibleSdkVersion}`;
@@ -156,5 +156,35 @@ mocha.describe('test module_hotfix_mode file api', function () {
     moduleMode.cmdArgs.shift();
     checkCmdArgs(moduleMode.cmdArgs, compatibleSdkVersion);
     expect(moduleMode.cmdArgs.includes(`${TARGET_API_VERSION}6.0.1`)).to.be.false;
+  });
+
+  mocha.it('1-10: test generateEs2AbcCmdForHotfix with legacy release version form falls back', function () {
+    this.rollup.build();
+    this.rollup.share.projectConfig.compatibleSdkVersion = 24;
+    this.rollup.share.projectConfig.originCompatibleSdkVersion = '6.1.1(24)';
+    const moduleMode = new ModuleHotfixMode(this.rollup);
+    moduleMode.generateEs2AbcCmdForHotfix();
+    const compatibleSdkVersion = `${TARGET_API_VERSION}${this.rollup.share.projectConfig.compatibleSdkVersion}`;
+    expect(moduleMode.cmdArgs[0].indexOf(ES2ABC_PATH) > 0).to.be.true;
+    moduleMode.cmdArgs.shift();
+    expect(moduleMode.cmdArgs[0] === DEBUG_INFO).to.be.true;
+    moduleMode.cmdArgs.shift();
+    checkCmdArgs(moduleMode.cmdArgs, compatibleSdkVersion);
+    expect(moduleMode.cmdArgs.includes(`${TARGET_API_VERSION}6.1.1(24)`)).to.be.false;
+  });
+
+  mocha.it('1-11: test generateEs2AbcCmdForHotfix with single-digit major dotted origin falls back', function () {
+    this.rollup.build();
+    this.rollup.share.projectConfig.compatibleSdkVersion = 26;
+    this.rollup.share.projectConfig.originCompatibleSdkVersion = '7.0.0';
+    const moduleMode = new ModuleHotfixMode(this.rollup);
+    moduleMode.generateEs2AbcCmdForHotfix();
+    const compatibleSdkVersion = `${TARGET_API_VERSION}${this.rollup.share.projectConfig.compatibleSdkVersion}`;
+    expect(moduleMode.cmdArgs[0].indexOf(ES2ABC_PATH) > 0).to.be.true;
+    moduleMode.cmdArgs.shift();
+    expect(moduleMode.cmdArgs[0] === DEBUG_INFO).to.be.true;
+    moduleMode.cmdArgs.shift();
+    checkCmdArgs(moduleMode.cmdArgs, compatibleSdkVersion);
+    expect(moduleMode.cmdArgs.includes(`${TARGET_API_VERSION}7.0.0`)).to.be.false;
   });
 });

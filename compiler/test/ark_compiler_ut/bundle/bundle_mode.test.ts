@@ -642,7 +642,7 @@ mocha.describe('test bundle_mode file api', function () {
     expect(sourceFile === path.join(relativePath, 'test.js')).to.be.true;
   });
 
-  mocha.it('10-1: test target api version arg of generateEs2AbcCmd with valid compatibleApiMeta', function () {
+  mocha.it('10-1: test target api version arg of generateEs2AbcCmd with valid originCompatibleSdkVersion', function () {
     this.rollup.build();
     const rollupBundleFileSet: Object = {
       'test.js': {
@@ -651,13 +651,13 @@ mocha.describe('test bundle_mode file api', function () {
       }
     };
     this.rollup.share.projectConfig.compatibleSdkVersion = 26;
-    this.rollup.share.projectConfig.compatibleApiMeta = { api: '26.0.1', version: 26, type: 1 };
+    this.rollup.share.projectConfig.originCompatibleSdkVersion = '26.0.1';
     const bundleMode = new BundleMode(this.rollup, rollupBundleFileSet);
     bundleMode['generateEs2AbcCmd']('/cache/filesInfo.txt');
     expect(bundleMode.cmdArgs.includes(`"--target-api-version=26.0.1"`)).to.be.true;
   });
 
-  mocha.it('10-2: test target api version arg of generateEs2AbcCmd with invalid compatibleApiMeta', function () {
+  mocha.it('10-2: test target api version arg of generateEs2AbcCmd with invalid originCompatibleSdkVersion', function () {
     this.rollup.build();
     const rollupBundleFileSet: Object = {
       'test.js': {
@@ -665,7 +665,7 @@ mocha.describe('test bundle_mode file api', function () {
         'source': 'test'
       }
     };
-    this.rollup.share.projectConfig.compatibleApiMeta = { api: 'invalid', version: 26, type: 1 };
+    this.rollup.share.projectConfig.originCompatibleSdkVersion = 'invalid';
     const bundleMode = new BundleMode(this.rollup, rollupBundleFileSet);
     bundleMode['generateEs2AbcCmd']('/cache/filesInfo.txt');
     const compatibleSdkVersion: string = `${this.rollup.share.projectConfig.compatibleSdkVersion}`;
@@ -673,7 +673,7 @@ mocha.describe('test bundle_mode file api', function () {
     expect(bundleMode.cmdArgs.includes(`"--target-api-version=26.0.1"`)).to.be.false;
   });
 
-  mocha.it('10-3: test target api version arg with release version api falls back', function () {
+  mocha.it('10-3: test target api version arg with release version origin falls back', function () {
     this.rollup.build();
     const rollupBundleFileSet: Object = {
       'test.js': {
@@ -682,14 +682,14 @@ mocha.describe('test bundle_mode file api', function () {
       }
     };
     this.rollup.share.projectConfig.compatibleSdkVersion = 21;
-    this.rollup.share.projectConfig.compatibleApiMeta = { api: '6.0.1', version: 21, type: 1 };
+    this.rollup.share.projectConfig.originCompatibleSdkVersion = '6.0.1';
     const bundleMode = new BundleMode(this.rollup, rollupBundleFileSet);
     bundleMode['generateEs2AbcCmd']('/cache/filesInfo.txt');
     expect(bundleMode.cmdArgs.includes(`"--target-api-version=21"`)).to.be.true;
     expect(bundleMode.cmdArgs.includes(`"--target-api-version=6.0.1"`)).to.be.false;
   });
 
-  mocha.it('10-4: test target api version arg with non three segment api falls back', function () {
+  mocha.it('10-4: test target api version arg with non three segment origin falls back', function () {
     this.rollup.build();
     const rollupBundleFileSet: Object = {
       'test.js': {
@@ -698,14 +698,14 @@ mocha.describe('test bundle_mode file api', function () {
       }
     };
     this.rollup.share.projectConfig.compatibleSdkVersion = 26;
-    this.rollup.share.projectConfig.compatibleApiMeta = { api: '26.0', version: 26, type: 1 };
+    this.rollup.share.projectConfig.originCompatibleSdkVersion = '26.0';
     const bundleMode = new BundleMode(this.rollup, rollupBundleFileSet);
     bundleMode['generateEs2AbcCmd']('/cache/filesInfo.txt');
     expect(bundleMode.cmdArgs.includes(`"--target-api-version=26"`)).to.be.true;
     expect(bundleMode.cmdArgs.includes(`"--target-api-version=26.0"`)).to.be.false;
   });
 
-  mocha.it('10-5: test target api version arg with api below min dotted api version falls back', function () {
+  mocha.it('10-5: test target api version arg with origin below min dotted api version falls back', function () {
     this.rollup.build();
     const rollupBundleFileSet: Object = {
       'test.js': {
@@ -714,10 +714,42 @@ mocha.describe('test bundle_mode file api', function () {
       }
     };
     this.rollup.share.projectConfig.compatibleSdkVersion = 21;
-    this.rollup.share.projectConfig.compatibleApiMeta = { api: '21.0.0', version: 21, type: 1 };
+    this.rollup.share.projectConfig.originCompatibleSdkVersion = '21.0.0';
     const bundleMode = new BundleMode(this.rollup, rollupBundleFileSet);
     bundleMode['generateEs2AbcCmd']('/cache/filesInfo.txt');
     expect(bundleMode.cmdArgs.includes(`"--target-api-version=21"`)).to.be.true;
     expect(bundleMode.cmdArgs.includes(`"--target-api-version=21.0.0"`)).to.be.false;
+  });
+
+  mocha.it('10-6: test target api version arg with legacy release version form falls back', function () {
+    this.rollup.build();
+    const rollupBundleFileSet: Object = {
+      'test.js': {
+        'type': 'asset',
+        'source': 'test'
+      }
+    };
+    this.rollup.share.projectConfig.compatibleSdkVersion = 24;
+    this.rollup.share.projectConfig.originCompatibleSdkVersion = '6.1.1(24)';
+    const bundleMode = new BundleMode(this.rollup, rollupBundleFileSet);
+    bundleMode['generateEs2AbcCmd']('/cache/filesInfo.txt');
+    expect(bundleMode.cmdArgs.includes(`"--target-api-version=24"`)).to.be.true;
+    expect(bundleMode.cmdArgs.includes(`"--target-api-version=6.1.1(24)"`)).to.be.false;
+  });
+
+  mocha.it('10-7: test target api version arg with single-digit major dotted origin falls back', function () {
+    this.rollup.build();
+    const rollupBundleFileSet: Object = {
+      'test.js': {
+        'type': 'asset',
+        'source': 'test'
+      }
+    };
+    this.rollup.share.projectConfig.compatibleSdkVersion = 26;
+    this.rollup.share.projectConfig.originCompatibleSdkVersion = '7.0.0';
+    const bundleMode = new BundleMode(this.rollup, rollupBundleFileSet);
+    bundleMode['generateEs2AbcCmd']('/cache/filesInfo.txt');
+    expect(bundleMode.cmdArgs.includes(`"--target-api-version=26"`)).to.be.true;
+    expect(bundleMode.cmdArgs.includes(`"--target-api-version=7.0.0"`)).to.be.false;
   });
 });
