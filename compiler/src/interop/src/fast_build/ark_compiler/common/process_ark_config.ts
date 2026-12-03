@@ -75,20 +75,13 @@ type ArkConfig = {
 
 export function validateHarWidgetCompile(rollupObject: Object): void {
   const projectConfig: Object = rollupObject.share.projectConfig;
-  if (!projectConfig.widgetCompile) {
+  if (!projectConfig.widgetCompile || !projectConfig.customizedHar) {
     return;
   }
-  const isBundleHar: boolean = !!projectConfig.byteCodeHar &&
-    !!projectConfig.projectArkOption?.bundle?.bundledAllDependencies;
-  const isCustomizedHar: boolean = !!projectConfig.customizedHar;
-  if (!isBundleHar && !isCustomizedHar) {
-    return;
-  }
-  const harType: string = isBundleHar ? 'bundle HAR' : 'customized HAR';
   const errInfo: LogData = LogDataFactory.newInstance(
     ErrorCode.ETS2BUNDLE_EXTERNAL_WIDGET_COMPILATION_NOT_SUPPORTED,
     ArkTSErrorDescription,
-    `Widget compilation is not supported when building a ${harType}.`
+    'Widget compilation is not supported when building a customized HAR.'
   );
   CommonLogger.getInstance(rollupObject).printErrorAndExit(errInfo);
 }
@@ -140,6 +133,7 @@ export function initArkProjectConfig(share: Object): Object {
     arkProjectConfig.modulePathMap = buildJsonInfo.modulePathMap;
     arkProjectConfig.isOhosTest = buildJsonInfo.isOhosTest;
     arkProjectConfig.arkRouterMap = buildJsonInfo.routerMap;
+    arkProjectConfig.widgetOtherCompileFiles = buildJsonInfo.widgetOtherCompileFiles;
     // Collect bytecode har's declaration files entries include dynamic import and workers, use
     // by es2abc for dependency resolution.
     arkProjectConfig.declarationEntry = buildJsonInfo.declarationEntry;
@@ -212,6 +206,7 @@ export function initArkProjectConfig(share: Object): Object {
   arkProjectConfig.entryObj = mainProjectConfig.entryObj;
   arkProjectConfig.entryArrayForObf = mainProjectConfig.entryArrayForObf;
   arkProjectConfig.cardEntryObj = mainProjectConfig.cardEntryObj;
+  arkProjectConfig.cardObj = mainProjectConfig.cardObj;
   if (mainProjectConfig.updateVersionInfo) {
     arkProjectConfig.updateVersionInfo = mainProjectConfig.updateVersionInfo;
   }

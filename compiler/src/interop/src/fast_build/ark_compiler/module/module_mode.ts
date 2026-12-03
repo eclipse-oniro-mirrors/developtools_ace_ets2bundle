@@ -243,11 +243,24 @@ export class ModuleMode extends CommonMode {
 
   private getByteCodeHarAbcPaths(abcInfo: { abcPath: string; widgetAbcPath?: string }): string[] {
     const abcPaths: Set<string> = new Set([toUnixPath(abcInfo.abcPath)]);
-    const isBundleHar: boolean = this.byteCodeHar && !!this.projectConfig.projectArkOption?.bundle?.bundledAllDependencies;
-    if (this.projectConfig.widgetCompile && !isBundleHar && !this.customizedHar && abcInfo.widgetAbcPath) {
+    if (this.projectConfig.widgetCompile && !this.customizedHar && abcInfo.widgetAbcPath) {
       abcPaths.add(toUnixPath(abcInfo.widgetAbcPath));
     }
     return Array.from(abcPaths);
+  }
+
+  private getCompileContextEntryFiles(): string[] {
+    if (!this.projectConfig.widgetCompile) {
+      return Object.values(this.projectConfig.entryObj ?? {});
+    }
+    const otherFiles: string[] = Object.values(this.projectConfig.widgetOtherCompileFiles ?? {});
+    const otherFilePaths = new Set(otherFiles.map(file => path.resolve(file)));
+    const cardEntries: string[] = Object.values(this.projectConfig.cardEntryObj ?? {});
+    return cardEntries.filter(file => {
+      const filePath = path.resolve(file);
+      // Form profiles take precedence when Hvigor also lists a local card as a compile input.
+      return !otherFilePaths.has(filePath) || !!this.projectConfig.cardObj?.[filePath];
+    });
   }
 
   private generateCompileContextInfo(rollupObject: Object): string {
@@ -264,12 +277,7 @@ export class ModuleMode extends CommonMode {
     compileContextInfo.hspPkgNames = hspPkgNames;
     let compileEntries: Set<string> = new Set();
     let replaceRecords: Object = {};
-    let entryObj: Object = this.projectConfig.entryObj;
-    if (!!this.projectConfig.widgetCompile) {
-      entryObj = this.projectConfig.cardEntryObj;
-    }
-    for (const key in entryObj) {
-      let moduleId: string = entryObj[key];
+    for (const moduleId of this.getCompileContextEntryFiles()) {
       let moduleInfo: Object = rollupObject.getModuleInfo(moduleId);
       if (!moduleInfo) {
         const errInfo: LogData = LogDataFactory.newInstance(

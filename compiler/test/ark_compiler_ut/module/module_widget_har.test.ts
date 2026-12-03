@@ -21,14 +21,16 @@ import path from 'path';
 import sinon from 'sinon';
 
 import { ES2ABC } from '../../../lib/fast_build/ark_compiler/common/ark_define';
-import { validateHarWidgetCompile } from '../../../lib/fast_build/ark_compiler/common/process_ark_config';
+import { initArkProjectConfig, validateHarWidgetCompile } from '../../../lib/fast_build/ark_compiler/common/process_ark_config';
 import { ArkTSErrorDescription, ErrorCode } from '../../../lib/fast_build/ark_compiler/error_code';
 import { CommonLogger } from '../../../lib/fast_build/ark_compiler/logger';
+import { SourceMapGenerator } from '../../../lib/fast_build/ark_compiler/generate_sourcemap';
 import { ModuleMode } from '../../../lib/fast_build/ark_compiler/module/module_mode';
+import { initConfig } from '../../../lib/fast_build/common/init_config';
 import { etsChecker } from '../../../lib/fast_build/ets_ui/rollup-plugin-ets-checker';
 import { MemoryMonitor } from '../../../lib/fast_build/meomry_monitor/rollup-plugin-memory-monitor';
 import { toUnixPath } from '../../../lib/utils';
-import { projectConfig as mainProjectConfig } from '../../../main';
+import { projectConfig as mainProjectConfig, resetMain } from '../../../main';
 import RollUpPluginMock from '../mock/rollup_mock/rollup_plugin_mock';
 
 let root: string;
@@ -91,7 +93,7 @@ function expectCompilerFlags(mode: ModuleMode): void {
   expect(mode.cmdArgs).to.include('--remove-redundant-file');
 }
 
-function configureUnsupportedHar(harType: string): void {
+function configureHar(harType: string): void {
   Object.assign(rollup.share.projectConfig, harType === 'bundle HAR' ?
     { projectArkOption: { bundle: { bundledAllDependencies: true } } } :
     { customizedHar: true, customizedOptions: undefined });
@@ -112,21 +114,29 @@ function expectUnsupportedCompilation(action: () => void, harType: string): void
 }
 
 function registerValidationTests(): void {
-  for (const harType of ['bundle HAR', 'customized HAR']) {
-    mocha.it(`rejects current ${harType} card compilation without entries or HAR dependencies`, function() {
-      configureUnsupportedHar(harType);
-      Object.assign(rollup.share.projectConfig, {
-        widgetCompile: true,
-        byteCodeHar: true,
-        cardEntryObj: undefined,
-        byteCodeHarInfo: undefined
-      });
+  mocha.it('1-1-1: allows bundle HAR card compilation without entries or HAR dependencies', function() {
+    configureHar('bundle HAR');
+    Object.assign(rollup.share.projectConfig, {
+      widgetCompile: true, byteCodeHar: true, cardEntryObj: undefined, byteCodeHarInfo: undefined
+    });
+    const printError = sandbox.stub(CommonLogger.getInstance(rollup), 'printErrorAndExit');
 
-      expectUnsupportedCompilation(() => validateHarWidgetCompile(rollup), harType);
+    expect(() => validateHarWidgetCompile(rollup)).not.to.throw();
+    expect(printError.called).to.be.false;
+  });
+
+  mocha.it('1-2-1: rejects customized HAR card compilation without entries or HAR dependencies', function() {
+    configureHar('customized HAR');
+    Object.assign(rollup.share.projectConfig, {
+      widgetCompile: true, byteCodeHar: true, cardEntryObj: undefined, byteCodeHarInfo: undefined
     });
 
-    mocha.it(`allows ${harType} outside card compilation`, function() {
-      configureUnsupportedHar(harType);
+    expectUnsupportedCompilation(() => validateHarWidgetCompile(rollup), 'customized HAR');
+  });
+
+  for (const [group, harType] of [['1-1', 'bundle HAR'], ['1-2', 'customized HAR']]) {
+    mocha.it(`${group}-2: allows ${harType} outside card compilation`, function() {
+      configureHar(harType);
       Object.assign(rollup.share.projectConfig, { widgetCompile: false, byteCodeHar: true });
       const printError = sandbox.stub(CommonLogger.getInstance(rollup), 'printErrorAndExit');
 
@@ -135,8 +145,8 @@ function registerValidationTests(): void {
     });
   }
 
-  mocha.it('allows bundle options during non-bytecode-HAR card compilation', function() {
-    configureUnsupportedHar('bundle HAR');
+  mocha.it('1-3: allows bundle options during non-bytecode-HAR card compilation', function() {
+    configureHar('bundle HAR');
     Object.assign(rollup.share.projectConfig, { widgetCompile: true, byteCodeHar: false });
     const printError = sandbox.stub(CommonLogger.getInstance(rollup), 'printErrorAndExit');
 
@@ -144,7 +154,7 @@ function registerValidationTests(): void {
     expect(printError.called).to.be.false;
   });
 
-  mocha.it('allows card compilation of an ordinary bytecode HAR', function() {
+  mocha.it('1-4: allows card compilation of an ordinary bytecode HAR', function() {
     Object.assign(rollup.share.projectConfig, {
       widgetCompile: true,
       byteCodeHar: true,
@@ -159,14 +169,14 @@ function registerValidationTests(): void {
 }
 
 function registerCustomizedHarValidationTests(): void {
-  mocha.it('rejects the Rollup customized HAR flag without a bytecode flag or base package', function() {
-    configureUnsupportedHar('customized HAR');
+  mocha.it('2-1: rejects the Rollup customized HAR flag without a bytecode flag or base package', function() {
+    configureHar('customized HAR');
     Object.assign(rollup.share.projectConfig, { widgetCompile: true, byteCodeHar: false });
 
     expectUnsupportedCompilation(() => validateHarWidgetCompile(rollup), 'customized HAR');
   });
 
-  mocha.it('uses the Rollup customized HAR flag instead of the main flag or base package', function() {
+  mocha.it('2-2: uses the Rollup customized HAR flag instead of the main flag or base package', function() {
     mainProjectConfig.customizedHar = true;
     Object.assign(rollup.share.projectConfig, {
       widgetCompile: true,
@@ -181,44 +191,52 @@ function registerCustomizedHarValidationTests(): void {
   });
 }
 
+function expectCheckerStarts(): void {
+  const reachedChecker = new Error('Checker reached after HAR validation.');
+  const recordStage = sandbox.stub(MemoryMonitor, 'recordStage').throws(reachedChecker);
+  const printError = sandbox.stub(CommonLogger.getInstance(rollup), 'printErrorAndExit');
+  const checker = etsChecker();
+
+  expect(() => checker.buildStart.call(rollup)).to.throw(reachedChecker);
+  expect(printError.called).to.be.false;
+  expect(recordStage.calledOnce).to.be.true;
+}
+
 function registerCheckerValidationTests(): void {
-  for (const harType of ['bundle HAR', 'customized HAR']) {
-    mocha.it(`rejects ${harType} card compilation before the checker starts`, function() {
-      configureUnsupportedHar(harType);
-      Object.assign(rollup.share.projectConfig, {
-        widgetCompile: true,
-        byteCodeHar: harType === 'bundle HAR',
-        cardEntryObj: undefined,
-        byteCodeHarInfo: undefined
-      });
-      const customizedHar = rollup.share.projectConfig.customizedHar;
-      const recordStage = sandbox.stub(MemoryMonitor, 'recordStage').throws(new Error('Checker must not start.'));
-      const checker = etsChecker();
-
-      expectUnsupportedCompilation(() => checker.buildStart.call(rollup), harType);
-      expect(rollup.share.projectConfig.customizedHar).to.equal(customizedHar);
-      expect(recordStage.called).to.be.false;
-      expect(fs.existsSync(path.join(rollup.share.projectConfig.cachePath, 'filesInfo.txt'))).to.be.false;
+  mocha.it('3-1: starts the checker for bundle HAR card compilation', function() {
+    configureHar('bundle HAR');
+    Object.assign(rollup.share.projectConfig, {
+      widgetCompile: true, byteCodeHar: true, cardEntryObj: undefined, byteCodeHarInfo: undefined
     });
-  }
 
-  mocha.it('preserves the passed Rollup customized HAR flag when it differs from the main flag', function() {
-    mainProjectConfig.customizedHar = true;
-    Object.assign(rollup.share.projectConfig, { widgetCompile: true, customizedHar: false });
-    const reachedChecker = new Error('Checker reached after HAR validation.');
-    const recordStage = sandbox.stub(MemoryMonitor, 'recordStage').throws(reachedChecker);
-    const printError = sandbox.stub(CommonLogger.getInstance(rollup), 'printErrorAndExit');
+    expectCheckerStarts();
+  });
+
+  mocha.it('3-2: rejects a customized HAR with bundled dependencies before the checker starts', function() {
+    configureHar('bundle HAR');
+    Object.assign(rollup.share.projectConfig, {
+      widgetCompile: true, byteCodeHar: true, customizedHar: true, cardEntryObj: undefined, byteCodeHarInfo: undefined
+    });
+    const recordStage = sandbox.stub(MemoryMonitor, 'recordStage').throws(new Error('Checker must not start.'));
     const checker = etsChecker();
 
-    expect(() => checker.buildStart.call(rollup)).to.throw(reachedChecker);
+    expectUnsupportedCompilation(() => checker.buildStart.call(rollup), 'customized HAR');
+    expect(rollup.share.projectConfig.customizedHar).to.be.true;
+    expect(recordStage.called).to.be.false;
+    expect(fs.existsSync(path.join(rollup.share.projectConfig.cachePath, 'filesInfo.txt'))).to.be.false;
+  });
+
+  mocha.it('3-3: preserves the passed Rollup customized HAR flag when it differs from the main flag', function() {
+    mainProjectConfig.customizedHar = true;
+    Object.assign(rollup.share.projectConfig, { widgetCompile: true, customizedHar: false });
+
+    expectCheckerStarts();
     expect(rollup.share.projectConfig.customizedHar).to.be.false;
-    expect(printError.called).to.be.false;
-    expect(recordStage.calledOnce).to.be.true;
   });
 }
 
 function registerInputTests(): void {
-  mocha.it('includes only the ordinary ABC outside card compilation', function() {
+  mocha.it('4-1: includes only the ordinary ABC outside card compilation', function() {
     const mode = createMode();
     mode.genDescriptionsForMergedEs2abc(true, undefined);
 
@@ -226,7 +244,7 @@ function registerInputTests(): void {
     expect(readLines(mode.filesInfoPath)).to.deep.equal([`${abcPath};;;;library;`]);
   });
 
-  mocha.it('includes both HAR ABC files during card compilation', function() {
+  mocha.it('4-2: includes both HAR ABC files during card compilation', function() {
     const mode = createMode({ widgetCompile: true });
     mode.genDescriptionsForMergedEs2abc(true, undefined);
 
@@ -236,8 +254,8 @@ function registerInputTests(): void {
     ]);
   });
 
-  for (const value of [undefined, '']) {
-    mocha.it(`accepts ${value === undefined ? 'a missing' : 'an empty'} widget ABC path`, function() {
+  for (const [caseId, value] of [['4-3', undefined], ['4-4', '']] as const) {
+    mocha.it(`${caseId}: accepts ${value === undefined ? 'a missing' : 'an empty'} widget ABC path`, function() {
       const info = value === undefined ? { abcPath } : { abcPath, widgetAbcPath: value };
       const mode = createMode({ widgetCompile: true, byteCodeHarInfo: { library: info } });
       mode.genDescriptionsForMergedEs2abc(true, undefined);
@@ -249,7 +267,7 @@ function registerInputTests(): void {
 }
 
 function registerDeduplicationTests(): void {
-  mocha.it('does not repeat the same ABC path within one HAR', function() {
+  mocha.it('5-1: does not repeat the same ABC path within one HAR', function() {
     const mode = createMode({ widgetCompile: true, byteCodeHarInfo: { library: { abcPath, widgetAbcPath: abcPath } } });
     mode.genDescriptionsForMergedEs2abc(true, undefined);
 
@@ -258,7 +276,7 @@ function registerDeduplicationTests(): void {
     expect(readLines(mode.cacheFilePath).filter(line => line.startsWith(abcPath + ';'))).to.have.lengthOf(1);
   });
 
-  mocha.it('preserves each package name when HARs share ABC paths', function() {
+  mocha.it('5-2: preserves each package name when HARs share ABC paths', function() {
     const mode = createMode({
       widgetCompile: true,
       byteCodeHarInfo: { first: { abcPath, widgetAbcPath }, second: { abcPath, widgetAbcPath } }
@@ -275,7 +293,7 @@ function registerDeduplicationTests(): void {
 }
 
 function registerHarModeTests(): void {
-  mocha.it('excludes the widget ABC when building a bundled bytecode HAR', function() {
+  mocha.it('6-1: includes both dependency ABC files in a bundle HAR card build', function() {
     const mode = createMode({
       widgetCompile: true,
       byteCodeHar: true,
@@ -283,11 +301,14 @@ function registerHarModeTests(): void {
     });
     mode.genDescriptionsForMergedEs2abc(true, undefined);
 
-    expect(mode.abcPaths).to.deep.equal([abcPath]);
-    expect(readLines(mode.filesInfoPath)).to.deep.equal([`${abcPath};;;;library;`]);
+    expect(mode.abcPaths).to.deep.equal([abcPath, widgetAbcPath]);
+    expect(readLines(mode.filesInfoPath)).to.deep.equal([
+      `${abcPath};;;;library;`, `${widgetAbcPath};;;;library;`
+    ]);
+    expectCompilerFlags(mode);
   });
 
-  mocha.it('excludes the widget ABC when building a customized HAR', function() {
+  mocha.it('6-2: excludes the widget ABC when building a customized HAR', function() {
     const basePackage = toUnixPath(path.join(root, 'base.abc'));
     const mode = createMode({
       widgetCompile: true,
@@ -304,7 +325,7 @@ function registerHarModeTests(): void {
     ]);
   });
 
-  mocha.it('does not treat a consuming HAP with bundle options as a bundled HAR', function() {
+  mocha.it('6-3: does not treat a consuming HAP with bundle options as a bundled HAR', function() {
     const mode = createMode({ widgetCompile: true, projectArkOption: { bundle: { bundledAllDependencies: true } } });
     mode.genDescriptionsForMergedEs2abc(true, undefined);
 
@@ -314,7 +335,7 @@ function registerHarModeTests(): void {
 }
 
 function registerCacheTests(): void {
-  mocha.it('creates separate cache mappings for ordinary and widget ABC files', function() {
+  mocha.it('7-1: creates separate cache mappings for ordinary and widget ABC files', function() {
     const mode = createMode({ widgetCompile: true });
     mode.genDescriptionsForMergedEs2abc(true, undefined);
 
@@ -325,7 +346,7 @@ function registerCacheTests(): void {
     ]);
   });
 
-  mocha.it('keeps widget ABC inputs when HAR bytecode caching is disabled', function() {
+  mocha.it('7-2: keeps widget ABC inputs when HAR bytecode caching is disabled', function() {
     const mode = createMode({ widgetCompile: true, cacheBytecodeHar: false });
     mode.genDescriptionsForMergedEs2abc(true, undefined);
 
@@ -337,7 +358,7 @@ function registerCacheTests(): void {
     ]);
   });
 
-  mocha.it('omits both HAR ABC inputs when the incremental input switch is disabled', function() {
+  mocha.it('7-3: omits both HAR ABC inputs when the incremental input switch is disabled', function() {
     const mode = createMode({ widgetCompile: true });
     mode.genDescriptionsForMergedEs2abc(false, undefined);
 
@@ -347,23 +368,24 @@ function registerCacheTests(): void {
 }
 
 function registerCommandTests(): void {
-  for (const cardEntryObj of [{}, undefined]) {
-    mocha.it(`retains redundant file removal with ${cardEntryObj ? 'empty' : 'missing'} card entries`, function() {
+  for (const [caseId, cardEntryObj] of [['8-1', {}], ['8-2', undefined]] as const) {
+    const entryState = cardEntryObj ? 'empty' : 'missing';
+    mocha.it(`${caseId}: retains redundant file removal with ${entryState} card entries`, function() {
       const mode = createMode({ widgetCompile: true, cardEntryObj });
       expectCompilerFlags(mode);
     });
   }
 
-  mocha.it('allows redundant file removal when a card entry exists', function() {
+  mocha.it('8-3: allows redundant file removal when a card entry exists', function() {
     const mode = createMode({ widgetCompile: true, cardEntryObj: { card: path.join(root, 'Card.ets') } });
     expectCompilerFlags(mode);
   });
 
-  mocha.it('retains redundant file removal outside card compilation', function() {
+  mocha.it('8-4: retains redundant file removal outside card compilation', function() {
     expectCompilerFlags(createMode());
   });
 
-  mocha.it('does not enable ABC input or removal when there are no HAR dependencies', function() {
+  mocha.it('8-5: does not enable ABC input or removal when there are no HAR dependencies', function() {
     const mode = createMode({ widgetCompile: true, byteCodeHarInfo: {} });
     mode.generateEs2AbcCmd();
 
@@ -373,7 +395,7 @@ function registerCommandTests(): void {
 }
 
 function registerContextTests(): void {
-  mocha.it('retains redundant file removal with declaration entries', function() {
+  mocha.it('9-1: retains redundant file removal with declaration entries', function() {
     const mode = createMode({
       widgetCompile: true,
       useNormalizedOHMUrl: true,
@@ -387,6 +409,97 @@ function registerContextTests(): void {
     expectCompilerFlags(mode);
   });
 }
+
+mocha.describe('widget HAR source dependency entries', function() {
+  let loaderPath: string;
+  let formProfile: string;
+  let dependency: string;
+  let card: string;
+
+  mocha.beforeEach(function() {
+    prepareFixture();
+    resetMain();
+    const projectPath = path.join(root, 'ets');
+    const modulePath = path.join(root, 'module.json');
+    formProfile = path.join(root, 'forms.json');
+    loaderPath = path.join(root, 'loader.json');
+    dependency = path.join(root, 'sourceHar', 'Helper.ets');
+    card = path.join(projectPath, 'Card.ets');
+    fs.mkdirSync(projectPath);
+    fs.mkdirSync(path.dirname(dependency));
+    fs.writeFileSync(dependency, 'export class Helper {}');
+    fs.writeFileSync(modulePath, JSON.stringify({
+      app: {}, module: { type: 'entry', extensionAbilities: [{ metadata: [{ resource: '$profile:forms' }] }] }
+    }));
+    sandbox.stub(process, 'env').value({
+      ...process.env, compileTool: 'rollup', aceModuleJsonPath: modulePath, aceStaticPreview: '',
+      aceManifestPath: '', appResource: ''
+    });
+    Object.assign(mainProjectConfig, {
+      projectPath, aceProfilePath: root, aceModuleJsonPath: modulePath, aceBuildJson: loaderPath
+    });
+    Object.assign(rollup.share.projectConfig, {
+      aceBuildJson: loaderPath, aceModuleJsonPath: modulePath, projectRootPath: root
+    });
+  });
+
+  mocha.afterEach(function() {
+    SourceMapGenerator.cleanSourceMapObject();
+    resetMain();
+    cleanFixture();
+  });
+
+  function createWidgetMode(cardEntryObj: Record<string, string>): ModuleMode {
+    rollup.share.projectConfig.cardEntryObj = cardEntryObj;
+    rollup.share.arkProjectConfig = initArkProjectConfig(rollup.share);
+    return createMode({
+      widgetCompile: true, useNormalizedOHMUrl: true, rootPathSet: new Set([root]), entryModuleVersion: ''
+    });
+  }
+
+  mocha.it('10-1: compiles indirect source HAR files without making them es2abc roots', function() {
+    const ordinary = path.join(root, 'Ordinary.ts');
+    fs.writeFileSync(loaderPath, JSON.stringify({
+      projectRootPath: root, otherCompileFiles: [ordinary], widgetOtherCompileFiles: [dependency, dependency]
+    }));
+    const entries = initConfig();
+    expect(Object.values(entries.cardEntryObj)).to.deep.equal([dependency]);
+    expect(Object.values(entries.entryObj)).to.deep.equal([ordinary]);
+    expect(Object.values(mainProjectConfig.cardEntryObj)).to.be.empty;
+
+    const recordName = '&sourceHar/Helper&';
+    sandbox.stub(rollup, 'getModuleInfo').withArgs(dependency).returns({
+      meta: { ohmurl: recordName, pkgName: 'sourceHar', belongProjectPath: root }
+    });
+    const mode = createWidgetMode(entries.cardEntryObj);
+    rollup.share.allFiles = new Set(Object.values(entries.cardEntryObj));
+    SourceMapGenerator.init(rollup);
+    mode.collectModuleFileList(rollup, rollup.getModuleIds());
+    mode.genDescriptionsForMergedEs2abc(true, undefined);
+    expect(readLines(mode.filesInfoPath).map(line => line.split(';')[1])).to.include(recordName);
+    const context = JSON.parse(fs.readFileSync(mode.compileContextInfoPath, 'utf8'));
+    expect(context.compileEntries).to.deep.equal([]);
+
+    fs.writeFileSync(loaderPath, '{}');
+    expect(Object.values(initConfig().cardEntryObj)).to.be.empty;
+  });
+
+  mocha.it('10-2: retains only the local card as a context entry when Rollup receives both sources', function() {
+    fs.writeFileSync(card, '@Entry @Component struct Card { build() {} }');
+    fs.writeFileSync(formProfile, JSON.stringify({ forms: [{ type: 'eTS', src: 'ets/Card.ets' }] }));
+    fs.writeFileSync(loaderPath, JSON.stringify({ widgetOtherCompileFiles: [dependency, card] }));
+    const entries = initConfig();
+
+    expect(Array.from(new Set(Object.values(entries.cardEntryObj)))).to.have.members([card, dependency]);
+    expect(Object.values(mainProjectConfig.cardEntryObj)).to.deep.equal([card]);
+    const getModuleInfo = sandbox.stub(rollup, 'getModuleInfo');
+    getModuleInfo.withArgs(card).returns({ meta: { ohmurl: '&entry/Card&', pkgName: 'entry' } });
+    getModuleInfo.withArgs(dependency).returns({ meta: { ohmurl: '&sourceHar/Helper&', pkgName: 'sourceHar' } });
+    const mode = createWidgetMode(entries.cardEntryObj);
+    const context = JSON.parse(fs.readFileSync(mode.compileContextInfoPath, 'utf8'));
+    expect(context.compileEntries).to.deep.equal(['&entry/Card&']);
+  });
+});
 
 mocha.describe('widget HAR module compilation', function() {
   mocha.beforeEach(prepareFixture);
