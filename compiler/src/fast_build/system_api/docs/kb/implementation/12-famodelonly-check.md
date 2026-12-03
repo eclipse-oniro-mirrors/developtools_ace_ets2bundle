@@ -1,5 +1,7 @@
 # 12 - @famodelonly 标签校验
 
+> 最后核对：2026-11-28
+
 > 标签：`@famodelonly` / `@FAModelOnly` | 常量：`FA_TAG_CHECK_NAME` / `FA_TAG_HUMP_CHECK_NAME` | 错误码：`11706008`
 > 校验类型：版本范围模式（模式 A） | 告警级别：Error
 

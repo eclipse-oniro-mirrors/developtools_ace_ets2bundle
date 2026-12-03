@@ -1,5 +1,7 @@
 # 03 - 核心校验工具
 
+> 最后核对：2026-11-28
+
 > 文件：`api_check_utils.ts`（2848 行，本模块最大的文件）
 
 本文件是 API 兼容性校验子系统的 **核心文件**，承担以下职责：
@@ -225,6 +227,8 @@ function extractVersionRange(commentText): { start: string, end: string } | unde
 function checkVersionRangeIntersection(versionRange): boolean
 // 检查版本范围是否与项目 SDK 版本范围相交
 ```
+
+> **注意（版本字段对照，禁止混用）**：版本比较（§3，@since/@Available 的 `SinceJSDocChecker`/`AvailableAnnotationChecker`）用 `projectConfig.originCompatibleSdkVersion || projectConfig.compatibleSdkVersion`；版本范围（§2.6，@form/@crossplatform 等的 `checkVersionRangeIntersection`）用 `projectConfig.compileSdkVersion`。两者是不同字段——误用会导致告警阈值错误。
 
 ---
 
@@ -457,27 +461,27 @@ function processDescriptionPlaceholders(code, cause, description): string
 
 ## 8. 关键函数索引
 
-| 函数 | 行号 | 职责 |
-|------|------|------|
-| `getJsDocNodeCheckConfig` | :908 | **核心入口**：构建 JSDoc 校验配置 |
-| `getAvailableCheckConfig` | :541 | 构建 @Available 校验配置 |
-| `getSinceCheckConfig` | :593 | 构建 @since 校验配置 |
-| `getPermissionCheckConfig` | :646 | 构建 @permission 校验配置 |
-| `checkSinceValue` | :1225 | @since check 回调 |
-| `checkAvailableDecorator` | :1157 | @Available check 回调 |
-| `checkPermissionValue` | :1695 | @permission check 回调 |
-| `checkSyscapAbility` | :1603 | @syscap check 回调 |
-| `comparePointVersion` | :2137 | 版本比较 |
-| `parseVersionString` | :2293 | 版本字符串解析 |
-| `extractMinApiFromDecorator` | :2332 | 从 @Available 提取版本 |
-| `initComparisonFunctions` | :1408 | 初始化插件系统 |
-| `getValueChecker` | :1512 | 获取版本比较函数 |
-| `getFormatChecker` | :1526 | 获取格式校验函数 |
-| `isApiAvailableStatement` | :2771 | 识别 apiAvailable() 调用 |
-| `isApiAvailableVersionSpecifications` | :2539 | apiAvailable 规范校验 |
-| `checkFileHasAvailableByFileName` | :2720 | 文件含 @Available 检查 |
-| `configureSyscapInfo` | :1049 | SysCap 配置初始化 |
-| `sdkBuildErrorInfoFromDiagnostic` | :2259 | 错误诊断构建 |
+| 函数 | 职责 |
+|------|------|
+| `getJsDocNodeCheckConfig` | **核心入口**：构建 JSDoc 校验配置 |
+| `getAvailableCheckConfig` | 构建 @Available 校验配置 |
+| `getSinceCheckConfig` | 构建 @since 校验配置 |
+| `getPermissionCheckConfig` | 构建 @permission 校验配置 |
+| `checkSinceValue` | @since check 回调 |
+| `checkAvailableDecorator` | @Available check 回调 |
+| `checkPermissionValue` | @permission check 回调 |
+| `checkSyscapAbility` | @syscap check 回调 |
+| `comparePointVersion` | 版本比较 |
+| `parseVersionString` | 版本字符串解析 |
+| `extractMinApiFromDecorator` | 从 @Available 提取版本 |
+| `initComparisonFunctions` | 初始化插件系统 |
+| `getValueChecker` | 获取版本比较函数 |
+| `getFormatChecker` | 获取格式校验函数 |
+| `isApiAvailableStatement` | 识别 apiAvailable() 调用 |
+| `isApiAvailableVersionSpecifications` | apiAvailable 规范校验 |
+| `checkFileHasAvailableByFileName` | 文件含 @Available 检查 |
+| `configureSyscapInfo` | SysCap 配置初始化 |
+| `sdkBuildErrorInfoFromDiagnostic` | 错误诊断构建 |
 
 ---
 
@@ -602,3 +606,14 @@ sdkBuildErrorInfoFromDiagnostic(positionMessage, message)
 4. **如需 description 占位符**：在 `PLACEHOLDER_HANDLERS` 中添加占位符处理器
 
 > **验证**：设置 `type: ts.DiagnosticCategory.Error` + 消息带 `code#` 前缀 → `buildErrorDiagnostic` 在 `ERROR_CODE_INFO` 中找到 code → 生成 `SdkHvigorErrorInfo` → hvigor 阻塞编译。两者缺一不可：只有 `type: Error` 但消息不带 code 前缀 → `buildErrorDiagnostic` 找不到 code → 返回 undefined → 不阻塞。
+
+---
+
+## 被引用清单
+
+| 本文档内容 | 被谁引用 |
+|------------|----------|
+| §1 getJsDocNodeCheckConfig 配置构建 | 各标签文档（06-17）的 §3/§4 引用此机制 |
+| §2 check 回调返回值语义（true=需告警） | 各标签文档（06-16）的 §5 引用此机制（17 @deprecated 无回调） |
+| §9 错误诊断构建 / 新增错误码流程 | 有错误码的标签（06/07/12/13/14/15/16）的 §2 引用此机制 |
+| checkTypeReference 类型引用检查 | impl/02 §允许列表 |

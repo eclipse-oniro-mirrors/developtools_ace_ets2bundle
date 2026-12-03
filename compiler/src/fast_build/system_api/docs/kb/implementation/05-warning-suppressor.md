@@ -1,5 +1,7 @@
 # 05 - 告警抑制系统（组合模式）
 
+> 最后核对：2026-11-28
+
 > 目录：`api_validator/`
 > 文件：`base_warning_suppressor.ts`、`*_warning_suppressor.ts`、`api_validate_node.ts`、`api_validate_utils.ts`、`apiAvailable_validate_utils.ts`
 
@@ -408,7 +410,7 @@ API_INTERFACE_WHITE_LIST = Map {
 
 **使用场景**：某些 SDK 内部接口（如 `@arkts.lang` 注解、`deviceInfo.apiAvailable`）本身不需要 `@since` 版本兼容性检查，通过允许列表跳过。
 
-> 详见 [02-define-and-permission.md](02-define-and-permission.md) §6.1。
+> 详见 [02-constants-define.md](02-constants-define.md) §6.1。
 
 ---
 
@@ -536,26 +538,26 @@ function checkStringDistributionOS(content, isCheckDistributionOSVersion): ApiAv
 
 ## 8. 关键函数索引
 
-| 类/方法 | 文件 | 行号 | 职责 |
-|---------|------|------|------|
-| `NodeValidator` | api_validate_node.ts | :53 | 验证器接口 |
-| `CompositeValidator` | api_validate_node.ts | :72 | 组合验证器（OR 逻辑） |
-| `BaseValidator` | api_validate_node.ts | :120 | 验证器基类 |
-| `TryCatchValidator` | api_validate_node.ts | :268 | try-catch 抑制 |
-| `UndefinedCheckValidator` | api_validate_node.ts | :312 | undefined 检查抑制 |
-| `SdkComparisonValidator` | api_validate_node.ts | :393 | SDK 版本比较抑制 |
-| `AvailableComparisonValidator` | api_validate_node.ts | :553 | @Available 父级版本抑制 |
-| `AnnotateSuppressWarningsValidator` | api_validate_node.ts | :694 | @SuppressWarnings 注解抑制 |
-| `CommentSuppressWarningsValidator` | api_validate_node.ts | :823 | // @SuppressWarnings 注释抑制 |
-| `CanIUseValidator` | api_validate_node.ts | :1096 | canIUse() 条件抑制 |
-| `WhiteListValidator` | api_validate_node.ts | :1257 | 允许列表抑制 |
-| `SdkComparisonHelper` | api_validate_utils.ts | :49 | SDK 版本比较辅助类 |
-| `validateApiAvailableArgument` | apiAvailable_validate_utils.ts | :151 | apiAvailable 参数校验 |
-| `BaseWarningSuppressor` | base_warning_suppressor.ts | :31 | 抑制器基类 |
-| `SinceWarningSuppressor` | since_warning_suppressor.ts | :39 | @since 抑制器 |
-| `AvailableWarningSuppressor` | available_warning_suppressor.ts | :35 | @Available 抑制器 |
-| `PermissionWarningSuppressor` | permission_warning_suppressor.ts | :24 | @permission 抑制器 |
-| `SyscapWarningSuppressor` | syscap_warning_suppressor.ts | :25 | @syscap 抑制器 |
+| 类/方法 | 文件 | 职责 |
+|---------|------|------|
+| `NodeValidator` | api_validate_node.ts | 验证器接口 |
+| `CompositeValidator` | api_validate_node.ts | 组合验证器（OR 逻辑） |
+| `BaseValidator` | api_validate_node.ts | 验证器基类 |
+| `TryCatchValidator` | api_validate_node.ts | try-catch 抑制 |
+| `UndefinedCheckValidator` | api_validate_node.ts | undefined 检查抑制 |
+| `SdkComparisonValidator` | api_validate_node.ts | SDK 版本比较抑制 |
+| `AvailableComparisonValidator` | api_validate_node.ts | @Available 父级版本抑制 |
+| `AnnotateSuppressWarningsValidator` | api_validate_node.ts | @SuppressWarnings 注解抑制 |
+| `CommentSuppressWarningsValidator` | api_validate_node.ts | // @SuppressWarnings 注释抑制 |
+| `CanIUseValidator` | api_validate_node.ts | canIUse() 条件抑制 |
+| `WhiteListValidator` | api_validate_node.ts | 允许列表抑制 |
+| `SdkComparisonHelper` | api_validate_utils.ts | SDK 版本比较辅助类 |
+| `validateApiAvailableArgument` | apiAvailable_validate_utils.ts | apiAvailable 参数校验 |
+| `BaseWarningSuppressor` | base_warning_suppressor.ts | 抑制器基类 |
+| `SinceWarningSuppressor` | since_warning_suppressor.ts | @since 抑制器 |
+| `AvailableWarningSuppressor` | available_warning_suppressor.ts | @Available 抑制器 |
+| `PermissionWarningSuppressor` | permission_warning_suppressor.ts | @permission 抑制器 |
+| `SyscapWarningSuppressor` | syscap_warning_suppressor.ts | @syscap 抑制器 |
 
 ---
 
@@ -579,3 +581,12 @@ function checkStringDistributionOS(content, isCheckDistributionOSVersion): ApiAv
 1. 在 `api_check_define.ts` 的 `SUPPRESSWARNINGS_RULE_INFO` 中添加标签
 2. 在 `ANNOTATION_RULE_INFO` 中添加对应的 `@SuppressWarnings` 规则类型
 3. 在 `CommentSuppressWarningsValidator.checkCommentsMessage` 中添加匹配逻辑
+
+---
+
+## 被引用清单
+
+| 本文档内容 | 被谁引用 |
+|------------|----------|
+| §4.8 WhiteListValidator | impl/02 §6 允许列表（API_INTERFACE_WHITE_LIST 用途） |
+| 告警抑制机制（BaseWarningSuppressor + Validator） | impl/06-09（支持抑制的标签：@since/@Available/@permission/@syscap）抑制章节引用此机制 |
