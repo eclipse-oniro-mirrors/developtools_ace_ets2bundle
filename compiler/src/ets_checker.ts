@@ -1,3 +1,4 @@
+/* eslint-disable complexity */
 /* eslint-disable max-lines-per-function */
 /*
  * Copyright (c) 2022 Huawei Device Co., Ltd.
@@ -84,7 +85,7 @@ import {
   isExtendFunction,
   isOriginalExtend
 } from './process_ui_syntax';
-import { preprocessSourceFileForCheckerlessImport } from './checkerless_import_transform';
+import { preprocessProgramForCheckerlessImport } from './checkerless_import_transform';
 import { visualTransform } from './process_visual';
 import { tsWatchEmitter } from './fast_build/ets_ui/rollup-plugin-ets-checker';
 import {
@@ -957,6 +958,7 @@ export function serviceChecker(rootFileNames: string[], newLogger: Object = null
   }
 
   if (prepareSnapshots) {
+    preprocessProgramForCheckerlessImport(globalProgram.program);
     globalProgram.program.releaseTypeChecker();
     const allowGC: boolean = global && global.gc && typeof global.gc === 'function';
     if (allowGC) {
@@ -986,7 +988,6 @@ export function serviceChecker(rootFileNames: string[], newLogger: Object = null
 export function traverseProgramSourceFiles(props: Set<string>): void {
   globalProgram.program.getSourceFiles().forEach((sourceFile: ts.SourceFile) => {
     checkUISyntax(sourceFile, sourceFile.fileName, [], props);
-    preprocessSourceFileForCheckerlessImport(globalProgram.program, sourceFile);
   });
 }
 

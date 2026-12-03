@@ -109,7 +109,7 @@ function isolateBindings(slots: SyntaxBinding[]): () => void {
 }
 
 export function validatePreparedUISyntax(source: string, content: string, filePath: string, fileQuery: string,
-  sourceFile: ts.SourceFile, preparation: validation.UIValidationPreparation): LogInfo[] {
+  sourceFile: ts.SourceFile, preparation: validation.UIValidationPreparation, visitTsNode?: (node: ts.Node) => void): LogInfo[] {
   return validation.withPreparedValidation({ checker: preparation.checker }, () => {
     const log: LogInfo[] = [];
     if (!preparation.skipUIValidation && (process.env.compileMode === 'moduleJson' ||
@@ -124,6 +124,7 @@ export function validatePreparedUISyntax(source: string, content: string, filePa
     if (/(?<!\.d)\.ts$/.test(filePath)) {
       const fileLog = { sourceFile, errors: transformLog.errors };
       const visit = (node: ts.Node): void => {
+        visitTsNode?.(node);
         if (ts.isTypeReferenceNode(node)) {
           checkTypeReference(node, fileLog, preparation.checker);
         }
@@ -139,7 +140,7 @@ export function validatePreparedUISyntax(source: string, content: string, filePa
 }
 
 export function prepareUISyntaxSnapshot(source: ts.SourceFile, program: ts.Program,
-  getModuleInfo?: () => object, share: object = null): UISyntaxSnapshot {
+  getModuleInfo?: () => object, share: object = null, visitTsNode?: (node: ts.Node) => void): UISyntaxSnapshot {
   const preparation: validation.UIValidationPreparation = {
     checker: source.fileName.endsWith('.ets') ? program.getLinterTypeChecker() : program.getTypeChecker(),
     getModuleInfo: getModuleInfo ?? (() => getUIValidationModuleInfo(source.fileName)), share
@@ -150,7 +151,7 @@ export function prepareUISyntaxSnapshot(source: ts.SourceFile, program: ts.Progr
     transformLog.errors = [];
     try {
       const diagnostics = withoutUIChecker(() => validatePreparedUISyntax(source.text, source.text,
-        source.fileName, '', source, preparation));
+        source.fileName, '', source, preparation, visitTsNode));
       return detachUISnapshotData({ changes: [], whiteList: [], diagnostics, transformDiagnostics: transformLog.errors });
     } finally {
       transformLog.errors = priorErrors;

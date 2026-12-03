@@ -79,24 +79,34 @@ export function initCheckerlessImportPreprocess(rollupObject: Object): void {
   resolverPreprocessData = createResolverPreprocessData();
 }
 
+export function preprocessProgramForCheckerlessImport(program: ts.Program): void {
+  if (!preprocessEnabled) {
+    return;
+  }
+  for (const sourceFile of program.getSourceFiles()) {
+    preprocessSourceFileForCheckerlessImport(program, sourceFile);
+  }
+}
+
 export function preprocessSourceFileForCheckerlessImport(program: ts.Program, sourceFile: ts.SourceFile): void {
   if (!preprocessEnabled || !/(?<!\.d)\.(ets|ts)$/.test(sourceFile.fileName)) {
     return;
   }
-  const checker: ts.TypeChecker = program.getTypeChecker();
-  const resolver: ts.EmitResolver = checker.getEmitResolver(sourceFile, undefined);
-  const recordingResolver = createPreprocessResolver(resolver, resolverPreprocessData!);
+  let resolver: ts.EmitResolver | undefined;
+  const getResolver = (): ts.EmitResolver => resolver ??= program.getTypeChecker().getEmitResolver(sourceFile, undefined);
+  const getExpandChecker = (): ts.TypeChecker => sourceFile.fileName.endsWith('.ets') ?
+    program.getLinterTypeChecker() : program.getTypeChecker();
+  let expandChecker: ts.TypeChecker | undefined;
+  const recordingResolver = createPreprocessResolver(getResolver, resolverPreprocessData!);
   const expandHooks = importTransformHooks.expand!;
   const expandConfig = importPathExpandProjectConfig;
-  const expandChecker = expandImportPathEnabled && sourceFile.fileName.endsWith('.ets') ?
-    program.getLinterTypeChecker() : checker;
   const shouldPreprocessKit: boolean = importTransformHooks.kit!.shouldSkipKitTypeSymbols(
     sourceFile, projectConfig.processTs);
   const preprocessExpandImport = expandImportPathEnabled ?
     (statement: ts.Statement): void => {
       if (ts.isImportDeclaration(statement) &&
         expandHooks.shouldExpandImportDeclaration(statement, importPathExpandExclude, expandConfig!)) {
-        preprocessImportPath(expandChecker, recordingResolver, statement);
+        preprocessImportPath(expandChecker ??= getExpandChecker(), recordingResolver, statement);
       }
     } : undefined;
   const preprocessKit = shouldPreprocessKit ?
@@ -200,15 +210,15 @@ function preprocessKitImport(statement: ts.Statement, resolver: ImportTransformR
   }
 }
 
-function createPreprocessResolver(resolver: ImportTransformResolver,
+function createPreprocessResolver(getResolver: () => ImportTransformResolver,
   preprocessData: ResolverPreprocessData): ImportTransformResolver {
   return {
     isReferenced: (node: ts.Node): boolean => getOrSetResolverValue(
-      preprocessData.isReferenced, node, () => resolver.isReferenced(node)),
+      preprocessData.isReferenced, node, () => getResolver().isReferenced(node)),
     isReferencedAliasDeclaration: (node: ts.Node): boolean => getOrSetResolverValue(
-      preprocessData.isReferencedAliasDeclaration, node, () => resolver.isReferencedAliasDeclaration(node)),
+      preprocessData.isReferencedAliasDeclaration, node, () => getResolver().isReferencedAliasDeclaration(node)),
     isValueAliasDeclaration: (node: ts.Node): boolean => getOrSetResolverValue(
-      preprocessData.isValueAliasDeclaration, node, () => resolver.isValueAliasDeclaration(node))
+      preprocessData.isValueAliasDeclaration, node, () => getResolver().isValueAliasDeclaration(node))
   };
 }
 

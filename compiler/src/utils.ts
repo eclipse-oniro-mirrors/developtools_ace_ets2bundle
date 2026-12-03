@@ -93,6 +93,30 @@ export function checkHasKeepTs(node: ts.SourceFile): boolean {
   return node.getFullText().substring(comments[0].pos, comments[0].end).trim() === KEEPTS;
 }
 
+export function getShouldEmitJs(targetSourceFile: ts.SourceFile): boolean {
+  const shouldEmitJs = projectConfig.shouldEmitJs;
+  let shouldEmitJsFlag: boolean = true;
+  let hasKeepTs: boolean = false;
+  if (!projectConfig.processTs) {
+    return shouldEmitJsFlag;
+  }
+  if (projectConfig.complieHar) {
+    if (!projectConfig.UseTsHar && !projectConfig.byteCodeHar) {
+      return shouldEmitJsFlag;
+    }
+  } else {
+    hasKeepTs = checkHasKeepTs(targetSourceFile);
+  }
+  // FA model/code coverage instrumentation/default situation
+  // These three situations require calling the emit interface, while in other cases 'shouldEmitJs' be false.
+  // The 'shouldEmitJS' variable is obtained through 'this.share.sprojectConfig'.
+  if (shouldEmitJs !== undefined) {
+    // ark es2abc
+    shouldEmitJsFlag = shouldEmitJs || ts.hasTsNoCheckOrTsIgnoreFlag(targetSourceFile) && !hasKeepTs;
+  }
+  return shouldEmitJsFlag;
+}
+
 export function shouldSkipTsImportTransform(sourceFile: ts.SourceFile, processTs: boolean,
   complieHar: boolean): boolean {
   return processTs !== true || ts.hasTsNoCheckOrTsIgnoreFlag(sourceFile) &&
