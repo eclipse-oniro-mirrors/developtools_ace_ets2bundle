@@ -36,7 +36,8 @@ import {
 import {
   toUnixPath,
   isPackageModulesFile,
-  getProjectRootPath
+  getProjectRootPath,
+  useUISemanticSnapshots
 } from "../../utils";
 import {
   handleObfuscatedFilePath,
@@ -62,6 +63,7 @@ import {
 import { BytecodeObfuscator } from './bytecode_obfuscator';
 
 let isShouldSourceMap: boolean = true;
+const SOURCE_MAP_BATCH_SIZE = 32;
 
 export class SourceMapGenerator {
   private static instance: SourceMapGenerator | undefined = undefined;
@@ -235,11 +237,53 @@ export class SourceMapGenerator {
     if (fs.existsSync(this.sourceMapPath)) {
       fs.unlinkSync(this.sourceMapPath);
     }
-    fs.writeFileSync(this.sourceMapPath, JSON.stringify(this.sourceMapsResult, null, 2));
+    if (this.useBatchedSourceMapWrite()) {
+      this.writeSourceMapInBatches();
+    } else {
+      fs.writeFileSync(this.sourceMapPath, JSON.stringify(this.sourceMapsResult, null, 2));
+    }
     if (fs.existsSync(this.cacheSourceMapPath)) {
       fs.unlinkSync(this.cacheSourceMapPath);
     }
     fs.copyFileSync(this.sourceMapPath, this.cacheSourceMapPath);
+  }
+
+  private useBatchedSourceMapWrite(): boolean {
+    return useUISemanticSnapshots() && this.isNewSourceMap &&
+      !this.projectConfig.singleFileEmit && !this.projectConfig.compileHar;
+  }
+
+  private writeSourceMapInBatches(): void {
+    const keys = Object.keys(this.sourceMapsResult);
+    const fd = fs.openSync(this.sourceMapPath, 'w');
+    let hasEntries = false;
+    let complete = false;
+    try {
+      fs.writeFileSync(fd, '{');
+      for (let start = 0; start < keys.length; start += SOURCE_MAP_BATCH_SIZE) {
+        const batch = Object.create(null);
+        for (const key of keys.slice(start, start + SOURCE_MAP_BATCH_SIZE)) {
+          batch[key] = this.sourceMapsResult[key];
+        }
+        const json = JSON.stringify(batch, null, 2);
+        if (json === '{}') {
+          continue;
+        }
+        // Strip the batch's opening brace and final newline/brace, keeping member indentation.
+        if (hasEntries) {
+          fs.writeFileSync(fd, ',');
+        }
+        fs.writeFileSync(fd, json.slice(1, -2));
+        hasEntries = true;
+      }
+      fs.writeFileSync(fd, hasEntries ? '\n}' : '}');
+      complete = true;
+    } finally {
+      fs.closeSync(fd);
+      if (!complete) {
+        fs.unlinkSync(this.sourceMapPath);
+      }
+    }
   }
 
   public writeUsedAndUnmodifiedSourceMapToFile(parentEvent: CompileEvent | undefined): void {
@@ -370,6 +414,9 @@ export class SourceMapGenerator {
   public buildModuleSourceMapInfo(parentEvent: CompileEvent | undefined): void {
     if (this.projectConfig.widgetCompile) {
       return;
+    }
+    if (this.useBatchedSourceMapWrite() && typeof global.gc === 'function') {
+      global.gc();
     }
 
     const eventUpdateCachedSourceMaps = createAndStartEvent(parentEvent, 'update cached source maps');
