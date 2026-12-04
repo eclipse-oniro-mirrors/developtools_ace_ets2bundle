@@ -700,6 +700,18 @@ export function initFileManagerInRollup(InteropConfig: InteropConfig): void {
   FileManager.initGlueCodeFileInfos(toUnixPath(InteropConfig.projectConfig?.cachePath ?? ''));
 }
 
+/**
+ * Find the static interop SDK in the split ATS layout, falling back to the legacy ETS layout.
+ * The SDK root contains ats/ in the new layout and static/ in the legacy layout.
+ */
+export function getStaticInteropSDKBasePath(sdkRootPath: string): string {
+  const atsSDKBasePath = path.resolve(sdkRootPath, 'ats/build-tools/interop');
+  if (fs.existsSync(atsSDKBasePath)) {
+    return atsSDKBasePath;
+  }
+  return path.resolve(sdkRootPath, 'static/build-tools/interop');
+}
+
 export function collectSDKInfo(share: Object): {
   dynamicSDKPath: Set<string>,
   staticSDKInteropDecl: Set<string>,
@@ -707,7 +719,7 @@ export function collectSDKInfo(share: Object): {
 } {
   const dynamicSDKPath: Set<string> = new Set();
   const staticInteroSDKBasePath = process.env.staticInteroSDKBasePath ||
-    path.resolve(share.projectConfig.etsLoaderPath, '../../../static/build-tools/interop');
+    getStaticInteropSDKBasePath(path.resolve(share.projectConfig.etsLoaderPath, '../../../'));
   const staticSDKInteropDecl: Set<string> = new Set([
     path.resolve(staticInteroSDKBasePath, './declaration/kits'),
     path.resolve(staticInteroSDKBasePath, './declaration/api'),
@@ -726,8 +738,9 @@ export function collectSDKInfo(share: Object): {
 
   if (process.env.externalApiPaths) {
     const externalApiPaths = path.resolve(process.env.externalApiPaths, '../');
-    staticSDKGlueCodePath.add(path.resolve(externalApiPaths, './static/build-tools/interop/bridge/api'));
-    staticSDKInteropDecl.add(path.resolve(externalApiPaths, './static/build-tools/interop/declaration/api'));
+    const externalInteropSDKBasePath = getStaticInteropSDKBasePath(externalApiPaths);
+    staticSDKGlueCodePath.add(path.resolve(externalInteropSDKBasePath, './bridge/api'));
+    staticSDKInteropDecl.add(path.resolve(externalInteropSDKBasePath, './declaration/api'));
   }
 
   dynamicSDKPath.add(declarationsPath);
