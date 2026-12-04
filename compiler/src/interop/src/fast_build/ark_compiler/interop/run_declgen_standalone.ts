@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-import { FileManager } from './interop_manager';
+import { FileManager, getStaticInteropSDKBasePath } from './interop_manager';
 import { ResolveModuleInfo, getResolveModule, readDeaclareFiles } from '../../../ets_checker';
 import { mkdirsSync, readFile, toUnixPath } from '../../../utils';
 import {
@@ -282,9 +282,11 @@ export class DeclfileProductor {
   }
 
   static initInteropSdkConfig(): void {
-    const apiDirPath = path.resolve(__dirname, '../../../../../../../static/build-tools/interop/declaration/api');
-    const arktsDirPath = path.resolve(__dirname, '../../../../../../../static/build-tools/interop/declaration/arkts');
-    const kitsDirPath = path.resolve(__dirname, '../../../../../../../static/build-tools/interop/declaration/kits');
+    const staticInteropSDKBasePath = getStaticInteropSDKBasePath(
+      path.resolve(__dirname, '../../../../../../../'));
+    const apiDirPath = path.resolve(staticInteropSDKBasePath, './declaration/api');
+    const arktsDirPath = path.resolve(staticInteropSDKBasePath, './declaration/arkts');
+    const kitsDirPath = path.resolve(staticInteropSDKBasePath, './declaration/kits');
     const systemModulePathArray = [apiDirPath];
     if (!process.env.isFaMode) {
       systemModulePathArray.push(arktsDirPath, kitsDirPath);
