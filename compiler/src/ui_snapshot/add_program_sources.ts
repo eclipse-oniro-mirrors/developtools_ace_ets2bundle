@@ -36,6 +36,24 @@ export function queueUIProgramUpdate(program: ts.Program, id: string, code: stri
   return done;
 }
 
+// New script files with only calls or directives do not introduce top-level declarations.
+// Keep declaration files, JS (including assignments inferred by its binder), and references conservative.
+function mayAffectOtherSnapshots(file: ts.SourceFile): boolean {
+  if (ts.isExternalModule(file)) {
+    return file.statements.some(statement => ts.isNamespaceExportDeclaration(statement) ||
+      (ts.isModuleDeclaration(statement) &&
+        (ts.isStringLiteral(statement.name) || !!(statement.flags & ts.NodeFlags.GlobalAugmentation))));
+  }
+  if (file.isDeclarationFile || !/\.e?ts$/.test(file.fileName) ||
+    file.referencedFiles.length || file.typeReferenceDirectives.length || file.libReferenceDirectives.length ||
+    file.hasNoDefaultLib || file.amdDependencies.length) {
+    return true;
+  }
+  return file.statements.some(statement => !(ts.isEmptyStatement(statement) ||
+    (ts.isExpressionStatement(statement) &&
+      (ts.isCallExpression(statement.expression) || ts.isStringLiteral(statement.expression)))));
+}
+
 export function addUIProgramSources(program: ts.Program, roots: UIRoot[],
   addedFiles: Set<string>): { added: ts.SourceFile[]; invalidateSnapshots: boolean } {
   const options = program.getCompilerOptions();
@@ -79,8 +97,6 @@ export function addUIProgramSources(program: ts.Program, roots: UIRoot[],
     program.initProcessingFiles();
     program.releaseTypeChecker();
   }
-  const invalidateSnapshots = replaced || added.some(file => !ts.isExternalModule(file) ||
-    file.statements.some(statement => ts.isModuleDeclaration(statement) &&
-      (ts.isStringLiteral(statement.name) || !!(statement.flags & ts.NodeFlags.GlobalAugmentation))));
+  const invalidateSnapshots = replaced || added.some(mayAffectOtherSnapshots);
   return { added, invalidateSnapshots };
 }
