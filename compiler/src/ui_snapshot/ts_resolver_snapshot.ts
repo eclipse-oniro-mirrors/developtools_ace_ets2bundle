@@ -24,12 +24,19 @@ interface Queries {
   isReferenced(node: ts.Node): boolean;
   isValueAliasDeclaration(node: ts.Node): boolean;
   getConstantValue(node: ConstantNode): Constant;
+  isReferredToRetentionPolicy(node: ts.ImportSpecifier): boolean;
+  isReferredToSourceRetentionAnnotationOrRetentionAnnotation(node: ts.ImportSpecifier): boolean | undefined;
+  isReferredToAnnotation(node: ts.ImportSpecifier | ts.ExportSpecifier | ts.ExportAssignment): boolean | undefined;
+  setAnnotationsOfNode?(owner: ts.Node): void;
 }
 
 interface FileAnswers {
   imports: WeakMap<ts.Node, { alias: boolean; referenced: boolean }>;
   exports: WeakMap<ts.Node, boolean>;
   constants: WeakMap<ts.Node, Constant>;
+  annotationImports?: WeakMap<ts.Node, {
+    policy: boolean; sourceRetention: boolean | undefined; annotation: boolean | undefined;
+  }>;
 }
 
 // The inner key is the published UI snapshot. Releasing it also releases these answers.
@@ -39,9 +46,26 @@ function isConstantNode(node: ts.Node): node is ConstantNode {
   return ts.isPropertyAccessExpression(node) || ts.isElementAccessExpression(node) || ts.isEnumMember(node);
 }
 
-function mayReadAnnotationLinks(node: ts.Node): boolean {
+function needsAnnotationResolver(node: ts.Node, getResolver: () => Queries): boolean {
+  if (ts.isAnnotationDeclaration(node)) {
+    return true;
+  }
   const { illegalDecorators } = node as ts.Node & { illegalDecorators?: readonly ts.Node[] };
-  return node.kind === ts.SyntaxKind.Decorator || ts.isAnnotationDeclaration(node) || !!illegalDecorators?.length;
+  const decorator = node.kind === ts.SyntaxKind.Decorator;
+  if (!decorator && !illegalDecorators?.length) {
+    return false;
+  }
+  const owner = decorator ? node.parent : node;
+  if (!owner || node.pos < 0) {
+    return true;
+  }
+  const resolver = getResolver();
+  if (!resolver.setAnnotationsOfNode) {
+    return true;
+  }
+  // Use the checker's own classification, including aliases and namespace-qualified names.
+  resolver.setAnnotationsOfNode(owner);
+  return decorator ? ts.isAnnotation(node) : !!illegalDecorators?.some(ts.isAnnotation);
 }
 
 export function collectTsResolverAnswers(program: ts.Program, source: ts.SourceFile, checker: ts.TypeChecker) {
@@ -50,8 +74,10 @@ export function collectTsResolverAnswers(program: ts.Program, source: ts.SourceF
     return undefined;
   }
   const answers: FileAnswers = { imports: new WeakMap(), exports: new WeakMap(), constants: new WeakMap() };
+  const collectAnnotationImports = options.etsAnnotationsEnable && source.fileName.endsWith('.ets');
   let visitedSource = false;
   let needsEagerResolver = false;
+  const pending: ts.Node[] | undefined = options.etsAnnotationsEnable ? [] : undefined;
   let resolver: Queries | undefined;
   function getResolver(): Queries {
     // A UI preparation checker can be fresh after release. Its alias flags require file diagnostics.
@@ -59,31 +85,53 @@ export function collectTsResolverAnswers(program: ts.Program, source: ts.SourceF
       getEmitResolver(file: ts.SourceFile): Queries;
     }).getEmitResolver(source);
   }
+  function record(node: ts.Node): void {
+    const r = getResolver();
+    if (collectAnnotationImports && ts.isImportSpecifier(node)) {
+      answers.annotationImports ??= new WeakMap();
+      answers.annotationImports.set(node, { policy: r.isReferredToRetentionPolicy(node),
+        sourceRetention: r.isReferredToSourceRetentionAnnotationOrRetentionAnnotation(node),
+        annotation: r.isReferredToAnnotation(node) });
+    }
+    if (ts.isExportSpecifier(node)) {
+      answers.exports.set(node, r.isValueAliasDeclaration(node));
+    } else if (isConstantNode(node)) {
+      answers.constants.set(node, r.getConstantValue(node));
+    } else if (!ts.isImportSpecifier(node) || !node.isTypeOnly) {
+      answers.imports.set(node, { alias: r.isReferencedAliasDeclaration(node), referenced: r.isReferenced(node) });
+    }
+  }
   return {
     visit(node: ts.Node): void {
       if (node === source) {
         visitedSource = true;
       }
-      // Annotation conversion reads declaration links directly, even before its first resolver call.
-      if (options.etsAnnotationsEnable && mayReadAnnotationLinks(node)) {
-        needsEagerResolver = true;
-      }
       if (needsEagerResolver) {
         return;
       }
-      if (ts.isNamespaceImport(node) || ((ts.isImportClause(node) || ts.isImportSpecifier(node) ||
-        (ts.isImportEqualsDeclaration(node) && ts.isExternalModuleReference(node.moduleReference))) && !node.isTypeOnly)) {
-        answers.imports.set(node, { alias: getResolver().isReferencedAliasDeclaration(node),
-          referenced: getResolver().isReferenced(node) });
-      } else if (ts.isExportSpecifier(node) && !node.isTypeOnly) {
-        answers.exports.set(node, getResolver().isValueAliasDeclaration(node));
-      } else if (isConstantNode(node)) {
-        answers.constants.set(node, getResolver().getConstantValue(node));
+      if (pending && needsAnnotationResolver(node, getResolver)) {
+        needsEagerResolver = true;
+        pending.length = 0;
+        return;
+      }
+      if (ts.isNamespaceImport(node) || (ts.isImportSpecifier(node) && (!node.isTypeOnly || collectAnnotationImports)) ||
+        ((ts.isImportClause(node) || ts.isExportSpecifier(node) ||
+        (ts.isImportEqualsDeclaration(node) && ts.isExternalModuleReference(node.moduleReference))) && !node.isTypeOnly) ||
+        isConstantNode(node)) {
+        if (pending) {
+          pending.push(node);
+        } else {
+          record(node);
+        }
       }
     },
     publish(snapshot: object): void {
       if (!visitedSource || needsEagerResolver) {
         return;
+      }
+      if (pending) {
+        pending.forEach(record);
+        pending.length = 0;
       }
       let files = programs.get(program);
       if (!files) {
@@ -104,6 +152,18 @@ export function getTsTransformResolver<R extends Queries>(program: ts.Program, s
   let real: R | undefined;
   const load = (): R => real ??= loadResolver();
   const cached: Queries = {
+    isReferredToRetentionPolicy(node) {
+      const hit = answers.annotationImports?.get(node);
+      return hit ? hit.policy : load().isReferredToRetentionPolicy(node);
+    },
+    isReferredToSourceRetentionAnnotationOrRetentionAnnotation(node) {
+      const hit = answers.annotationImports?.get(node);
+      return hit ? hit.sourceRetention : load().isReferredToSourceRetentionAnnotationOrRetentionAnnotation(node);
+    },
+    isReferredToAnnotation(node) {
+      const hit = answers.annotationImports?.get(node);
+      return hit ? hit.annotation : load().isReferredToAnnotation(node);
+    },
     isReferencedAliasDeclaration(node, checkChildren) {
       const original = ts.getParseTreeNode(node);
       if (!original) {

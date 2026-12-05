@@ -11,7 +11,6 @@
  * limitations under the License.
  */
 import ts from 'typescript';
-import { detachUISnapshotData } from './detach_snapshot_data';
 
 export type ValidationData = null | undefined | string | number | boolean | ValidationContainer;
 export interface ValidationContainer {
@@ -243,10 +242,10 @@ export function captureValidationState(bindings: ValidationStateBinding[], codec
     validate();
     const changes = bindings.map((binding, index) => ({ name: binding.name, before: before[index],
       after: encodeValidationState(binding.read(), codec) })).filter(change => !sameData(change.before, change.after));
-    return detachUISnapshotData(changes.map(change => {
+    return changes.map(change => {
       const [oldValue, newValue] = compactChange(change.before, change.after);
       return { name: change.name, before: oldValue, after: newValue };
-    }));
+    });
   } finally {
     bindings.forEach((binding, index) => binding.replace(decodeValidationState(before[index], codec)));
   }

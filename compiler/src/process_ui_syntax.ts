@@ -17,7 +17,7 @@ import ts from 'typescript';
 import path from 'path';
 import fs from 'fs';
 import { fileInfoCache } from './file_info_cache';
-import { withoutUIChecker } from './ui_snapshot/checker_scope';
+import { withUISnapshotChecker } from './ui_snapshot/checker_scope';
 import { getUISemantics, uiNodeKey } from './ui_snapshot/snapshot_store';
 
 import {
@@ -228,7 +228,7 @@ export function processUISyntax(program: ts.Program, ut = false,
         if (needProcessAvailable && !isPointVersion(projectConfig.originCompatibleSdkVersion)) {
           return transformSourceWithSnapshot(node);
         }
-        return withoutUIChecker(() => transformSourceWithSnapshot(node));
+        return withUISnapshotChecker(() => transformSourceWithSnapshot(node));
       };
     }
     return (node: ts.SourceFile) => {

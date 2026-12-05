@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-import { assertUICheckerAllowed, getUIProgram } from './ui_snapshot/checker_scope';
+import { getUISnapshotChecker, getUIProgram } from './ui_snapshot/checker_scope';
 import path from 'path';
 import ts from 'typescript';
 import fs from 'fs';
@@ -1683,7 +1683,10 @@ export class CurrentProcessFile {
    */
   static getChecker(program?: ts.Program): ts.TypeChecker | undefined {
     if (useUISemanticSnapshots()) {
-      assertUICheckerAllowed();
+      const fallback = getUISnapshotChecker();
+      if (fallback) {
+        return fallback;
+      }
       program = program ?? getUIProgram();
     }
     if (CurrentProcessFile.isProcessingFileETS) {

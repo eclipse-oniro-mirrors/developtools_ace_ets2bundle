@@ -28,7 +28,7 @@ import { projectConfig } from '../../main';
 import { collectSharedModule } from '../fast_build/ark_compiler/check_shared_module';
 import { findUIDeclaration, getUISemantics } from './prepare_file_snapshot';
 import { detachUISnapshotData } from './detach_snapshot_data';
-import { withoutUIChecker } from './checker_scope';
+import { withUISnapshotChecker } from './checker_scope';
 import { captureValidationState, restoreValidationState, ValidationStateBinding,
   ValidationStateChange, ValidationCodec } from './validation_state';
 
@@ -150,8 +150,8 @@ export function prepareUISyntaxSnapshot(source: ts.SourceFile, program: ts.Progr
     const priorErrors = transformLog.errors;
     transformLog.errors = [];
     try {
-      const diagnostics = withoutUIChecker(() => validatePreparedUISyntax(source.text, source.text,
-        source.fileName, '', source, preparation, visitTsNode));
+      const diagnostics = withUISnapshotChecker(() => validatePreparedUISyntax(source.text, source.text,
+        source.fileName, '', source, preparation, visitTsNode), () => preparation.checker);
       return detachUISnapshotData({ changes: [], whiteList: [], diagnostics, transformDiagnostics: transformLog.errors });
     } finally {
       transformLog.errors = priorErrors;
@@ -179,8 +179,8 @@ function prepareEtsSyntaxSnapshot(source: ts.SourceFile, program: ts.Program,
   transformLog.errors = [];
   try {
     const changes = captureValidationState(slots, codec(program), () => {
-      diagnostics = withoutUIChecker(() => validatePreparedUISyntax(source.text, source.text,
-        source.fileName, '', source, preparation));
+      diagnostics = withUISnapshotChecker(() => validatePreparedUISyntax(source.text, source.text,
+        source.fileName, '', source, preparation), () => preparation.checker);
     });
     return detachUISnapshotData({ changes, diagnostics, transformDiagnostics: transformLog.errors,
       entry: preparation.entry, whiteList: [...validation.stmgmtWhiteList] });

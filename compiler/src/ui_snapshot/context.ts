@@ -12,5 +12,5 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-export { assertUICheckerAllowed, getUIProgram, withUIProgram, withoutUIChecker } from './checker_scope';
+export { getUISnapshotChecker, getUIProgram, withUIProgram, withUISnapshotChecker } from './checker_scope';
 export { isUIResourceFile, useUISemanticSnapshots } from '../utils';

@@ -23,8 +23,8 @@ import fs from 'fs';
 import { createFilter } from '@rollup/pluginutils';
 import MagicString from 'magic-string';
 import nodeEvents from 'node:events';
-import { withUIProgram, withoutUIChecker, getUIProgram } from '../../ui_snapshot/checker_scope';
-import { createUITemporaryProgram } from '../../ui_snapshot/temporary_program';
+import { withUIProgram, withUISnapshotChecker, getUIProgram } from '../../ui_snapshot/checker_scope';
+import { addUIProgramSources, queueUIProgramUpdate } from '../../ui_snapshot/add_program_sources';
 import { getUISemantics, prepareUISemantics, deleteUISemantics, resetUISemantics } from '../../ui_snapshot/prepare_file_snapshot';
 import { prepareUISyntaxSnapshot, restoreUISyntaxSnapshot } from '../../ui_snapshot/syntax_validation_snapshot';
 import { uiValidationFacts } from '../../ui_snapshot/collect_validation_facts';
@@ -86,6 +86,7 @@ import {
   resolveTypeReferenceDirectives,
   resetEtsCheck,
   collectAllFiles,
+  collectTscFiles,
   allModuleIds,
   resetEtsCheckTypeScript,
   maxMemoryInServiceChecker
@@ -155,6 +156,7 @@ import {
   isEarlyReleaseCheckerEnabled,
   preprocessSourceFileForCheckerlessImport,
   registerCheckerlessImportHooks,
+  initCheckerlessImportPreprocess,
   resetCheckerlessImportTransform
 } from '../../checkerless_import_transform';
 import { fileInfoCache } from '../../file_info_cache';
@@ -347,6 +349,9 @@ export function etsTransform() {
       }
       const fileToDelete: string[] = Array.from(CreateProgramMoment.deleteFileCollect);
       globalProgram.program.deleteProgramSourceFiles(fileToDelete);
+      if (fileToDelete.length && useUISemanticSnapshots()) {
+        globalProgram.program.releaseTypeChecker();
+      }
       CreateProgramMoment.resetDeleteFiles();
       if (process.env.watchMode !== 'true' && !projectConfig.hotReload && !projectConfig.isPreview) {
         resetEtsCheckTypeScript();
@@ -763,26 +768,45 @@ async function transform(code: string, id: string) {
   return result;
 }
 
-function transformWithUISemanticSnapshot(code: string, id: string, tsProgram: ts.Program, targetSourceFile: ts.SourceFile | undefined,
+async function transformWithUISemanticSnapshot(code: string, id: string, tsProgram: ts.Program, targetSourceFile: ts.SourceFile | undefined,
   eventEtsTransformForEsmodule: CompileEvent, logger: Object, hvigorLogger: Object | undefined,
   useCheckerlessImportTransform: boolean) {
-  let temporary: ts.Program | undefined;
   try {
-    if (!targetSourceFile || !getUISemantics(targetSourceFile)) {
-      temporary = createUITemporaryProgram(id, targetSourceFile?.text ?? code, tsProgram, compilerHost ?? getCompilerHost());
-      tsProgram = temporary;
+    if (!targetSourceFile || (CreateProgramMoment.deleteFileCollect.has(targetSourceFile.fileName) &&
+      targetSourceFile.text !== code)) {
+      await queueUIProgramUpdate(tsProgram, id, code, roots => {
+        const event = createAndStartEvent(eventEtsTransformForEsmodule, 'updateUIProgramBatch');
+        try {
+          const { added, invalidateSnapshots } = addUIProgramSources(tsProgram, roots, CreateProgramMoment.deleteFileCollect);
+          if (invalidateSnapshots) {
+            resetUISemantics();
+            initCheckerlessImportPreprocess(this);
+          }
+          if (added.length) {
+            collectTscFiles(tsProgram, this.share, added);
+          }
+        } finally {
+          stopEvent(event);
+        }
+      });
+      // Other file transforms can run while this one waits for its batch.
+      CurrentProcessFile.setIsProcessingFileETS(id);
       targetSourceFile = tsProgram.getSourceFile(id);
       if (!targetSourceFile) {
-        throw new Error('Temporary UI Program did not load: ' + id);
+        throw new Error('UI Program did not load: ' + id);
       }
-      collectAllFiles(tsProgram, undefined, undefined, this.share);
-      preprocessSourceFileForCheckerlessImport(tsProgram, targetSourceFile);
+    }
+    const source = targetSourceFile;
+    const getFileChecker = (): ts.TypeChecker =>
+      source.fileName.endsWith('.ets') ? tsProgram.getLinterTypeChecker() : tsProgram.getTypeChecker();
+    if (!getUISemantics(source)) {
+      preprocessSourceFileForCheckerlessImport(tsProgram, source);
       const meta = this.getModuleInfo(id).meta;
-      prepareUISemantics(targetSourceFile, CurrentProcessFile.getChecker(tsProgram), uiValidationFacts,
+      prepareUISemantics(source, getFileChecker(), uiValidationFacts,
         (source, visit) => prepareUISyntaxSnapshot(source, tsProgram, () => meta, this.share, visit), tsProgram);
     }
-    return withUIProgram(tsProgram, () => transformPreparedUISource.call(this, code, id, tsProgram, targetSourceFile,
-      eventEtsTransformForEsmodule, logger, hvigorLogger, useCheckerlessImportTransform));
+    return withUIProgram(tsProgram, () => transformPreparedUISource.call(this, code, id, tsProgram, source,
+      eventEtsTransformForEsmodule, logger, hvigorLogger, useCheckerlessImportTransform), getFileChecker);
   } catch (error) {
     clearUIStyleBlocks();
     resetCollection();
@@ -792,7 +816,6 @@ function transformWithUISemanticSnapshot(code: string, id: string, tsProgram: ts
     deleteUISemantics(id);
     releaseUITransformContext();
     transformLog.sourceFile = undefined;
-    temporary?.releaseTypeChecker();
   }
 }
 
@@ -1003,7 +1026,7 @@ function validateEts(code: string, id: string, isEntry: boolean, logger: Object,
       clearCollection();
     }
     const fileQuery = isEntry && !abilityPagesFullPath.has(path.resolve(id).toLowerCase()) ? '?entry' : '';
-    const log = withoutUIChecker(() => restoreUISyntaxSnapshot(sourceFile, getUIProgram() ?? globalProgram.program, fileQuery));
+    const log = withUISnapshotChecker(() => restoreUISyntaxSnapshot(sourceFile, getUIProgram() ?? globalProgram.program, fileQuery));
     if (log.length && !projectConfig.ignoreWarning) {
       emitLogInfo(logger, log, true, id, hvigorLogger);
     }

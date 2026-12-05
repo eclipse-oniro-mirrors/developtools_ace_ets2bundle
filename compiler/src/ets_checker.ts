@@ -959,12 +959,26 @@ export function serviceChecker(rootFileNames: string[], newLogger: Object = null
 
   if (prepareSnapshots) {
     preprocessProgramForCheckerlessImport(globalProgram.program);
-    globalProgram.program.releaseTypeChecker();
+    // A TS-output build can collect UI facts from the checkers warmed by diagnostics.
+    const reuseCheckerForSnapshots = projectConfig.processTs === true && projectConfig.shouldEmitJs === false &&
+      (!projectConfig.complieHar || projectConfig.UseTsHar || projectConfig.byteCodeHar);
+    if (!reuseCheckerForSnapshots) {
+      globalProgram.program.releaseTypeChecker();
+    }
     const allowGC: boolean = global && global.gc && typeof global.gc === 'function';
     if (allowGC) {
       global.gc();
     }
-    prepareSnapshots(globalProgram.program);
+    try {
+      prepareSnapshots(globalProgram.program);
+    } catch (error) {
+      if (reuseCheckerForSnapshots) {
+        globalProgram.checker = null;
+        globalProgram.strictChecker = null;
+        globalProgram.program.releaseTypeChecker();
+      }
+      throw error;
+    }
   }
   maxMemoryInServiceChecker = process.memoryUsage().heapUsed;
   // Release the typeChecker early and perform GC in the following scenarios:
@@ -1013,8 +1027,8 @@ export function collectAllFiles(program?: ts.Program, rollupFileList?: IterableI
   mergeRollUpFiles(rollupFileList, rollupObject);
 }
 
-export function collectTscFiles(program: ts.Program, rollupShareObject: Object = null): void {
-  const programAllFiles: readonly ts.SourceFile[] = program.getSourceFiles();
+export function collectTscFiles(program: ts.Program, rollupShareObject: Object = null,
+  programAllFiles: readonly ts.SourceFile[] = program.getSourceFiles()): void {
   let projectRootPath: string = projectConfig.projectRootPath;
   if (!projectRootPath) {
     return;

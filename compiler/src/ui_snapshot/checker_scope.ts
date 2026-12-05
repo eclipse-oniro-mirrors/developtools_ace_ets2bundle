@@ -14,34 +14,43 @@
  */
 import type ts from 'typescript';
 
+type CheckerProvider = () => ts.TypeChecker;
+
 let activeProgram: ts.Program | undefined;
-let checkerForbidden: number = 0;
+let fileChecker: CheckerProvider | undefined;
+let snapshotChecker: CheckerProvider | undefined;
 
 export function getUIProgram(): ts.Program | undefined {
   return activeProgram;
 }
 
-export function withUIProgram<T>(program: ts.Program, action: () => T): T {
-  const previous = activeProgram;
+export function getUISnapshotChecker(): ts.TypeChecker | undefined {
+  return snapshotChecker?.();
+}
+
+export function withUIProgram<T>(program: ts.Program, action: () => T, fallback?: CheckerProvider): T {
+  const previousProgram = activeProgram;
+  const previousFileChecker = fileChecker;
+  const previousSnapshotChecker = snapshotChecker;
   activeProgram = program;
+  fileChecker = fallback;
+  snapshotChecker = undefined;
   try {
     return action();
   } finally {
-    activeProgram = previous;
+    activeProgram = previousProgram;
+    fileChecker = previousFileChecker;
+    snapshotChecker = previousSnapshotChecker;
   }
 }
 
-export function withoutUIChecker<T>(action: () => T): T {
-  checkerForbidden++;
+// Only snapshot consumers opt into the fallback. Merely entering the scope does not create a checker.
+export function withUISnapshotChecker<T>(action: () => T, provider = snapshotChecker ?? fileChecker): T {
+  const previous = snapshotChecker;
+  snapshotChecker = provider;
   try {
     return action();
   } finally {
-    checkerForbidden--;
-  }
-}
-
-export function assertUICheckerAllowed(): void {
-  if (checkerForbidden) {
-    throw new Error('UI snapshot consumer attempted to acquire a TypeChecker');
+    snapshotChecker = previous;
   }
 }
