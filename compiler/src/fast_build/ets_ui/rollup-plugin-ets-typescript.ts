@@ -768,27 +768,32 @@ async function transform(code: string, id: string) {
   return result;
 }
 
+function queueMissingUIProgramUpdate(rollup: { share: Object }, program: ts.Program, id: string, code: string,
+  parentEvent: CompileEvent): Promise<void> {
+  return queueUIProgramUpdate(program, id, code, (roots): void => {
+    const event = createAndStartEvent(parentEvent, 'updateUIProgramBatch');
+    try {
+      const { added, invalidateSnapshots } = addUIProgramSources(program, roots, CreateProgramMoment.deleteFileCollect);
+      if (invalidateSnapshots) {
+        resetUISemantics();
+        initCheckerlessImportPreprocess(rollup);
+      }
+      if (added.length) {
+        collectTscFiles(program, rollup.share, added);
+      }
+    } finally {
+      stopEvent(event);
+    }
+  });
+}
+
 async function transformWithUISemanticSnapshot(code: string, id: string, tsProgram: ts.Program, targetSourceFile: ts.SourceFile | undefined,
   eventEtsTransformForEsmodule: CompileEvent, logger: Object, hvigorLogger: Object | undefined,
-  useCheckerlessImportTransform: boolean) {
+  useCheckerlessImportTransform: boolean): Promise<ReturnType<typeof transformPreparedUISource>> {
   try {
     if (!targetSourceFile || (CreateProgramMoment.deleteFileCollect.has(targetSourceFile.fileName) &&
       targetSourceFile.text !== code)) {
-      await queueUIProgramUpdate(tsProgram, id, code, roots => {
-        const event = createAndStartEvent(eventEtsTransformForEsmodule, 'updateUIProgramBatch');
-        try {
-          const { added, invalidateSnapshots } = addUIProgramSources(tsProgram, roots, CreateProgramMoment.deleteFileCollect);
-          if (invalidateSnapshots) {
-            resetUISemantics();
-            initCheckerlessImportPreprocess(this);
-          }
-          if (added.length) {
-            collectTscFiles(tsProgram, this.share, added);
-          }
-        } finally {
-          stopEvent(event);
-        }
-      });
+      await queueMissingUIProgramUpdate(this, tsProgram, id, code, eventEtsTransformForEsmodule);
       // Other file transforms can run while this one waits for its batch.
       CurrentProcessFile.setIsProcessingFileETS(id);
       targetSourceFile = tsProgram.getSourceFile(id);

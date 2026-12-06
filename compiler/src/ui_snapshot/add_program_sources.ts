@@ -39,6 +39,10 @@ export function queueUIProgramUpdate(program: ts.Program, id: string, code: stri
 // New script files with only calls or directives do not introduce top-level declarations.
 // Keep declaration files, JS (including assignments inferred by its binder), and references conservative.
 function mayAffectOtherSnapshots(file: ts.SourceFile): boolean {
+  // JSON reaches this batch as an imported dependency of a newly added source.
+  if (file.flags & ts.NodeFlags.JsonFile) {
+    return false;
+  }
   if (ts.isExternalModule(file)) {
     return file.statements.some(statement => ts.isNamespaceExportDeclaration(statement) ||
       (ts.isModuleDeclaration(statement) &&

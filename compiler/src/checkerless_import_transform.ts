@@ -93,10 +93,19 @@ export function preprocessSourceFileForCheckerlessImport(program: ts.Program, so
     return;
   }
   let resolver: ts.EmitResolver | undefined;
-  const getResolver = (): ts.EmitResolver => resolver ??= program.getTypeChecker().getEmitResolver(sourceFile, undefined);
-  const getExpandChecker = (): ts.TypeChecker => sourceFile.fileName.endsWith('.ets') ?
-    program.getLinterTypeChecker() : program.getTypeChecker();
+  const getResolver = (): ts.EmitResolver => {
+    if (!resolver) {
+      resolver = program.getTypeChecker().getEmitResolver(sourceFile, undefined);
+    }
+    return resolver;
+  };
   let expandChecker: ts.TypeChecker | undefined;
+  const getExpandChecker = (): ts.TypeChecker => {
+    if (!expandChecker) {
+      expandChecker = sourceFile.fileName.endsWith('.ets') ? program.getLinterTypeChecker() : program.getTypeChecker();
+    }
+    return expandChecker;
+  };
   const recordingResolver = createPreprocessResolver(getResolver, resolverPreprocessData!);
   const expandHooks = importTransformHooks.expand!;
   const expandConfig = importPathExpandProjectConfig;
@@ -106,7 +115,7 @@ export function preprocessSourceFileForCheckerlessImport(program: ts.Program, so
     (statement: ts.Statement): void => {
       if (ts.isImportDeclaration(statement) &&
         expandHooks.shouldExpandImportDeclaration(statement, importPathExpandExclude, expandConfig!)) {
-        preprocessImportPath(expandChecker ??= getExpandChecker(), recordingResolver, statement);
+        preprocessImportPath(getExpandChecker(), recordingResolver, statement);
       }
     } : undefined;
   const preprocessKit = shouldPreprocessKit ?

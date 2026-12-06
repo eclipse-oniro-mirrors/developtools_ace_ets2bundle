@@ -30,6 +30,8 @@ interface Queries {
   setAnnotationsOfNode?(owner: ts.Node): void;
 }
 
+type CheckerWithEmitResolver = ts.TypeChecker & { getEmitResolver(file: ts.SourceFile): Queries };
+
 interface FileAnswers {
   imports: WeakMap<ts.Node, { alias: boolean; referenced: boolean }>;
   exports: WeakMap<ts.Node, boolean>;
@@ -68,39 +70,75 @@ function needsAnnotationResolver(node: ts.Node, getResolver: () => Queries): boo
   return decorator ? ts.isAnnotation(node) : !!illegalDecorators?.some(ts.isAnnotation);
 }
 
-export function collectTsResolverAnswers(program: ts.Program, source: ts.SourceFile, checker: ts.TypeChecker) {
+interface ResolverAnswerCollector {
+  visit(node: ts.Node): void;
+  publish(snapshot: object): void;
+}
+
+function isResolverSnapshotCandidate(node: ts.Node, collectAnnotationImports: boolean): boolean {
+  if (ts.isImportSpecifier(node)) {
+    return !node.isTypeOnly || collectAnnotationImports;
+  }
+  if (ts.isImportClause(node) || ts.isExportSpecifier(node) ||
+    (ts.isImportEqualsDeclaration(node) && ts.isExternalModuleReference(node.moduleReference))) {
+    return !node.isTypeOnly;
+  }
+  return ts.isNamespaceImport(node) || isConstantNode(node);
+}
+
+function recordResolverAnswer(node: ts.Node, resolver: Queries, answers: FileAnswers,
+  collectAnnotationImports: boolean): void {
+  if (collectAnnotationImports && ts.isImportSpecifier(node)) {
+    if (!answers.annotationImports) {
+      answers.annotationImports = new WeakMap();
+    }
+    answers.annotationImports.set(node, { policy: resolver.isReferredToRetentionPolicy(node),
+      sourceRetention: resolver.isReferredToSourceRetentionAnnotationOrRetentionAnnotation(node),
+      annotation: resolver.isReferredToAnnotation(node) });
+  }
+  if (ts.isExportSpecifier(node)) {
+    answers.exports.set(node, resolver.isValueAliasDeclaration(node));
+  } else if (isConstantNode(node)) {
+    answers.constants.set(node, resolver.getConstantValue(node));
+  } else if (!ts.isImportSpecifier(node) || !node.isTypeOnly) {
+    answers.imports.set(node, { alias: resolver.isReferencedAliasDeclaration(node), referenced: resolver.isReferenced(node) });
+  }
+}
+
+function publishResolverAnswers(program: ts.Program, snapshot: object, answers: FileAnswers,
+  pending: ts.Node[] | undefined, record: (node: ts.Node) => void): void {
+  if (pending) {
+    pending.forEach(record);
+    pending.length = 0;
+  }
+  let files = programs.get(program);
+  if (!files) {
+    files = new WeakMap();
+    programs.set(program, files);
+  }
+  files.set(snapshot, answers);
+}
+
+export function collectTsResolverAnswers(program: ts.Program, source: ts.SourceFile,
+  checker: ts.TypeChecker): ResolverAnswerCollector | undefined {
   const options = program.getCompilerOptions();
   if (options.out || options.outFile || source.isDeclarationFile) {
     return undefined;
   }
   const answers: FileAnswers = { imports: new WeakMap(), exports: new WeakMap(), constants: new WeakMap() };
-  const collectAnnotationImports = options.etsAnnotationsEnable && source.fileName.endsWith('.ets');
+  const collectAnnotationImports = !!options.etsAnnotationsEnable && source.fileName.endsWith('.ets');
   let visitedSource = false;
   let needsEagerResolver = false;
   const pending: ts.Node[] | undefined = options.etsAnnotationsEnable ? [] : undefined;
   let resolver: Queries | undefined;
   function getResolver(): Queries {
     // A UI preparation checker can be fresh after release. Its alias flags require file diagnostics.
-    return resolver ??= (checker as ts.TypeChecker & {
-      getEmitResolver(file: ts.SourceFile): Queries;
-    }).getEmitResolver(source);
-  }
-  function record(node: ts.Node): void {
-    const r = getResolver();
-    if (collectAnnotationImports && ts.isImportSpecifier(node)) {
-      answers.annotationImports ??= new WeakMap();
-      answers.annotationImports.set(node, { policy: r.isReferredToRetentionPolicy(node),
-        sourceRetention: r.isReferredToSourceRetentionAnnotationOrRetentionAnnotation(node),
-        annotation: r.isReferredToAnnotation(node) });
+    if (!resolver) {
+      resolver = (checker as CheckerWithEmitResolver).getEmitResolver(source);
     }
-    if (ts.isExportSpecifier(node)) {
-      answers.exports.set(node, r.isValueAliasDeclaration(node));
-    } else if (isConstantNode(node)) {
-      answers.constants.set(node, r.getConstantValue(node));
-    } else if (!ts.isImportSpecifier(node) || !node.isTypeOnly) {
-      answers.imports.set(node, { alias: r.isReferencedAliasDeclaration(node), referenced: r.isReferenced(node) });
-    }
+    return resolver;
   }
+  const record = (node: ts.Node): void => recordResolverAnswer(node, getResolver(), answers, collectAnnotationImports);
   return {
     visit(node: ts.Node): void {
       if (node === source) {
@@ -114,31 +152,67 @@ export function collectTsResolverAnswers(program: ts.Program, source: ts.SourceF
         pending.length = 0;
         return;
       }
-      if (ts.isNamespaceImport(node) || (ts.isImportSpecifier(node) && (!node.isTypeOnly || collectAnnotationImports)) ||
-        ((ts.isImportClause(node) || ts.isExportSpecifier(node) ||
-        (ts.isImportEqualsDeclaration(node) && ts.isExternalModuleReference(node.moduleReference))) && !node.isTypeOnly) ||
-        isConstantNode(node)) {
-        if (pending) {
-          pending.push(node);
-        } else {
-          record(node);
-        }
+      if (!isResolverSnapshotCandidate(node, collectAnnotationImports)) {
+        return;
+      }
+      if (pending) {
+        pending.push(node);
+      } else {
+        record(node);
       }
     },
     publish(snapshot: object): void {
       if (!visitedSource || needsEagerResolver) {
         return;
       }
-      if (pending) {
-        pending.forEach(record);
-        pending.length = 0;
+      publishResolverAnswers(program, snapshot, answers, pending, record);
+    }
+  };
+}
+
+function createCachedQueries(answers: FileAnswers, load: () => Queries): Queries {
+  return {
+    isReferredToRetentionPolicy(node): boolean {
+      const hit = answers.annotationImports?.get(node);
+      return hit ? hit.policy : load().isReferredToRetentionPolicy(node);
+    },
+    isReferredToSourceRetentionAnnotationOrRetentionAnnotation(node): boolean | undefined {
+      const hit = answers.annotationImports?.get(node);
+      return hit ? hit.sourceRetention : load().isReferredToSourceRetentionAnnotationOrRetentionAnnotation(node);
+    },
+    isReferredToAnnotation(node): boolean | undefined {
+      const hit = answers.annotationImports?.get(node);
+      return hit ? hit.annotation : load().isReferredToAnnotation(node);
+    },
+    isReferencedAliasDeclaration(node, checkChildren): boolean {
+      const original = ts.getParseTreeNode(node);
+      if (!original) {
+        return true;
       }
-      let files = programs.get(program);
-      if (!files) {
-        files = new WeakMap();
-        programs.set(program, files);
+      const hit = !checkChildren ? answers.imports.get(original) : undefined;
+      return hit ? hit.alias : load().isReferencedAliasDeclaration(node, checkChildren);
+    },
+    isReferenced(node): boolean {
+      const original = ts.getParseTreeNode(node);
+      if (!original) {
+        return false;
       }
-      files.set(snapshot, answers);
+      return answers.imports.get(original)?.referenced ?? load().isReferenced(node);
+    },
+    isValueAliasDeclaration(node): boolean {
+      const original = ts.getParseTreeNode(node);
+      if (!original) {
+        return true;
+      }
+      return answers.exports.get(original) ?? load().isValueAliasDeclaration(node);
+    },
+    getConstantValue(node): Constant {
+      const original = ts.getParseTreeNode(node);
+      if (!original) {
+        return undefined;
+      }
+      // A recorded undefined is a complete answer, as are zero and the empty string.
+      return answers.constants.has(original) ? answers.constants.get(original) : load().getConstantValue(node);
     }
   };
 }
@@ -150,64 +224,26 @@ export function getTsTransformResolver<R extends Queries>(program: ts.Program, s
     return loadResolver();
   }
   let real: R | undefined;
-  const load = (): R => real ??= loadResolver();
-  const cached: Queries = {
-    isReferredToRetentionPolicy(node) {
-      const hit = answers.annotationImports?.get(node);
-      return hit ? hit.policy : load().isReferredToRetentionPolicy(node);
-    },
-    isReferredToSourceRetentionAnnotationOrRetentionAnnotation(node) {
-      const hit = answers.annotationImports?.get(node);
-      return hit ? hit.sourceRetention : load().isReferredToSourceRetentionAnnotationOrRetentionAnnotation(node);
-    },
-    isReferredToAnnotation(node) {
-      const hit = answers.annotationImports?.get(node);
-      return hit ? hit.annotation : load().isReferredToAnnotation(node);
-    },
-    isReferencedAliasDeclaration(node, checkChildren) {
-      const original = ts.getParseTreeNode(node);
-      if (!original) {
-        return true;
-      }
-      const hit = !checkChildren ? answers.imports.get(original) : undefined;
-      return hit ? hit.alias : load().isReferencedAliasDeclaration(node, checkChildren);
-    },
-    isReferenced(node) {
-      const original = ts.getParseTreeNode(node);
-      if (!original) {
-        return false;
-      }
-      return answers.imports.get(original)?.referenced ?? load().isReferenced(node);
-    },
-    isValueAliasDeclaration(node) {
-      const original = ts.getParseTreeNode(node);
-      if (!original) {
-        return true;
-      }
-      return answers.exports.get(original) ?? load().isValueAliasDeclaration(node);
-    },
-    getConstantValue(node) {
-      const original = ts.getParseTreeNode(node);
-      if (!original) {
-        return undefined;
-      }
-      // A recorded undefined is a complete answer, as are zero and the empty string.
-      return answers.constants.has(original) ? answers.constants.get(original) : load().getConstantValue(node);
+  const load = (): R => {
+    if (!real) {
+      real = loadResolver();
     }
+    return real;
   };
+  const cached = createCachedQueries(answers, load);
   // The fork exposes additional resolver methods. Let the SDK handle every unsupported request.
   return new Proxy(cached as R, {
-    has(_target, key) {
+    has(_target, key): boolean {
       return Object.prototype.hasOwnProperty.call(cached, key) || key in load();
     },
-    ownKeys() {
+    ownKeys(): (string | symbol)[] {
       return Reflect.ownKeys(load());
     },
-    getOwnPropertyDescriptor(_target, key) {
+    getOwnPropertyDescriptor(_target, key): PropertyDescriptor | undefined {
       const descriptor = Object.getOwnPropertyDescriptor(load(), key);
       return descriptor && { ...descriptor, configurable: true };
     },
-    get(target, key) {
+    get(target, key): unknown {
       if (!real && Object.prototype.hasOwnProperty.call(target, key)) {
         return Reflect.get(target, key);
       }

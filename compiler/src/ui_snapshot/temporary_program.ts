@@ -25,7 +25,7 @@ export function createUITemporaryProgram(id: string, input: string | ts.SourceFi
   const sourceText = (file: string): string | undefined => canonical(file) === target ? text :
     project.getSourceFile(file)?.text ?? baseHost.readFile(file);
   host.readFile = sourceText;
-  host.fileExists = file => canonical(file) === target || baseHost.fileExists(file) ||
+  host.fileExists = (file: string): boolean => canonical(file) === target || baseHost.fileExists(file) ||
     (typeof input !== 'string' && !!project.getSourceFile(file));
   host.getSourceFile = (file, languageVersion, onError) => {
     // A late checker receives nodes from the running transformer. Keep their parse-tree identity.
