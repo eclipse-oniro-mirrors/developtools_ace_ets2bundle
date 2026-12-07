@@ -49,6 +49,10 @@ export function initializeSnapshotGrowth(build: object, checkerHeapUsed: number)
   snapshotHeapBaselines.set(build, checkerHeapUsed || process.memoryUsage().heapUsed);
 }
 
+export function clearSnapshotGrowth(key: object): void {
+  snapshotHeapBaselines.delete(key);
+}
+
 export function trySnapshotGrowth(build: object): void {
   if (typeof global.gc !== 'function') {
     return;

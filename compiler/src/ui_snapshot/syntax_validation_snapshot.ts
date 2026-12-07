@@ -28,7 +28,7 @@ import { projectConfig } from '../../main';
 import { collectSharedModule } from '../fast_build/ark_compiler/check_shared_module';
 import { findUIDeclaration, getUISemantics } from './prepare_file_snapshot';
 import { detachUISnapshotData } from './detach_snapshot_data';
-import { withoutUIChecker } from './checker_scope';
+import { withUISnapshotChecker } from './checker_scope';
 import { captureValidationState, restoreValidationState, ValidationStateBinding,
   ValidationStateChange, ValidationCodec } from './validation_state';
 
@@ -109,7 +109,7 @@ function isolateBindings(slots: SyntaxBinding[]): () => void {
 }
 
 export function validatePreparedUISyntax(source: string, content: string, filePath: string, fileQuery: string,
-  sourceFile: ts.SourceFile, preparation: validation.UIValidationPreparation): LogInfo[] {
+  sourceFile: ts.SourceFile, preparation: validation.UIValidationPreparation, visitTsNode?: (node: ts.Node) => void): LogInfo[] {
   return validation.withPreparedValidation({ checker: preparation.checker }, () => {
     const log: LogInfo[] = [];
     if (!preparation.skipUIValidation && (process.env.compileMode === 'moduleJson' ||
@@ -124,6 +124,7 @@ export function validatePreparedUISyntax(source: string, content: string, filePa
     if (/(?<!\.d)\.ts$/.test(filePath)) {
       const fileLog = { sourceFile, errors: transformLog.errors };
       const visit = (node: ts.Node): void => {
+        visitTsNode?.(node);
         if (ts.isTypeReferenceNode(node)) {
           checkTypeReference(node, fileLog, preparation.checker);
         }
@@ -139,7 +140,7 @@ export function validatePreparedUISyntax(source: string, content: string, filePa
 }
 
 export function prepareUISyntaxSnapshot(source: ts.SourceFile, program: ts.Program,
-  getModuleInfo?: () => object, share: object = null): UISyntaxSnapshot {
+  getModuleInfo?: () => object, share: object = null, visitTsNode?: (node: ts.Node) => void): UISyntaxSnapshot {
   const preparation: validation.UIValidationPreparation = {
     checker: source.fileName.endsWith('.ets') ? program.getLinterTypeChecker() : program.getTypeChecker(),
     getModuleInfo: getModuleInfo ?? (() => getUIValidationModuleInfo(source.fileName)), share
@@ -149,8 +150,8 @@ export function prepareUISyntaxSnapshot(source: ts.SourceFile, program: ts.Progr
     const priorErrors = transformLog.errors;
     transformLog.errors = [];
     try {
-      const diagnostics = withoutUIChecker(() => validatePreparedUISyntax(source.text, source.text,
-        source.fileName, '', source, preparation));
+      const diagnostics = withUISnapshotChecker(() => validatePreparedUISyntax(source.text, source.text,
+        source.fileName, '', source, preparation, visitTsNode), () => preparation.checker);
       return detachUISnapshotData({ changes: [], whiteList: [], diagnostics, transformDiagnostics: transformLog.errors });
     } finally {
       transformLog.errors = priorErrors;
@@ -178,8 +179,8 @@ function prepareEtsSyntaxSnapshot(source: ts.SourceFile, program: ts.Program,
   transformLog.errors = [];
   try {
     const changes = captureValidationState(slots, codec(program), () => {
-      diagnostics = withoutUIChecker(() => validatePreparedUISyntax(source.text, source.text,
-        source.fileName, '', source, preparation));
+      diagnostics = withUISnapshotChecker(() => validatePreparedUISyntax(source.text, source.text,
+        source.fileName, '', source, preparation), () => preparation.checker);
     });
     return detachUISnapshotData({ changes, diagnostics, transformDiagnostics: transformLog.errors,
       entry: preparation.entry, whiteList: [...validation.stmgmtWhiteList] });

@@ -16,8 +16,10 @@
 import ts from 'typescript';
 import type { UISyntaxSnapshot } from './syntax_validation_snapshot';
 import path from 'path';
+import { clearSnapshotGrowth, initializeSnapshotGrowth, trySnapshotGrowth } from '../cache_relate_utils';
 import { COMPONENT_BUILDER_DECORATOR, WRAPBUILDER_FUNCTION, MUTABLEBUILDER_FUNCTION } from '../pre_define';
-import { isUIResourceFile, hasDecorator } from '../utils';
+import { collectTsResolverAnswers } from './ts_resolver_snapshot';
+import { getShouldEmitJs, isUIResourceFile, hasDecorator } from '../utils';
 import { detachUISnapshotData } from './detach_snapshot_data';
 import { FileUISemantics, deleteUISemantics, publishUISemantics, resetUISemantics, uiNodeKey } from './snapshot_store';
 export type { FileUISemantics, UISnapshotStoreStats } from './snapshot_store';
@@ -79,9 +81,15 @@ export function resolveUIBuilderArgument(argument: ts.PropertyAccessExpression, 
     hasDecorator(declaration, COMPONENT_BUILDER_DECORATOR));
 }
 
+type PrepareSyntax = (source: ts.SourceFile, visitTsNode?: (node: ts.Node) => void) => UISyntaxSnapshot | undefined;
+
+type ValidationFacts =
+  | ((source: ts.SourceFile, checker: ts.TypeChecker, snapshot: FileUISemantics) => void)
+  | { visitNode(node: ts.Node, checker: ts.TypeChecker, snapshot: FileUISemantics): void };
+
 export function prepareUISemantics(source: ts.SourceFile, checker: ts.TypeChecker,
-  prepareValidation?: (source: ts.SourceFile, checker: ts.TypeChecker, snapshot: FileUISemantics) => void,
-  prepareSyntax?: (source: ts.SourceFile) => UISyntaxSnapshot | undefined): FileUISemantics {
+  prepareValidation?: ValidationFacts,
+  prepareSyntax?: PrepareSyntax, program?: ts.Program): FileUISemantics {
   deleteUISemantics(source.fileName);
   const snapshot: FileUISemantics = {
     fileName: path.resolve(source.fileName), identity: ++nextIdentity, validationPrepared: false,
@@ -89,6 +97,9 @@ export function prepareUISemantics(source: ts.SourceFile, checker: ts.TypeChecke
     objectLinkTypes: new Map(), validations: new Map(),
     expressionFacts: new Map(), parameterReferences: new Map()
   };
+  const resolver = program && prepareSyntax && !getShouldEmitJs(source) ?
+    collectTsResolverAnswers(program, source, checker) : undefined;
+  const visitValidation = typeof prepareValidation === 'object' ? prepareValidation.visitNode : undefined;
   const visit = (node: ts.Node): void => {
     if (ts.isCallExpression(node) && ts.isIdentifier(node.expression) &&
       [WRAPBUILDER_FUNCTION, MUTABLEBUILDER_FUNCTION].includes(node.expression.text)) {
@@ -97,18 +108,27 @@ export function prepareUISemantics(source: ts.SourceFile, checker: ts.TypeChecke
         snapshot.builderArguments.set(uiNodeKey(argument), resolveUIBuilderArgument(argument, checker));
       }
     }
+    resolver?.visit(node);
+    visitValidation?.(node, checker, snapshot);
     ts.forEachChild(node, visit);
   };
   if (!isUIResourceFile(source.fileName)) {
     visit(source);
   }
-  prepareValidation?.(source, checker, snapshot);
+  if (typeof prepareValidation === 'function') {
+    prepareValidation(source, checker, snapshot);
+  } else if (visitValidation) {
+    snapshot.validationPrepared = true;
+  }
   internParameterReferences(snapshot);
   const detached: FileUISemantics = detachUISnapshotData(snapshot);
   publishUISemantics(source, detached);
   if (prepareSyntax) {
     try {
-      return publishUISemantics(source, Object.freeze({ ...detached, syntaxValidation: prepareSyntax(source) }));
+      const syntaxValidation = prepareSyntax(source, resolver?.visit);
+      const published = publishUISemantics(source, Object.freeze({ ...detached, syntaxValidation }));
+      resolver?.publish(published);
+      return published;
     } catch (error) {
       deleteUISemantics(source.fileName);
       throw error;
@@ -118,19 +138,25 @@ export function prepareUISemantics(source: ts.SourceFile, checker: ts.TypeChecke
 }
 
 export function prepareProgramUISemantics(program: ts.Program,
-  prepareValidation?: (source: ts.SourceFile, checker: ts.TypeChecker, snapshot: FileUISemantics) => void,
-  prepareSyntax?: (source: ts.SourceFile) => UISyntaxSnapshot | undefined): void {
+  prepareValidation?: ValidationFacts,
+  prepareSyntax?: PrepareSyntax): void {
   resetUISemantics();
+  const heapUsed = process.memoryUsage().heapUsed;
+  ts.MemoryUtils.updateBaseMemory(heapUsed);
+  initializeSnapshotGrowth(program, heapUsed);
   try {
     for (const source of program.getSourceFiles()) {
       if (!source.isDeclarationFile && /\.(ets|ts)$/.test(source.fileName)) {
         const checker: ts.TypeChecker = /\.ets$/.test(source.fileName) ?
           program.getLinterTypeChecker() : program.getTypeChecker();
-        prepareUISemantics(source, checker, prepareValidation, prepareSyntax);
+        prepareUISemantics(source, checker, prepareValidation, prepareSyntax, program);
+        trySnapshotGrowth(program);
       }
     }
   } catch (error) {
     resetUISemantics();
     throw error;
+  } finally {
+    clearSnapshotGrowth(program);
   }
 }

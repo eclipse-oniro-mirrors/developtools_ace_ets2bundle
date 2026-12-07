@@ -15,17 +15,27 @@
 import ts from 'typescript';
 import path from 'path';
 
-export function createUITemporaryProgram(id: string, code: string, project: ts.Program,
+export function createUITemporaryProgram(id: string, input: string | ts.SourceFile, project: ts.Program,
   baseHost: ts.CompilerHost): ts.Program {
   const options = { ...project.getCompilerOptions() };
   const canonical = (file: string): string => baseHost.getCanonicalFileName(path.resolve(file));
   const target = canonical(id);
   const host: ts.CompilerHost = { ...baseHost };
-  const sourceText = (file: string): string | undefined => canonical(file) === target ? code :
+  const text = typeof input === 'string' ? input : input.text;
+  const sourceText = (file: string): string | undefined => canonical(file) === target ? text :
     project.getSourceFile(file)?.text ?? baseHost.readFile(file);
   host.readFile = sourceText;
-  host.fileExists = file => canonical(file) === target || baseHost.fileExists(file);
+  host.fileExists = (file: string): boolean => canonical(file) === target || baseHost.fileExists(file) ||
+    (typeof input !== 'string' && !!project.getSourceFile(file));
   host.getSourceFile = (file, languageVersion, onError) => {
+    // A late checker receives nodes from the running transformer. Keep their parse-tree identity.
+    // A string input is the pre-existing path for a new/changed file and must still be reparsed.
+    if (typeof input !== 'string') {
+      const source = canonical(file) === target ? input : project.getSourceFile(file);
+      if (source) {
+        return source;
+      }
+    }
     const text = sourceText(file);
     if (text === undefined) {
       onError?.('Unable to read temporary UI program source: ' + file);

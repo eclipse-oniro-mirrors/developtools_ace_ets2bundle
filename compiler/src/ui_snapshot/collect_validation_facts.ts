@@ -40,27 +40,33 @@ function prepareStateTypes(node: ts.PropertyDeclaration, checker: ts.TypeChecker
   }
 }
 
+export const uiValidationFacts = { visitNode: collectUIValidationNode };
+
+function collectUIValidationNode(node: ts.Node, checker: ts.TypeChecker, snapshot: FileUISemantics): void {
+  prepareUIExpressionNode(node, checker, snapshot);
+  if (ts.isPropertyAssignment(node) && ts.isPropertyAccessExpression(node.initializer) &&
+    node.initializer.expression.kind === ts.SyntaxKind.ThisKeyword &&
+    resolveForbiddenAssignToComponentV2(node.initializer, checker)) {
+    setUIExpressionFact(snapshot, node.initializer, UIExpressionFact.ForbiddenV2);
+  }
+  if (ts.isPropertyDeclaration(node)) {
+    prepareStateTypes(node, checker, snapshot);
+  }
+  if (ts.isPropertyAccessExpression(node) && node.name.text === 'builder') {
+    snapshot.builderReceivers.set(uiNodeKey(node), resolveUIBuilderReceiver(node, checker));
+  }
+  if (ts.isPropertyAssignment(node)) {
+    prepareTwoWayComputed(node.initializer, checker, snapshot);
+  }
+}
+
 export function prepareUIValidation(source: ts.SourceFile, checker: ts.TypeChecker, snapshot: FileUISemantics): void {
   if (isUIResourceFile(source.fileName)) {
     snapshot.validationPrepared = true;
     return;
   }
   const visit = (node: ts.Node): void => {
-    prepareUIExpressionNode(node, checker, snapshot);
-    if (ts.isPropertyAssignment(node) && ts.isPropertyAccessExpression(node.initializer) &&
-      node.initializer.expression.kind === ts.SyntaxKind.ThisKeyword &&
-      resolveForbiddenAssignToComponentV2(node.initializer, checker)) {
-      setUIExpressionFact(snapshot, node.initializer, UIExpressionFact.ForbiddenV2);
-    }
-    if (ts.isPropertyDeclaration(node)) {
-      prepareStateTypes(node, checker, snapshot);
-    }
-    if (ts.isPropertyAccessExpression(node) && node.name.text === 'builder') {
-      snapshot.builderReceivers.set(uiNodeKey(node), resolveUIBuilderReceiver(node, checker));
-    }
-    if (ts.isPropertyAssignment(node)) {
-      prepareTwoWayComputed(node.initializer, checker, snapshot);
-    }
+    collectUIValidationNode(node, checker, snapshot);
     ts.forEachChild(node, visit);
   };
   visit(source);

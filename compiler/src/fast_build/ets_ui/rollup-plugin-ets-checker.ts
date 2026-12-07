@@ -19,7 +19,7 @@ import { EventEmitter } from 'events';
 import parseIntent from '../../userIntents_parser/parseUserIntents';
 import { prepareProgramUISemantics } from '../../ui_snapshot/prepare_file_snapshot';
 import { getUIValidationModuleInfo, prepareUISyntaxSnapshot } from '../../ui_snapshot/syntax_validation_snapshot';
-import { prepareUIValidation } from '../../ui_snapshot/collect_validation_facts';
+import { uiValidationFacts } from '../../ui_snapshot/collect_validation_facts';
 import * as ts from 'typescript';
 
 import {
@@ -196,7 +196,9 @@ function getErrorCodeLogger(code: string, share: Object): Object | undefined {
 
 function rootFileNamesCollect(rootFileNames: string[]): void {
   let entryFiles: string[] = projectConfig.widgetCompile ? Object.values(projectConfig.cardEntryObj) : Object.values(projectConfig.entryObj);
-  entryFiles = Array.from(new Set([...entryFiles, ...projectConfig.ohExports]));
+  const otherCompileFiles = useUISemanticSnapshots() ?
+    Object.values<string>(projectConfig.otherCompileFiles ?? {}).filter(file => /\.(ets|ts)$/.test(file)) : [];
+  entryFiles = Array.from(new Set([...entryFiles, ...projectConfig.ohExports, ...otherCompileFiles]));
   entryFiles.forEach((fileName: string) => {
     rootFileNames.push(path.resolve(fileName));
   });
@@ -205,8 +207,8 @@ function rootFileNamesCollect(rootFileNames: string[]): void {
 function prepareSnapshots(program: ts.Program, share: Object, getModuleMeta: (id: string) => object): void {
   parseIntent.clear();
   try {
-    prepareProgramUISemantics(program, prepareUIValidation, source => prepareUISyntaxSnapshot(source, program,
-      () => getModuleMeta(source.fileName) ?? getUIValidationModuleInfo(source.fileName), share));
+    prepareProgramUISemantics(program, uiValidationFacts, (source, visit) => prepareUISyntaxSnapshot(source, program,
+      () => getModuleMeta(source.fileName) ?? getUIValidationModuleInfo(source.fileName), share, visit));
   } catch (error) {
     parseIntent.clear();
     throw error;

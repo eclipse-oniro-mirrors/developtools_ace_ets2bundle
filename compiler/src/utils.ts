@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-import { assertUICheckerAllowed, getUIProgram } from './ui_snapshot/checker_scope';
+import { getUISnapshotChecker, getUIProgram } from './ui_snapshot/checker_scope';
 import path from 'path';
 import ts from 'typescript';
 import fs from 'fs';
@@ -91,6 +91,30 @@ export function checkHasKeepTs(node: ts.SourceFile): boolean {
     return false;
   }
   return node.getFullText().substring(comments[0].pos, comments[0].end).trim() === KEEPTS;
+}
+
+export function getShouldEmitJs(targetSourceFile: ts.SourceFile): boolean {
+  const shouldEmitJs = projectConfig.shouldEmitJs;
+  let shouldEmitJsFlag: boolean = true;
+  let hasKeepTs: boolean = false;
+  if (!projectConfig.processTs) {
+    return shouldEmitJsFlag;
+  }
+  if (projectConfig.complieHar) {
+    if (!projectConfig.UseTsHar && !projectConfig.byteCodeHar) {
+      return shouldEmitJsFlag;
+    }
+  } else {
+    hasKeepTs = checkHasKeepTs(targetSourceFile);
+  }
+  // FA model/code coverage instrumentation/default situation
+  // These three situations require calling the emit interface, while in other cases 'shouldEmitJs' be false.
+  // The 'shouldEmitJS' variable is obtained through 'this.share.sprojectConfig'.
+  if (shouldEmitJs !== undefined) {
+    // ark es2abc
+    shouldEmitJsFlag = shouldEmitJs || ts.hasTsNoCheckOrTsIgnoreFlag(targetSourceFile) && !hasKeepTs;
+  }
+  return shouldEmitJsFlag;
 }
 
 export function shouldSkipTsImportTransform(sourceFile: ts.SourceFile, processTs: boolean,
@@ -1659,7 +1683,10 @@ export class CurrentProcessFile {
    */
   static getChecker(program?: ts.Program): ts.TypeChecker | undefined {
     if (useUISemanticSnapshots()) {
-      assertUICheckerAllowed();
+      const fallback = getUISnapshotChecker();
+      if (fallback) {
+        return fallback;
+      }
       program = program ?? getUIProgram();
     }
     if (CurrentProcessFile.isProcessingFileETS) {
