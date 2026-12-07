@@ -196,9 +196,7 @@ function getErrorCodeLogger(code: string, share: Object): Object | undefined {
 
 function rootFileNamesCollect(rootFileNames: string[]): void {
   let entryFiles: string[] = projectConfig.widgetCompile ? Object.values(projectConfig.cardEntryObj) : Object.values(projectConfig.entryObj);
-  const otherCompileFiles = useUISemanticSnapshots() ?
-    Object.values<string>(projectConfig.otherCompileFiles ?? {}).filter(file => /\.(ets|ts)$/.test(file)) : [];
-  entryFiles = Array.from(new Set([...entryFiles, ...projectConfig.ohExports, ...otherCompileFiles]));
+  entryFiles = Array.from(new Set([...entryFiles, ...projectConfig.ohExports]));
   entryFiles.forEach((fileName: string) => {
     rootFileNames.push(path.resolve(fileName));
   });
