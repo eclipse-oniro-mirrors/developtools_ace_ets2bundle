@@ -24,7 +24,7 @@ import { createFilter } from '@rollup/pluginutils';
 import MagicString from 'magic-string';
 import nodeEvents from 'node:events';
 import { withUIProgram, withUISnapshotChecker, getUIProgram } from '../../ui_snapshot/checker_scope';
-import { addUIProgramSources, queueUIProgramUpdate } from '../../ui_snapshot/add_program_sources';
+import { addUIProgramSources, queueUIProgramUpdate, addedUIProgramFiles } from '../../ui_snapshot/add_program_sources';
 import { getUISemantics, prepareUISemantics, deleteUISemantics, resetUISemantics } from '../../ui_snapshot/prepare_file_snapshot';
 import { prepareUISyntaxSnapshot, restoreUISyntaxSnapshot } from '../../ui_snapshot/syntax_validation_snapshot';
 import { uiValidationFacts } from '../../ui_snapshot/collect_validation_facts';
@@ -1204,7 +1204,7 @@ interface newSourceFileType {
 class CreateProgramMoment {
   static transFileCollect: Set<string> = new Set();
   static awaitFileCollect: Set<string> = new Set();
-  static deleteFileCollect: Set<string> = new Set();
+  static deleteFileCollect: Set<string> = addedUIProgramFiles;
   static moduleParsedFileCollect: Set<string> = new Set();
   static promise: Promise<void> = undefined;
   static emitter = undefined;

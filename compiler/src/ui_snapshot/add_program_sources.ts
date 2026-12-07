@@ -16,6 +16,7 @@ import ts from 'typescript';
 import path from 'path';
 
 interface UIRoot { id: string; code: string }
+export const addedUIProgramFiles = new Set<string>();
 const pending = new WeakMap<ts.Program, { roots: Map<string, string>; done: Promise<void> }>();
 
 export function queueUIProgramUpdate(program: ts.Program, id: string, code: string,
@@ -58,9 +59,29 @@ function mayAffectOtherSnapshots(file: ts.SourceFile): boolean {
       (ts.isCallExpression(statement.expression) || ts.isStringLiteral(statement.expression)))));
 }
 
+export function addSnapshotInputs(program: ts.Program, files: string[]): ts.SourceFile[] {
+  const roots: UIRoot[] = [];
+  for (const id of new Set(files.map(file => path.resolve(file)))) {
+    if (!/\.(ets|ts)$/.test(id) || program.getSourceFile(id)) {
+      continue;
+    }
+    const code = ts.sys.readFile(id);
+    if (code !== undefined) {
+      roots.push({ id, code });
+    }
+  }
+  // Diagnostics are complete. Collect snapshots only after registering this batch and its imports.
+  return addUIProgramSources(program, roots, addedUIProgramFiles).added;
+}
+
+function createUIProgramSource(program: ts.Program, id: string, code: string): ts.SourceFile {
+  const options = program.getCompilerOptions();
+  const target = options.target ?? program.getSourceFiles()[0]?.languageVersion ?? ts.ScriptTarget.ES3;
+  return ts.createSourceFile(id, code, target, true, undefined, options);
+}
+
 export function addUIProgramSources(program: ts.Program, roots: UIRoot[],
   addedFiles: Set<string>): { added: ts.SourceFile[]; invalidateSnapshots: boolean } {
-  const options = program.getCompilerOptions();
   const added: ts.SourceFile[] = [];
   let replaced = false;
   // Register the whole batch before resolving imports so A imports Rollup's B, not the disk copy.
@@ -73,8 +94,7 @@ export function addUIProgramSources(program: ts.Program, roots: UIRoot[],
       program.deleteProgramSourceFiles([existing.fileName]);
       replaced = true;
     }
-    const target = options.target ?? program.getSourceFiles()[0]?.languageVersion ?? ts.ScriptTarget.ES3;
-    const file = ts.createSourceFile(id, code, target, true, undefined, options);
+    const file = createUIProgramSource(program, id, code);
     const normalized = path.resolve(program.getCurrentDirectory(), id).replace(/\\/g, '/');
     const filePath = program.getEmitHost().getCanonicalFileName(normalized);
     Object.assign(file, { path: filePath, resolvedPath: filePath, originalFileName: id });

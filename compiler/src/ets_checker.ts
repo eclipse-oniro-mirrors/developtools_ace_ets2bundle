@@ -83,6 +83,7 @@ import {
   isExtendFunction,
   isOriginalExtend
 } from './process_ui_syntax';
+import { addSnapshotInputs } from './ui_snapshot/add_program_sources';
 import { preprocessProgramForCheckerlessImport } from './checkerless_import_transform';
 import { visualTransform } from './process_visual';
 import { tsWatchEmitter } from './fast_build/ets_ui/rollup-plugin-ets-checker';
@@ -956,6 +957,10 @@ export function serviceChecker(rootFileNames: string[], newLogger: Object = null
   }
 
   if (prepareSnapshots) {
+    const added = addSnapshotInputs(globalProgram.program, Object.values<string>(projectConfig.otherCompileFiles ?? {}));
+    if (added.length) {
+      collectTscFiles(globalProgram.program, rollupShareObject, added);
+    }
     preprocessProgramForCheckerlessImport(globalProgram.program);
     // A TS-output build can collect UI facts from the checkers warmed by diagnostics.
     const reuseCheckerForSnapshots = projectConfig.processTs === true && projectConfig.shouldEmitJs === false &&
