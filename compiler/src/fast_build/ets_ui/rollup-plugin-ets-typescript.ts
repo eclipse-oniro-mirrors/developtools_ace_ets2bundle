@@ -27,6 +27,7 @@ import { withUIProgram, withUISnapshotChecker, getUIProgram } from '../../ui_sna
 import { addUIProgramSources, queueUIProgramUpdate, addedUIProgramFiles } from '../../ui_snapshot/add_program_sources';
 import { getUISemantics, prepareUISemantics, deleteUISemantics, resetUISemantics } from '../../ui_snapshot/prepare_file_snapshot';
 import { prepareUISyntaxSnapshot, restoreUISyntaxSnapshot } from '../../ui_snapshot/syntax_validation_snapshot';
+import { isBalanceMode, resetUISnapshotMode } from '../../ui_snapshot/snapshot_mode';
 import { uiValidationFacts } from '../../ui_snapshot/collect_validation_facts';
 
 import {
@@ -153,7 +154,6 @@ import {
   getCheckerlessImportPathExpandDataSource,
   getCheckerlessKitResolver,
   getCheckerlessLazyImportResolver,
-  isEarlyReleaseCheckerEnabled,
   preprocessSourceFileForCheckerlessImport,
   registerCheckerlessImportHooks,
   initCheckerlessImportPreprocess,
@@ -415,9 +415,6 @@ export function etsTransform() {
       }
       shouldDisableCache = false;
       this.cache.set('disableCacheOptions', disableCacheOptions);
-      if (useUISemanticSnapshots() || this.cache.get('earlyReleaseChecker') === true) {
-        this.cache.set('earlyReleaseChecker', useUISemanticSnapshots());
-      }
       this.cache.set('lastResourcesArr', new Set(storedFileInfo.resourcesArr));
       storedFileInfo.resourcesForFiles.forEach((value, key) => {
         storedFileInfo.lastResourcesForFiles.set(key, value);
@@ -440,6 +437,7 @@ export function etsTransform() {
       resetProcessComponentMember();
       resetProcessUiSyntax();
       resetUISemantics();
+      resetUISnapshotMode();
       resetUtils();
       resetValidateUiSyntax();
       resetObfuscation();
@@ -480,10 +478,6 @@ function judgeCacheShouldDisabled(): void {
     }
     storedFileInfo.judgeShouldHaveEntryFiles(abilityPagesFullPath);
   }
-  // Invalidate the incremental cache once when the early-release-checker mode
-  // toggles, so cached transform results never mix across modes.
-  shouldDisableCache = shouldDisableCache ||
-    (this.cache.get('earlyReleaseChecker') === true) !== useUISemanticSnapshots();
 }
 
 
@@ -611,13 +605,12 @@ async function transform(code: string, id: string) {
   }
 
   const eventEtsTransformForEsmodule = createAndStartEvent(hookEventFactory, 'transform for esmodule');
-  const useCheckerlessImportTransform: boolean = isEarlyReleaseCheckerEnabled(this.share.projectConfig);
   let tsProgram: ts.Program = globalProgram.program;
   let targetSourceFile: ts.SourceFile | undefined = tsProgram.getSourceFile(id);
 
   if (useUISemanticSnapshots()) {
     return transformWithUISemanticSnapshot.call(this, code, id, tsProgram, targetSourceFile,
-      eventEtsTransformForEsmodule, logger, hvigorLogger, useCheckerlessImportTransform);
+      eventEtsTransformForEsmodule, logger, hvigorLogger);
   }
 
   // createProgram from the file which does not have corresponding ast from ets-checker's program
@@ -658,9 +651,10 @@ async function transform(code: string, id: string) {
   const metaInfo: Object = this.getModuleInfo(id).meta;
   ProjectCollections.projectWhiteListManager?.setCurrentCollector(id);
   const eventValidateEts = createAndStartEvent(eventEtsTransformForEsmodule, 'validateEts');
+  const useCachedAvailableNodes = isBalanceMode(this.share.projectConfig.executionMode);
   validateEts(code, id, this.getModuleInfo(id).isEntry, logger, targetSourceFile, hvigorLogger, metaInfo,
-    useCheckerlessImportTransform);
-  if (useCheckerlessImportTransform) {
+    useCachedAvailableNodes);
+  if (useCachedAvailableNodes) {
     validateTs(code, id, this.getModuleInfo(id).isEntry, logger, targetSourceFile, hvigorLogger);
   }
   stopEvent(eventValidateEts);
@@ -776,7 +770,7 @@ function queueMissingUIProgramUpdate(rollup: { share: Object }, program: ts.Prog
       const { added, invalidateSnapshots } = addUIProgramSources(program, roots, CreateProgramMoment.deleteFileCollect);
       if (invalidateSnapshots) {
         resetUISemantics();
-        initCheckerlessImportPreprocess(rollup);
+        initCheckerlessImportPreprocess(rollup, useUISemanticSnapshots());
       }
       if (added.length) {
         collectTscFiles(program, rollup.share, added);
@@ -788,8 +782,7 @@ function queueMissingUIProgramUpdate(rollup: { share: Object }, program: ts.Prog
 }
 
 async function transformWithUISemanticSnapshot(code: string, id: string, tsProgram: ts.Program, targetSourceFile: ts.SourceFile | undefined,
-  eventEtsTransformForEsmodule: CompileEvent, logger: Object, hvigorLogger: Object | undefined,
-  useCheckerlessImportTransform: boolean): Promise<ReturnType<typeof transformPreparedUISource>> {
+  eventEtsTransformForEsmodule: CompileEvent, logger: Object, hvigorLogger: Object | undefined): Promise<ReturnType<typeof transformPreparedUISource>> {
   try {
     if (!targetSourceFile || (CreateProgramMoment.deleteFileCollect.has(targetSourceFile.fileName) &&
       targetSourceFile.text !== code)) {
@@ -811,7 +804,7 @@ async function transformWithUISemanticSnapshot(code: string, id: string, tsProgr
         (source, visit) => prepareUISyntaxSnapshot(source, tsProgram, () => meta, this.share, visit), tsProgram);
     }
     return withUIProgram(tsProgram, () => transformPreparedUISource.call(this, code, id, tsProgram, source,
-      eventEtsTransformForEsmodule, logger, hvigorLogger, useCheckerlessImportTransform), getFileChecker);
+      eventEtsTransformForEsmodule, logger, hvigorLogger), getFileChecker);
   } catch (error) {
     clearUIStyleBlocks();
     resetCollection();
@@ -825,7 +818,7 @@ async function transformWithUISemanticSnapshot(code: string, id: string, tsProgr
 }
 
 function transformPreparedUISource(code: string, id: string, program: ts.Program, source: ts.SourceFile,
-  parentEvent: CompileEvent, logger: Object, hvigorLogger: Object | undefined, useCheckerlessImportTransform: boolean) {
+  parentEvent: CompileEvent, logger: Object, hvigorLogger: Object | undefined) {
   setPkgNameForFile(this.getModuleInfo(id));
   const metaInfo: Object = this.getModuleInfo(id).meta;
   ProjectCollections.projectWhiteListManager?.setCurrentCollector(id);
@@ -839,7 +832,7 @@ function transformPreparedUISource(code: string, id: string, program: ts.Program
   stopEvent(shouldEmitEvent);
   const emitted: EmitResult = { outputText: '', sourceMapText: '' };
   const transformed = emitUISnapshotSource.call(this, program, source, id, metaInfo, parentEvent,
-    useCheckerlessImportTransform, shouldEmitJs, emitted);
+    shouldEmitJs, emitted);
 
   const gcEvent = createAndStartEvent(parentEvent, 'TSMemoryUtilsGC');
   trySnapshotGrowth(this.share);
@@ -863,22 +856,23 @@ function transformPreparedUISource(code: string, id: string, program: ts.Program
   return result;
 }
 
-function createSnapshotTransformerList(id: string, metaInfo: Object, useCheckerlessImportTransform: boolean) {
+function createSnapshotTransformerList(id: string, metaInfo: Object):
+  (event: CompileEvent, sourceFileHooks?: ReturnType<typeof createSourceFileReturnTransformers>) =>
+    ts.TransformerFactory<ts.SourceFile>[] {
   const config = this.share.projectConfig;
   const lazyOptions: LazyImportOptions = {
     autoLazyImport: config?.autoLazyImport ?? false,
     reExportCheckMode: config?.reExportCheckMode ?? reExportNoCheckMode,
     autoLazyFilter: config?.autoLazyFilter ?? {}
   };
-  const checker = useCheckerlessImportTransform ? undefined : CurrentProcessFile.getChecker();
-  const dataSource = useCheckerlessImportTransform ? getCheckerlessImportPathExpandDataSource() : undefined;
+  const dataSource = getCheckerlessImportPathExpandDataSource();
   const kitResolver = getCheckerlessKitResolver();
   const lazyResolver = getCheckerlessLazyImportResolver();
   return (event: CompileEvent, sourceFileHooks?: ReturnType<typeof createSourceFileReturnTransformers>) => [
     processUISyntax(null, false, event, id, this.share, metaInfo) as ts.TransformerFactory<ts.SourceFile>,
-    expandAllImportPaths(checker, this, event, dataSource),
+    expandAllImportPaths(undefined, this, event, dataSource) as ts.TransformerFactory<ts.SourceFile>,
     ...(sourceFileHooks ? [sourceFileHooks[0]] : []),
-    processKitImport(id, metaInfo, event, kitResolver),
+    processKitImport(id, metaInfo, event, kitResolver) as ts.TransformerFactory<ts.SourceFile>,
     processLazyImport(metaInfo, event, lazyOptions, lazyResolver),
     collectModuleSourceFile(id, metaInfo, event),
     ...(sourceFileHooks ? [sourceFileHooks[1]] : []),
@@ -898,7 +892,7 @@ function createSnapshotEmitWriter(emitted: EmitResult): ts.WriteFileCallback {
 }
 
 function emitUISnapshotSource(program: ts.Program, source: ts.SourceFile, id: string, metaInfo: Object,
-  parentEvent: CompileEvent, useCheckerlessImportTransform: boolean, shouldEmitJs: boolean,
+  parentEvent: CompileEvent, shouldEmitJs: boolean,
   emitted: EmitResult): ts.TransformationResult<ts.SourceFile> | undefined {
   program.getCompilerOptions().noEmit = false;
   try {
@@ -908,7 +902,7 @@ function emitUISnapshotSource(program: ts.Program, source: ts.SourceFile, id: st
       program = getArkoalaTsProgram(program);
       source = program.getSourceFile(id);
     }
-    const transformers = createSnapshotTransformerList.call(this, id, metaInfo, useCheckerlessImportTransform);
+    const transformers = createSnapshotTransformerList.call(this, id, metaInfo);
     let transformed: ts.TransformationResult<ts.SourceFile> | undefined;
     if (shouldEmitJs) {
       const event = createAndStartEvent(emitEvent, 'emit');
@@ -1025,7 +1019,7 @@ function setPkgNameForFile(moduleInfo: Object): void {
 
 function validateEts(code: string, id: string, isEntry: boolean, logger: Object, sourceFile: ts.SourceFile, 
   hvigorLogger: Object | undefined = undefined, metaInfo: Object = undefined,
-  useCheckerlessImportTransform: boolean = false): void {
+  useCachedAvailableNodes: boolean = false): void {
   if (useUISemanticSnapshots()) {
     if (/\.ets$/.test(id)) {
       clearCollection();
@@ -1040,7 +1034,7 @@ function validateEts(code: string, id: string, isEntry: boolean, logger: Object,
   if (/\.ets$/.test(id)) {
     clearCollection();
     const fileQuery: string = isEntry && !abilityPagesFullPath.has(path.resolve(id).toLowerCase()) ? '?entry' : '';
-    const log: LogInfo[] = validateUISyntax(code, code, id, fileQuery, sourceFile, useCheckerlessImportTransform);
+    const log: LogInfo[] = validateUISyntax(code, code, id, fileQuery, sourceFile, useCachedAvailableNodes);
     parseIntent.collectIntentFactsFromSourceFile(sourceFile, id, log, metaInfo);
     if (log.length && !projectConfig.ignoreWarning) {
       emitLogInfo(logger, log, true, id, hvigorLogger);
