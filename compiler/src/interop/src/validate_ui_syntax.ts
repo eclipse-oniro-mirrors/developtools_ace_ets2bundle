@@ -14,6 +14,7 @@
  */
 
 import ts from 'typescript';
+import * as env from './parse_env_decorators';
 import path from 'path';
 import fs from 'fs';
 
@@ -230,40 +231,7 @@ const classVariables: Map<string, string[]> = new Map();
 const classGetters: Map<string, string[]> = new Map();
 const classComputedGetters: Map<string, string[]> = new Map();
 
-const envSupportClass: string = 'WindowSizeLayoutBreakpointInfo';
-const sizeInVPClass: string = 'SizeInVP';
-const sizeClass: string = 'Size';
-const uiEnvWindowAvoidAreaInfoPXClass: string = 'UIEnvWindowAvoidAreaInfoPX';
-const uiEnvWindowAvoidAreaInfoVPClass: string = 'UIEnvWindowAvoidAreaInfoVP';
-const envPrimitiveNumberType: string = 'number';
-const envPrimitiveBooleanType: string = 'boolean';
-
 export let stmgmtWhiteList: Set<string> = new Set();
-
-const SYSTEM_PROPERTIES: string = 'SystemProperties';
-const WRITABLE_SYSTEMENV: string = 'WritableEnvKey';
-const READONLY_SYSTEMENV: string = 'ReadonlyEnvKey';
-
-const envSupportArg: string = 'SystemProperties.BREAK_POINT';
-const envWindowAvoidArea: string = 'SystemProperties.WINDOW_AVOID_AREA';
-const envWindowAvoidAreaPx: string = 'SystemProperties.WINDOW_AVOID_AREA_PX';
-const envWindowSize: string = 'SystemProperties.WINDOW_SIZE';
-const envWindowSizePx: string = 'SystemProperties.WINDOW_SIZE_PX';
-
-const envIsFocused: string = 'SystemProperties.WINDOW_IS_FOCUSED';
-const envIsHighlighted: string = 'SystemProperties.WINDOW_IS_HIGHLIGHTED';
-const systemDensity: string = 'SystemProperties.WINDOW_SYSTEM_DENSITY';
-const systemDisplayId: string = 'SystemProperties.WINDOW_DISPLAY_ID';
-
-const envAllowTypesAndArgs: Map<string, Array<string>> = new Map([
-  [envSupportClass, [envSupportArg]],
-  [uiEnvWindowAvoidAreaInfoVPClass, [envWindowAvoidArea]],
-  [uiEnvWindowAvoidAreaInfoPXClass, [envWindowAvoidAreaPx]],
-  [sizeInVPClass, [envWindowSize]],
-  [sizeClass, [envWindowSizePx]],
-  [envPrimitiveNumberType, [systemDisplayId, systemDensity]],
-  [envPrimitiveBooleanType, [envIsFocused, envIsHighlighted]]
-]);
 
 const CUSTOM_ENV_KEY: string = 'CustomEnvKey';
 const CREATE: string = 'create';
@@ -2898,23 +2866,7 @@ function checkEnvDecorator(node: ts.StructDeclaration, recordRequire: RecordRequ
       pos: item.getStart()
     });
   }
-  const propertyType: ts.Type | undefined = CurrentProcessFile.getChecker()?.getTypeAtLocation?.(item);
-  if (!propertyType) {
-    return;
-  }
-  const envTypeName: EnvTypeName = { currentTypeName: '', envArgStatus: ENV_ARG_STATUS.SYSTEM_PROPERTIES };
-  recordRequire.envDecorator && preCheckEnvDecoratorArg(recordRequire.envDecorator, envTypeName);
-  if (envTypeName.envArgStatus === ENV_ARG_STATUS.WRITABLE_SYSTEM_ENV ||
-    envTypeName.envArgStatus === ENV_ARG_STATUS.READONLY_SYSTEM_ENV
-  ) {
-    checkNonSystemEnvDecoratorExp(recordRequire.envDecorator, item.type);
-    return;
-  }
-  if (!checkEnvType(propertyType, envTypeName)) {
-    validateEnvType(item);
-  } else if (recordRequire.envDecorator) {
-    checkEnvDecoratorExp(recordRequire.envDecorator, envTypeName.currentTypeName);
-  }
+  env.parseEnvDecoratorV1(item, CurrentProcessFile.getChecker(), recordRequire.envDecorator);
 }
 
 function checkCustomEnvDecoratorInterop(node: ts.StructDeclaration, recordRequire: RecordRequire,
@@ -3090,80 +3042,10 @@ function validateInvalidCustomEnvCreation(
   });
 }
 
-export function preCheckEnvDecoratorArg(
-  node: ts.Decorator,
-  envTypeName: EnvTypeName
-): void {
-  if (!node.expression || !ts.isCallExpression(node.expression) ||
-    !node.expression.arguments || !node.expression.arguments.length) {
-    return;
-  }
-  const envExp: ts.Expression = node.expression.arguments[0];
-  if (!ts.isPropertyAccessExpression(envExp) ||
-    !ts.isIdentifier(envExp.expression) ||
-    !ts.isIdentifier(envExp.name)) {
-    return;
-  }
-  const EXPRESSION_NAME: string = envExp.expression.text;
-  if (EXPRESSION_NAME === SYSTEM_PROPERTIES) {
-    envTypeName.envArgStatus = ENV_ARG_STATUS.SYSTEM_PROPERTIES;
-  } else if (EXPRESSION_NAME === WRITABLE_SYSTEMENV) {
-    envTypeName.envArgStatus = ENV_ARG_STATUS.WRITABLE_SYSTEM_ENV;
-  } else if (EXPRESSION_NAME === READONLY_SYSTEMENV) {
-    envTypeName.envArgStatus = ENV_ARG_STATUS.READONLY_SYSTEM_ENV;
-  }
-}
+export { preCheckEnvDecoratorArg, validateEnvDecoratorExp, validateEnvType } from './parse_env_decorators';
 
-export function checkNonSystemEnvDecoratorExp(
-  node: ts.Decorator,
-  propertyTypeNode: ts.TypeNode | undefined
-): void {
-  const checker: ts.TypeChecker | undefined = CurrentProcessFile.getChecker();
-  if (!propertyTypeNode || !checker || !node.expression ||
-    !ts.isCallExpression(node.expression) ||
-    !node.expression.arguments || !node.expression.arguments.length) {
-    return;
-  }
-  const envExp: ts.Expression = node.expression.arguments[0];
-  if (!ts.isPropertyAccessExpression(envExp) ||
-    !ts.isIdentifier(envExp.expression) ||
-    !ts.isIdentifier(envExp.name)) {
-    return;
-  }
-  const NAME_SYMBOL: ts.Symbol | undefined = checker.getSymbolAtLocation(envExp.name);
-  if (!NAME_SYMBOL) {
-    validateCustomEnvArgType(envExp, true);
-    return;
-  }
-  const ARG_TYPES: string[] = findPropertyDeclTypeArg(NAME_SYMBOL);
-  const PROPERTY_TYPES: string[] = [];
-  if (!ts.isUnionTypeNode(propertyTypeNode)) {
-    PROPERTY_TYPES.push(propertyTypeNode.getText());
-  } else {
-    PROPERTY_TYPES.push(...collectUnionTypes(propertyTypeNode));
-  }
-  if (isArrayEqualIgnoreOrder(ARG_TYPES, PROPERTY_TYPES)) {
-    return;
-  }
-  validateCustomEnvArgType(envExp, true);
-}
-
-function findPropertyDeclTypeArg(
-  symbol: ts.Symbol
-): string[] {
-  const decls: ts.Declaration[] | undefined = symbol.getDeclarations();
-  if (!decls || !decls.length || !ts.isPropertyDeclaration(decls[0]) ||
-    !ts.isTypeReferenceNode(decls[0].type)) {
-    return [];
-  }
-  const CURRENT_TYPE: ts.TypeReferenceNode = decls[0].type;
-  if (!CURRENT_TYPE.typeArguments || !CURRENT_TYPE.typeArguments.length) {
-    return [];
-  }
-  if (!ts.isUnionTypeNode(CURRENT_TYPE.typeArguments[0])) {
-    return [CURRENT_TYPE.typeArguments[0].getText()];
-  }
-  return collectUnionTypes(CURRENT_TYPE.typeArguments[0]);
+export function checkNonSystemEnvDecoratorExp(node: ts.Decorator, propertyTypeNode: ts.TypeNode | undefined): void {
+  env.checkNonSystemEnvDecoratorExp(node, propertyTypeNode, CurrentProcessFile.getChecker());
 }
 
 function collectUnionTypes(
@@ -3183,53 +3065,7 @@ export const enum ENV_ARG_STATUS {
 };
 
 export function checkEnvDecoratorExp(node: ts.Decorator, currentTypeName: string): void {
-  const checker: ts.TypeChecker | undefined = CurrentProcessFile.getChecker();
-  if (!checker || !node.expression || !ts.isCallExpression(node.expression) ||
-    !node.expression.arguments || !node.expression.arguments.length) {
-    return;
-  }
-  const envExp: ts.Expression = node.expression.arguments[0];
-  if (!ts.isPropertyAccessExpression(envExp) ||
-    !ts.isIdentifier(envExp.expression) ||
-    !isIdentifierHasEnumDecl(envExp.expression, checker) ||
-    !ts.isIdentifier(envExp.name)) {
-    validateEnvDecoratorExp(envExp, currentTypeName);
-    return;
-  }
-  const argText: string = envExp.getText();
-  if (!envAllowTypesAndArgs.has(currentTypeName)) {
-    return;
-  }
-  if (!envAllowTypesAndArgs.get(currentTypeName)?.includes(argText)) {
-    validateEnvDecoratorExp(envExp, currentTypeName);
-  }
-}
-
-export function validateEnvDecoratorExp(node: ts.Expression, currentTypeName: string): void {
-  const trueArgs: Array<string> | undefined = envAllowTypesAndArgs.get(currentTypeName);
-  if (trueArgs === undefined || trueArgs.length === 0) {
-    return;
-  }
-  const acceptArgStr: string = trueArgs.join(', ');
-  transformLog.errors.push({
-    type: LogType.ERROR,
-    code: '10905368',
-    message: `Invalid parameter. State variables decorated with '@Env' of type '${currentTypeName}' can only accept ${acceptArgStr}.`,
-    pos: node.getStart()
-  });
-}
-
-function isIdentifierHasEnumDecl(
-  identifier: ts.Identifier,
-  checker: ts.TypeChecker
-): boolean {
-  const symbol = checker.getSymbolAtLocation(identifier);
-  if (!symbol) {
-    return false;
-  }
-  const declarations = symbol.getDeclarations() || [];
-  const hasEnumDeclaration: boolean = declarations.some(decl => ts.isEnumDeclaration(decl));
-  return hasEnumDeclaration;
+  env.checkEnvDecoratorExp(node, currentTypeName, CurrentProcessFile.getChecker());
 }
 
 export interface EnvTypeName {
@@ -3238,54 +3074,7 @@ export interface EnvTypeName {
 }
 
 export function checkEnvType(propertyType: ts.Type, envTypeName: EnvTypeName): boolean {
-  if (!propertyType) {
-    return false;
-  }
-  const symbol = propertyType.getSymbol();
-  const checker: ts.TypeChecker | undefined = CurrentProcessFile.getChecker();
-  if (!checker) {
-    return false;
-  }
-  const typeName = checker.typeToString(propertyType);
-  if (envAllowTypesAndArgs.has(typeName)) {
-    envTypeName.currentTypeName = typeName;
-    return true;
-  }
-  if (['string', 'number', 'boolean'].includes(typeName)) {
-    return false;
-  }
-  if (symbol.declarations && symbol.declarations.some(declaration => ts.isTypeAliasDeclaration(declaration))) {
-    const typeAliasDeclaration = symbol.declarations.find(ts.isTypeAliasDeclaration);
-    if (typeAliasDeclaration) {
-      const aliasType = checker.getTypeAtLocation(typeAliasDeclaration);
-      return checkEnvType(aliasType, envTypeName);
-    }
-  }
-  if (propertyType.isClassOrInterface()) {
-    const typeName = checker.typeToString(propertyType);
-    if (envAllowTypesAndArgs.has(typeName)) {
-      envTypeName.currentTypeName = typeName;
-      return true;
-    }
-    const baseTypes = checker.getBaseTypes(propertyType);
-    for (const baseType of baseTypes) {
-      const checkBaseType = checkEnvType(baseType, envTypeName);
-      if (checkBaseType) {
-        return true;
-      }
-    }
-  }
-  return false;
-}
-
-export function validateEnvType(item: ts.PropertyDeclaration): void {
-  transformLog.errors.push({
-    type: LogType.ERROR,
-    code: '10905251',
-    message: `The '@Env' decorator can only decorate 'WindowSizeLayoutBreakpointInfo', 'SizeInVP', 'Size', ` +
-      `'UIEnvWindowAvoidAreaInfoPX', 'UIEnvWindowAvoidAreaInfoVP' classes or their child classes.`,
-    pos: item.getStart()
-  });
+  return !!propertyType && env.checkEnvType(propertyType, envTypeName, CurrentProcessFile.getChecker());
 }
 
 function collectionStates(node: ts.Decorator, decorator: string, name: string,

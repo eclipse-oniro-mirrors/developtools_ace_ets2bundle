@@ -16,10 +16,39 @@
 import ts from 'typescript';
 import { LogInfo, LogType, isIdentifierConst, isArrayEqualIgnoreOrder } from './utils';
 import { COMPONENT_ENV_DECORATOR, COMPONENT_CUSTOM_ENV_DECORATOR } from './pre_define';
-import { getDecoratorName, getDecoratorNameFromAst } from './process_struct_componentV2';
 import { transformLog } from './process_ui_syntax';
 
-export function parseEnvDecoratorV2(member: ts.PropertyDeclaration, checker: ts.TypeChecker, log: LogInfo[]): void {
+function getDecoratorName(decorator: ts.Decorator): string {
+  return decorator.getText().replace(/\([^\(\)]*\)/, '').trim();
+}
+
+function getDecoratorNameFromAst(
+  decorator: ts.Decorator
+): string {
+  function getIdentifierName(node: ts.Node): string {
+    if (ts.isIdentifier(node)) {
+      return `@` + node.text;
+    }
+    if (ts.isPropertyAccessExpression(node)) {
+      return getIdentifierName(node.name);
+    }
+    return '';
+  }
+
+  try {
+    const expr: ts.Expression = decorator.expression;
+
+    if (ts.isCallExpression(expr)) {
+      return getIdentifierName(expr.expression);
+    }
+
+    return getIdentifierName(expr);
+  } catch (err) {
+    return '';
+  }
+}
+
+export function parseEnvDecoratorV2(member: ts.PropertyDeclaration, checker: ts.TypeChecker | undefined, log: LogInfo[]): void {
   if (member.initializer) {
     log.push({
       type: LogType.ERROR, message: `The '@Env' property cannot be specified a default value.`,
@@ -51,12 +80,14 @@ export function parseCustomEnvDecoratorV2(member: ts.PropertyDeclaration, checke
   }
 }
 
-export function parseEnvDecoratorV1(member: ts.PropertyDeclaration, checker: ts.TypeChecker): void {
+export function parseEnvDecoratorV1(member: ts.PropertyDeclaration, checker: ts.TypeChecker | undefined,
+  recordedDecorator?: ts.Decorator): void {
   const type = checker?.getTypeAtLocation?.(member);
   if (!type) {
     return;
   }
-  const decorator = (ts.getAllDecorators(member) || []).find(item => getDecoratorName(item) === COMPONENT_ENV_DECORATOR);
+  const decorator = recordedDecorator ?? (ts.getAllDecorators(member) || []).find(item =>
+    getDecoratorName(item) === COMPONENT_ENV_DECORATOR);
   const names: EnvTypeName = { currentTypeName: '', envArgStatus: ENV_ARG_STATUS.SYSTEM_PROPERTIES };
   decorator && preCheckEnvDecoratorArg(decorator, names);
   if (names.envArgStatus === ENV_ARG_STATUS.WRITABLE_SYSTEM_ENV || names.envArgStatus === ENV_ARG_STATUS.READONLY_SYSTEM_ENV) {
