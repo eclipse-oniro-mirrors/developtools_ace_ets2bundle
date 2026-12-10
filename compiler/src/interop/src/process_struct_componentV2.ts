@@ -37,7 +37,6 @@ import {
   PROTOTYPE,
   IS_REUSABLE_,
   GET_ATTRIBUTE,
-  COMPONENT_ENV_DECORATOR,
   COMPONENT_REQUIRE_DECORATOR,
   COMPONENT_CUSTOM_ENV_DECORATOR
 } from './pre_define';
@@ -57,19 +56,13 @@ import {
   decoratorComponentParamForReusable,
   ComponentParamType
 } from './process_component_class';
+import { parseEnvDecoratorV2 } from './parse_env_decorators';
 import { isReuseInV2 } from './process_custom_component';
 import { judgeBuilderParamAssignedByBuilder } from './process_component_member';
 import {
   componentCollection,
   builderParamObjectCollection,
   validateStmgmtKeywords,
-  checkEnvType,
-  validateEnvType,
-  checkEnvDecoratorExp,
-  EnvTypeName,
-  ENV_ARG_STATUS,
-  preCheckEnvDecoratorArg,
-  checkNonSystemEnvDecoratorExp,
   CustomEnvTypeName,
   checkCustomEnvType,
   checkCustomEnvDecoratorExp
@@ -374,19 +367,7 @@ function processComponentProperty(member: ts.PropertyDeclaration, structInfo: St
     initializer = member.initializer;
   }
   if (structInfo.envDecoratorSet.has(propName)) {
-    checkEnvInitializerV2(member, log);
-    const envDecorator: ts.Decorator | undefined = decorators.find(decorator => getDecoratorName(decorator) === COMPONENT_ENV_DECORATOR);
-    const propertyType: ts.Type | undefined = CurrentProcessFile.getChecker()?.getTypeAtLocation?.(member);
-    const envTypeName: EnvTypeName = { currentTypeName: '', envArgStatus: ENV_ARG_STATUS.SYSTEM_PROPERTIES };
-    envDecorator && preCheckEnvDecoratorArg(envDecorator, envTypeName);
-    if (envTypeName.envArgStatus === ENV_ARG_STATUS.WRITABLE_SYSTEM_ENV ||
-      envTypeName.envArgStatus === ENV_ARG_STATUS.READONLY_SYSTEM_ENV) {
-      checkNonSystemEnvDecoratorExp(envDecorator, member.type);
-    } else if (propertyType && !checkEnvType(propertyType, envTypeName)) {
-      validateEnvType(member);
-    } else if (propertyType && envDecorator) {
-      checkEnvDecoratorExp(envDecorator, envTypeName.currentTypeName);
-    }
+    parseEnvDecoratorV2(member, CurrentProcessFile.getChecker(), log);
   }
   if (structInfo.customEnvDecoratorSet.has(propName)) {
     const customEnvDecorator: ts.Decorator | undefined =
@@ -421,17 +402,6 @@ function checkV2ComponentMemberType(node: ts.Node, propName: string, log: LogInf
     pos: node.getStart(),
     code: '10905328'
   });
-}
-
-function checkEnvInitializerV2(member: ts.PropertyDeclaration, log: LogInfo[]): void {
-  if (member.initializer) {
-    log.push({
-      type: LogType.ERROR,
-      message: `The '@Env' property cannot be specified a default value.`,
-      pos: member.getStart(),
-      code: '10905362'
-    })
-  }
 }
 
 function processParamProperty(member: ts.PropertyDeclaration,
