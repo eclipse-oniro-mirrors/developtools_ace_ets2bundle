@@ -51,6 +51,7 @@
 - 禁止混淆 ESMODULE 和 JSBUNDLE 变换逻辑
 - 禁止在新增校验标签时不更新 `ERROR_CODE_INFO`
 - 禁止在新增告警抑制策略时不检查 `SUPPRESSWARNINGS_RULE_INFO` 注册
+- **禁止修改与当前任务不相关的文件**：只修改计划中声明的文件；验证时用 `npx eslint <具体文件> --ext .ts`（不带 `--fix`）做只读检查，禁止运行 `npm run lint`（`eslint --fix ./src --ext .ts`）等会批量修改全仓库源文件的命令；`npm run build` 的 `generateDeclarations` 步骤在本地缺少 `interface/sdk-js` 目录时会失败，可用 `npx babel ./src --out-dir lib --extensions .ts --ignore ./src/interop` 替代验证编译
 
 ### 缓存注意事项
 - `jsDocNodeCheckConfigCache`：两级缓存（fileName -> sourceFileName -> config）
@@ -69,8 +70,8 @@
 
 从 `compiler/` 目录执行：
 ```bash
-npm run build    # 构建，生成 lib/
-npm run lint     # ESLint 检查
+npm run build    # 构建，生成 lib/（generateDeclarations 在本地缺少 interface/sdk-js 时会失败，可用 npx babel ./src --out-dir lib --extensions .ts --ignore ./src/interop 替代）
+npm run lint     # ESLint 检查（带 --fix，会批量修改 src/ 下文件，禁止在任务验证时使用；只读检查用 npx eslint <具体文件> --ext .ts）
 npm test         # 运行测试（UI/transform 回归）
 npm run arkTest  # Ark 编译器测试
 npm run etsTest  # Transform 测试
