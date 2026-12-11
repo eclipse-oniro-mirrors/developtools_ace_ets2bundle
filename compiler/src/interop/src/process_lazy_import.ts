@@ -37,6 +37,7 @@ import {
 } from './performance';
 import { projectConfig } from '../main';
 import { processStaticInteropImports } from './fast_build/ark_compiler/interop/process_static_interop_imports';
+import { isMixCompile } from './fast_build/ark_compiler/interop/interop_manager';
 
 export { updateImportDecl };
 
@@ -66,7 +67,8 @@ export function processLazyImport(metaInfo: Object, parentEvent: CompileEvent,
     const importResolver: ImportTransformResolver = resolver ?? context.getEmitResolver();
     const processedNode: ts.SourceFile = autoLazyImport ?
       transformLazyImport(metaInfo, node, autoLazyFilter, importResolver, eventProcessLazyImport) : node;
-    const finalNode: ts.SourceFile = id === undefined ? processedNode : processStaticInteropImports(processedNode, id, context);
+    const finalNode: ts.SourceFile = id !== undefined && isMixCompile() ?
+      processStaticInteropImports(processedNode, id, context) : processedNode;
     lazyImportReExportCheck(finalNode, reExportCheckMode, eventProcessLazyImport);
     stopEvent(eventProcessLazyImport);
     return finalNode;
