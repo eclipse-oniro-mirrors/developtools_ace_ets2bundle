@@ -1321,6 +1321,102 @@ mocha.describe('test declaration file merging', function () {
     });
   });
 
+  mocha.describe('entry direct default declaration preserved (defaultDirectEntry)', function () {
+    const opts = () => makeOptions('defaultDirectEntry');
+
+    mocha.it('preserves default-exported class declared directly in entry', function () {
+      skipIfMissing(opts().entryFile, this);
+      const merged = performMerge(opts());
+
+      expect(merged).to.match(/declare\s+class\s+DefaultClass/);
+      expect(merged).to.include('x: number');
+      expect(merged).to.not.match(/export\s+default\s+(declare\s+)?class/);
+    });
+
+    mocha.it('emits single export default statement with declaration name', function () {
+      skipIfMissing(opts().entryFile, this);
+      const merged = performMerge(opts());
+
+      const defaultCount = (merged.match(/export\s+default\b/g) || []).length;
+      expect(defaultCount).to.equal(1, 'should have exactly one export default statement');
+      expect(merged).to.match(/export\s+default\s+DefaultClass\s*;/);
+    });
+
+    mocha.it('is self-contained', function () {
+      skipIfMissing(opts().entryFile, this);
+      const merged = performMerge(opts());
+      expectSelfContained(merged);
+    });
+  });
+
+  mocha.describe('entry direct default struct preserved (defaultDirectStructEntry)', function () {
+    const opts = () => makeOptions('defaultDirectStructEntry');
+
+    mocha.it('preserves decorator and struct members with declare keyword', function () {
+      skipIfMissing(opts().entryFile, this);
+      const merged = performMerge(opts());
+
+      expect(merged).to.include('@Component');
+      expect(merged).to.match(/declare\s+struct\s+MainPage/);
+      expect(merged).to.include('@State');
+      expect(merged).to.include('message: string');
+      expect(merged).to.include('build(): void');
+      expect(merged).to.not.match(/export\s+default\s+(declare\s+)?struct/);
+    });
+
+    mocha.it('emits single export default statement with declaration name', function () {
+      skipIfMissing(opts().entryFile, this);
+      const merged = performMerge(opts());
+
+      const defaultCount = (merged.match(/export\s+default\b/g) || []).length;
+      expect(defaultCount).to.equal(1, 'should have exactly one export default statement');
+      expect(merged).to.match(/export\s+default\s+MainPage\s*;/);
+    });
+
+    mocha.it('is self-contained', function () {
+      skipIfMissing(opts().entryFile, this);
+      const merged = performMerge(opts());
+      expectSelfContained(merged);
+    });
+  });
+
+  mocha.describe('entry anonymous default declaration kept verbatim (defaultAnonEntry)', function () {
+    const opts = () => makeOptions('defaultAnonEntry');
+
+    mocha.it('keeps anonymous default-exported class unchanged', function () {
+      skipIfMissing(opts().entryFile, this);
+      const merged = performMerge(opts());
+
+      expect(merged).to.match(/export\s+default\s+class\s*\{/);
+      expect(merged).to.include('prop:');
+      expect(merged).to.not.match(/declare\s+class\s*\{/);
+      expect(merged).to.not.include('export default default');
+    });
+
+    mocha.it('has exactly one export default and no separate default statement', function () {
+      skipIfMissing(opts().entryFile, this);
+      const merged = performMerge(opts());
+
+      const defaultCount = (merged.match(/export\s+default\b/g) || []).length;
+      expect(defaultCount).to.equal(1, 'declaration itself is the only export default');
+      expect(merged).to.not.include('export default default;');
+    });
+
+    mocha.it('inlines type dependency and rewrites reference inside anonymous class', function () {
+      skipIfMissing(opts().entryFile, this);
+      const merged = performMerge(opts());
+
+      expect(merged).to.include('export class OtherType');
+      expect(merged).to.include('prop: _test1.OtherType;');
+    });
+
+    mocha.it('is self-contained', function () {
+      skipIfMissing(opts().entryFile, this);
+      const merged = performMerge(opts());
+      expectSelfContained(merged);
+    });
+  });
+
   mocha.describe('namespace member keeps name when same as namespace (namespaceMemberSameName)', function () {
     const opts = () => makeOptions('namespaceMemberSameName');
 
@@ -2336,6 +2432,14 @@ mocha.describe('test declaration file merging', function () {
 
       expect(merged).to.match(/removeOverlays\(type\?: OverlayType\)/);
       expect(merged).to.not.match(/removeOverlays\(type\?: EOverLayTypeName\)/);
+    });
+
+    mocha.it('preserves both default and named export of same symbol', function () {
+      skipIfMissing(opts().entryFile, this);
+      const merged = performMerge(opts());
+
+      expect(merged).to.match(/export\s+declare\s+class\s+MapController/);
+      expect(merged).to.match(/export\s+default\s+MapController\s*;/);
     });
 
     mocha.it('no duplicate EOverLayTypeName in export statement', function () {
