@@ -41,6 +41,7 @@ import {
   traverseProgramSourceFiles
 } from '../../ets_checker';
 import { initCheckerlessImportPreprocess } from '../../checkerless_import_transform';
+import { initializeUISnapshotMode } from '../../ui_snapshot/snapshot_mode';
 import { TS_WATCH_END_MSG } from '../../pre_define';
 import {
   useUISemanticSnapshots,
@@ -98,7 +99,6 @@ export function etsChecker() {
         projectConfig.resetBundleName = this.share.projectConfig.integratedHsp;
       }
       Object.assign(projectConfig, this.share.projectConfig, {
-        earlyReleaseChecker: this.share.projectConfig.earlyReleaseChecker === true,
         harWidgetMerge: projectConfig.harWidgetMerge,
         harWidgetPaths: projectConfig.harWidgetPaths
       });
@@ -121,7 +121,8 @@ export function etsChecker() {
         enableAccurateNullChecks: projectConfig.enableAccurateNullChecks,
         skipArkTSLinter: projectConfig.skipArkTSLinter && projectConfig.buildMode.toLowerCase() === DEBUG
       });
-      initCheckerlessImportPreprocess(this);
+      const useSnapshots = initializeUISnapshotMode(this.share.projectConfig.executionMode);
+      initCheckerlessImportPreprocess(this, useSnapshots);
       const logger = this.share.getLogger('etsChecker');
       const rootFileNames: string[] = [];
       const resolveModulePaths: string[] = [];

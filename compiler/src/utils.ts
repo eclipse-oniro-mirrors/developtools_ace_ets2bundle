@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+import { useUISemanticSnapshots } from './ui_snapshot/snapshot_mode';
 import { getUISnapshotChecker, getUIProgram } from './ui_snapshot/checker_scope';
 import path from 'path';
 import ts from 'typescript';
@@ -1178,12 +1179,7 @@ class SpecialArkTSFileInfo extends TSFileInfo {
   }
 }
 
-export function useUISemanticSnapshots(): boolean {
-  return projectConfig.earlyReleaseChecker === true && projectConfig.compileMode === 'esmodule' &&
-    process.env.compileTool === 'rollup' && process.env.watchMode !== 'true' &&
-    projectConfig.executionMode !== 'performance' && !projectConfig.isPreview && !projectConfig.hotReload &&
-    !projectConfig.coldReload && !projectConfig.useArkoala;
-}
+export { useUISemanticSnapshots };
 
 export function isUIResourceFile(fileName: string): boolean {
   return /\.ts$/.test(fileName) || process.env.compileMode !== 'moduleJson' &&

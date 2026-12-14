@@ -19,8 +19,6 @@ import { projectConfig } from '../main';
 import type { ImportTransformResolver } from './utils';
 import type { ImportPathExpandDataSource, SymbolInfo } from './import_path_expand';
 
-export const EARLY_RELEASE_CHECKER: string = 'earlyReleaseChecker';
-
 export interface CheckerlessImportTransformHooks {
   expand?: {
     shouldExpandImportDeclaration(node: ts.ImportDeclaration, exclude: string[], projectConfig: Object): boolean;
@@ -45,7 +43,6 @@ interface ResolverPreprocessData {
   symbolInfos: WeakMap<ts.StringLiteral, Map<string, SymbolInfo | undefined>>;
 }
 
-let preprocessEnabled: boolean = false;
 let resolverPreprocessData: ResolverPreprocessData | undefined;
 let expandImportPathEnabled: boolean = false;
 let importPathExpandProjectConfig: Object | undefined;
@@ -58,17 +55,12 @@ export function registerCheckerlessImportHooks(provider: () => CheckerlessImport
   getImportTransformHooks = provider;
 }
 
-export function isEarlyReleaseCheckerEnabled(shareProjectConfig: Object): boolean {
-  return shareProjectConfig?.earlyReleaseChecker === true;
-}
-
-export function initCheckerlessImportPreprocess(rollupObject: Object): void {
+export function initCheckerlessImportPreprocess(rollupObject: Object, useSnapshots: boolean): void {
   resetCheckerlessImportTransform();
-  if (!isEarlyReleaseCheckerEnabled(rollupObject.share.projectConfig)) {
+  if (!useSnapshots) {
     return;
   }
   importTransformHooks = getImportTransformHooks();
-  preprocessEnabled = true;
   autoLazyImportEnabled = !!rollupObject.share.projectConfig.autoLazyImport;
   const expandImportPath: Object = rollupObject.share.projectConfig.expandImportPath;
   expandImportPathEnabled = !!expandImportPath?.enable;
@@ -80,7 +72,7 @@ export function initCheckerlessImportPreprocess(rollupObject: Object): void {
 }
 
 export function preprocessProgramForCheckerlessImport(program: ts.Program): void {
-  if (!preprocessEnabled) {
+  if (!resolverPreprocessData) {
     return;
   }
   for (const sourceFile of program.getSourceFiles()) {
@@ -89,7 +81,7 @@ export function preprocessProgramForCheckerlessImport(program: ts.Program): void
 }
 
 export function preprocessSourceFileForCheckerlessImport(program: ts.Program, sourceFile: ts.SourceFile): void {
-  if (!preprocessEnabled || !/(?<!\.d)\.(ets|ts)$/.test(sourceFile.fileName)) {
+  if (!resolverPreprocessData || !/(?<!\.d)\.(ets|ts)$/.test(sourceFile.fileName)) {
     return;
   }
   let resolver: ts.EmitResolver | undefined;
@@ -130,7 +122,6 @@ export function preprocessSourceFileForCheckerlessImport(program: ts.Program, so
 }
 
 export function resetCheckerlessImportTransform(): void {
-  preprocessEnabled = false;
   importTransformHooks = {};
   resolverPreprocessData = undefined;
   expandImportPathEnabled = false;
@@ -140,17 +131,17 @@ export function resetCheckerlessImportTransform(): void {
 }
 
 export function getCheckerlessKitResolver(): ImportTransformResolver | undefined {
-  if (!isEarlyReleaseCheckerEnabled(projectConfig)) {
+  if (!resolverPreprocessData) {
     return undefined;
   }
-  return createCheckerlessResolver(resolverPreprocessData!);
+  return createCheckerlessResolver(resolverPreprocessData);
 }
 
 export function getCheckerlessLazyImportResolver(): ImportTransformResolver | undefined {
-  if (!isEarlyReleaseCheckerEnabled(projectConfig) || !autoLazyImportEnabled) {
+  if (!resolverPreprocessData || !autoLazyImportEnabled) {
     return undefined;
   }
-  return createCheckerlessResolver(resolverPreprocessData!);
+  return createCheckerlessResolver(resolverPreprocessData);
 }
 
 export function getCheckerlessImportPathExpandDataSource(): ImportPathExpandDataSource {

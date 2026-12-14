@@ -17,6 +17,7 @@ import ts from 'typescript';
 import path from 'path';
 import fs from 'fs';
 import { fileInfoCache } from './file_info_cache';
+import { isBalanceMode } from './ui_snapshot/snapshot_mode';
 import { withUISnapshotChecker } from './ui_snapshot/checker_scope';
 import { getUISemantics, uiNodeKey } from './ui_snapshot/snapshot_store';
 
@@ -159,7 +160,6 @@ import {
   globalProgram,
   processedAvailableNodes
 } from '../main';
-import { isEarlyReleaseCheckerEnabled } from './checkerless_import_transform';
 import {
   createCustomComponentNewExpression,
   createViewCreate
@@ -220,7 +220,7 @@ export function processUISyntax(program: ts.Program, ut = false,
     let needsAvailableHelper = false;
     const snapshotMode = useUISemanticSnapshots();
     // Snapshot validation replays diagnostics and does not populate processedAvailableNodes.
-    const useCachedAvailableNodes = !snapshotMode && isEarlyReleaseCheckerEnabled(share?.projectConfig);
+    const useCachedAvailableNodes = !snapshotMode && isBalanceMode(share?.projectConfig?.executionMode);
     if (snapshotMode) {
       return (node: ts.SourceFile) => {
         needProcessAvailable = /\.apiAvailable/.test(node.getText());
