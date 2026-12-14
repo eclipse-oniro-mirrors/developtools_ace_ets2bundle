@@ -65,6 +65,7 @@ import {
   FileReservedInfo
 } from 'arkguard/lib/utils/ProjectCollections';
 import { SourceMapGenerator } from './generate_sourcemap';
+import { getEffectiveTargetApiVersion } from './utils';
 
 const FILE_NAME_CACHE: string = 'FileNameCache';
 const OBF_NAME_MAP: string = 'ObfNameMap';
@@ -449,7 +450,7 @@ export class BytecodeObfuscationConfig {
   obfAbcFilePath: string;
   obfPaFilePath: string;
   compileSdkVersion: string;
-  targetApiVersion: number;
+  targetApiVersion: number | string;
   targetApiSubVersion: string;
   filesInfoPath: string;
   entryPackageInfo: string;
@@ -497,7 +498,9 @@ export class BytecodeObfuscationConfig {
     const outPutABC: string = share.projectConfig.widgetCompile ? WIDGETS_ABC : MODULES_ABC;
     this.abcFilePath = path.join(originDir, outPutABC);
     this.obfAbcFilePath = path.join(obfDir, outPutABC);
-    this.targetApiVersion = share.projectConfig.compatibleSdkVersion;
+    // Match es2abc's dotted target while keeping legacy API levels numeric in config.json.
+    const targetApiVersion: string = getEffectiveTargetApiVersion(share.projectConfig);
+    this.targetApiVersion = targetApiVersion.includes('.') ? targetApiVersion : share.projectConfig.compatibleSdkVersion;
     this.targetApiSubVersion = share.projectConfig.compatibleSdkVersionStage;
     this.filesInfoPath = path.join(share.projectConfig.cachePath, FILESINFO_TXT);
     this.sourceMapsPath = path.join(share.projectConfig.cachePath, SOURCEMAPS);

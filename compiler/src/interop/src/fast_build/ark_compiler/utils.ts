@@ -60,7 +60,6 @@ import {
   createAndStartEvent,
   stopEvent
 } from '../../performance';
-import { BytecodeObfuscator } from './bytecode_obfuscator';
 
 export let hasTsNoCheckOrTsIgnoreFiles: string[] = [];
 export let compilingEtsOrTsFiles: string[] = [];

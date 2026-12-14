@@ -17,7 +17,10 @@ import mocha from 'mocha';
 import { expect } from 'chai';
 import RollUpPluginMock from '../mock/rollup_mock/rollup_plugin_mock';
 import { RELEASE } from '../../../lib/fast_build/ark_compiler/common/ark_define';
-import { BytecodeObfuscator } from '../../../lib/fast_build/ark_compiler/bytecode_obfuscator';
+import {
+  BytecodeObfuscationConfig,
+  BytecodeObfuscator
+} from '../../../lib/fast_build/ark_compiler/bytecode_obfuscator';
 import { OBFUSCATE_RULE_BYTECODE_OBFUSCATION_ENABLE_PATH } from '../mock/rollup_mock/path_config';
 import { ModuleInfo } from '../../../lib/fast_build/ark_compiler/module/module_mode';
 
@@ -99,6 +102,30 @@ mocha.describe('test bytecodeObfuscator file api', function () {
     BytecodeObfuscator.cleanBcObfuscatorObject();
   });
   
+  mocha.it('1-4: preserve the dotted es2abc target in the panda_guard config', function() {
+    const { projectConfig, arkProjectConfig } = this.rollup.share;
+    const share = {
+      projectConfig: { ...projectConfig, compatibleSdkVersion: 26, originCompatibleSdkVersion: '26.1.0' }
+    };
+    const config = new BytecodeObfuscationConfig(share, arkProjectConfig);
+    expect(config.targetApiVersion).to.equal('26.1.0');
+  });
+
+  mocha.it('1-5: retain integer API levels and the SDK stage for legacy versions', function() {
+    const { projectConfig, arkProjectConfig } = this.rollup.share;
+    const share = {
+      projectConfig: {
+        ...projectConfig,
+        compatibleSdkVersion: 12,
+        originCompatibleSdkVersion: '5.0.0(12)',
+        compatibleSdkVersionStage: 'beta3'
+      }
+    };
+    const config = new BytecodeObfuscationConfig(share, arkProjectConfig);
+    expect(config.targetApiVersion).to.equal(12);
+    expect(config.targetApiSubVersion).to.equal('beta3');
+  });
+
   mocha.it('2-1: test collectSkipModuleName add skip module pkgName correctly with keep bytecode har', function () {
     this.rollup.share.arkProjectConfig.isArkguardEnabled=false;
     this.rollup.share.arkProjectConfig.isBytecodeObfEnabled=true;
