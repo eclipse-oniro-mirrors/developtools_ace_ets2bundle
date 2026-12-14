@@ -181,6 +181,7 @@ const filesBuildInfo: Map<string, string> = new Map();
 
 export let compilerOptions = ts.readConfigFile(
   path.resolve(__dirname, '../tsconfig.json'), ts.sys.readFile).config.compilerOptions;
+let tscCompilerOptions: ts.CompilerOptions = compilerOptions;
 const componentPaths: string[] | undefined = getExternalComponentPaths();
 if (componentPaths) {
   for (const componentPath of componentPaths) {
@@ -268,15 +269,62 @@ function setCompilerOptions(resolveModulePaths: string[]): void {
   if (projectConfig.packageDir === 'oh_modules') {
     Object.assign(compilerOptions, { 'packageManagerType': 'ohpm' });
   }
-  // Freeze after Hvigor merges the rules, without assigning back through its setter.
-  Object.freeze(compilerOptions.paths);
-  // Reuse the existing instance (updating its options) to retain shared sub-caches like packageJsonInfo.
-  if (moduleResolutionCache) {
-    moduleResolutionCache.update(compilerOptions);
-  } else {
-    moduleResolutionCache = ts.createModuleResolutionCache(process.cwd(), getCanonicalFileName, compilerOptions);
-  }
+  updateTscCompilerOptions();
   readTsBuildInfoFileInCrementalMode(buildInfoPath, projectConfig);
+}
+
+function updateTscCompilerOptions(): void {
+  // Hvigor can merge into the same paths object again during SDK self-healing.
+  // Keep that object writable and give TSC a separate snapshot of the merged rules.
+  const mergedPaths: ts.CompilerOptions['paths'] = compilerOptions.paths;
+  const hasSnapshot: boolean = tscCompilerOptions !== compilerOptions;
+  const previousPaths: ts.CompilerOptions['paths'] = tscCompilerOptions.paths;
+  const reusePaths: boolean = hasSnapshot && areOrderedPathsEqual(previousPaths, mergedPaths);
+  const paths: ts.CompilerOptions['paths'] = reusePaths ? previousPaths : createFrozenPaths(mergedPaths);
+  const pathsChanged: boolean = hasSnapshot && (!reusePaths || tscCompilerOptions.baseUrl !== compilerOptions.baseUrl);
+  tscCompilerOptions = { ...compilerOptions, paths };
+  if (pathsChanged) {
+    resolvedModulesCache.clear();
+    moduleResolutionCache?.clear();
+    // A paths update can make newly generated files or directories visible.
+    fileExistsCache.clear();
+    dirExistsCache.clear();
+    realpathCache.clear();
+  }
+  if (moduleResolutionCache) {
+    moduleResolutionCache.update(tscCompilerOptions);
+  } else {
+    moduleResolutionCache = ts.createModuleResolutionCache(process.cwd(), getCanonicalFileName, tscCompilerOptions);
+  }
+}
+
+function areOrderedPathsEqual(previous: ts.CompilerOptions['paths'], current: ts.CompilerOptions['paths']): boolean {
+  if (!previous || !current) {
+    return previous === current;
+  }
+  // Rule order breaks ties; each rule's targets are tried in order.
+  const previousKeys: string[] = Object.keys(previous);
+  const currentKeys: string[] = Object.keys(current);
+  return previousKeys.length === currentKeys.length && previousKeys.every((rule, index): boolean => {
+    if (currentKeys[index] !== rule) {
+      return false;
+    }
+    const previousTargets: string[] = previous[rule];
+    const currentTargets: string[] = current[rule];
+    return previousTargets.length === currentTargets.length &&
+      previousTargets.every((target, targetIndex): boolean => target === currentTargets[targetIndex]);
+  });
+}
+
+function createFrozenPaths(mergedPaths: ts.CompilerOptions['paths']): ts.CompilerOptions['paths'] {
+  if (!mergedPaths) {
+    return mergedPaths;
+  }
+  const paths = { ...mergedPaths };
+  for (const rule of Object.keys(paths)) {
+    paths[rule] = [...paths[rule]];
+  }
+  return Object.freeze(paths);
 }
 
 function isCompileJsHar(): boolean {
@@ -489,7 +537,7 @@ export function createLanguageService(rootFileNames: string[], resolveModulePath
       return ts.ScriptSnapshot.fromString(fileContent);
     },
     getCurrentDirectory: () => process.cwd(),
-    getCompilationSettings: () => compilerOptions,
+    getCompilationSettings: () => tscCompilerOptions,
     getDefaultLibFileName: options => ts.getDefaultLibFilePath(options),
     fileExists: ts.sys.fileExists,
     readFile: ts.sys.readFile,
@@ -925,12 +973,11 @@ export function serviceChecker(rootFileNames: string[], newLogger: Object = null
   try {
     cacheFile = initializeCheckerLanguageService(rootFileNames, resolveModulePaths, parentEvent, rollupShareObject);
     buildCheckerProgram(rootFileNames, rollupShareObject);
+    if (process.env.watchMode !== 'true') {
+      ensureHealthyProgram(rootFileNames, resolveModulePaths, parentEvent, rollupShareObject);
+    }
   } finally {
     releaseModuleResolutionCaches();
-  }
-
-  if (process.env.watchMode !== 'true') {
-    ensureHealthyProgram(rootFileNames, resolveModulePaths, parentEvent, rollupShareObject);
   }
   ts.PerformanceDotting?.startAdvanced('runArkTSLinterTime');
   const runArkTSLinterRecordInfo = MemoryMonitor.recordStage(MemoryDefine.RUN_ARK_TS_LINTER);
@@ -1158,6 +1205,7 @@ export function ensureHealthyProgram(rootFileNames: string[], resolveModulePaths
       filesBuildInfo.clear();
     }
     fileCache.clear();
+    releaseModuleResolutionCaches();
     languageService = createLanguageService(rootFileNames, resolveModulePaths, parentEvent, rollupShareObject);
     globalProgram.builderProgram = languageService.getBuilderProgram(/*withLinterProgram*/ true);
     globalProgram.program = globalProgram.builderProgram.getProgram();
@@ -1626,7 +1674,7 @@ function resolveTypeReferenceDirectivesWithHost(typeDirectiveNames: string[] | r
   for (const entry of typeDirectiveNames) {
     const typeName = isString(entry) ? entry : entry.fileName.toLowerCase();
     if (!cache.has(typeName)) {
-      const resolvedFile = ts.resolveTypeReferenceDirective(typeName, containingFile, compilerOptions, resolutionHost);
+      const resolvedFile = ts.resolveTypeReferenceDirective(typeName, containingFile, tscCompilerOptions, resolutionHost);
       if (!resolvedFile || !resolvedFile.resolvedTypeReferenceDirective) {
         etsCheckerLogger.warn('\u001b[33m', `ArkTS:Cannot find type definition file for: ${typeName}\n`);
       }
@@ -1681,7 +1729,7 @@ function resolveModuleNamesWithCaches(moduleNames: string[], containingFile: str
     const containingFileUnderExternalApi: boolean = projectConfig?.externalApiPaths?.some(
       (externalApiPath: string) => isResolvedPathUnderExternalApi(containingFile, externalApiPath)) || false;
     for (const moduleName of moduleNames) {
-      const result = ts.resolveModuleName(moduleName, containingFile, compilerOptions, resolutionHost,
+      const result = ts.resolveModuleName(moduleName, containingFile, tscCompilerOptions, resolutionHost,
         moduleResolutionCache);
       if (result.resolvedModule && !isOhExport(result.resolvedModule?.packageId?.name, result.resolvedModule?.resolvedFileName)) {
         result.resolvedModule.isNotOhExport = true;
@@ -1898,7 +1946,7 @@ export function createWatchCompilerHost(rootFileNames: string[],
   }
   // Change the buildInfo file path, or it will cover the buildInfo file created before.
   const buildInfoPath: string = path.resolve(projectConfig.cachePath, '..', WATCH_COMPILER_BUILD_INFO_SUFFIX);
-  const watchCompilerOptions = { ...compilerOptions, tsBuildInfoFile: buildInfoPath };
+  const watchCompilerOptions = { ...tscCompilerOptions, tsBuildInfoFile: buildInfoPath };
   const { createProgram, ...resolveCallbacks } = createWatchResolutionCallbacks();
   const host = ts.createWatchCompilerHost(
     [...rootFileNames, ...readDeaclareFiles()], watchCompilerOptions,

@@ -59,6 +59,22 @@ import {
   cleanUpProcessArkTSEvolutionObj
 } from '../../lib/fast_build/ark_compiler/interop/process_arkts_evolution';
 
+function mockHvigorPathsSetter(options: ts.CompilerOptions): sinon.SinonSpy {
+  let mergedPaths: NonNullable<ts.CompilerOptions['paths']> = { '*': ['initial/*'], '@alias/*': ['alias/*'] };
+  const setPaths = sinon.spy((incomingPaths: NonNullable<ts.CompilerOptions['paths']>): void => {
+    mergedPaths['*'] = [...new Set([...mergedPaths['*'], ...incomingPaths['*']])];
+    delete incomingPaths['*'];
+    mergedPaths = { ...mergedPaths, ...incomingPaths };
+  });
+  Object.defineProperty(options, 'paths', {
+    enumerable: true,
+    configurable: true,
+    get: () => mergedPaths,
+    set: setPaths
+  });
+  return setPaths;
+}
+
 mocha.describe('test ets_checker file api', function () {
     mocha.before(function () {
         this.rollup = new RollUpPluginMock();
@@ -327,39 +343,48 @@ mocha.describe('test ets_checker file api', function () {
         let rollupObject = this.rollup;
         Object.assign(projectConfig, rollupObject.share.projectConfig);
 
-        // Initial build
-        serviceChecker([EXPECT_INDEX_ETS], null, null, null, rollupObject.share);
-        const firstService = (rollupObject.share.cache.get('service') as { service: ts.LanguageService }).service;
-        expect(firstService != null).to.be.true;
-
-        // Mock a tsbuildinfo file
+        const originalPaths = Object.getOwnPropertyDescriptor(compilerOptions, 'paths');
         const tsBuildInfoFilePath: string = path.resolve(projectConfig.cachePath, '..', TS_BUILD_INFO_SUFFIX);
-        fs.writeFileSync(tsBuildInfoFilePath, 'mock tsbuildinfo content');
-        expect(fs.existsSync(tsBuildInfoFilePath)).to.be.true;
+        const setPaths = mockHvigorPathsSetter(compilerOptions);
+        try {
+            serviceChecker([EXPECT_INDEX_ETS], null, null, null, rollupObject.share);
+            const firstBuilder = globalProgram.builderProgram;
+            const firstService = (rollupObject.share.cache.get('service') as { service: ts.LanguageService }).service;
+            expect(firstService != null).to.be.true;
+            expect(setPaths.callCount).to.equal(1);
+            fs.writeFileSync(tsBuildInfoFilePath, 'mock tsbuildinfo content');
 
-        // Mock suspicious SDK error on current builderProgram so ensureHealthyProgram detects it
-        const sdkPath = path.resolve(projectConfig.etsLoaderPath, '../../../');
-        const sdkSourceFile = { fileName: path.resolve(sdkPath, 'api/@arkts.collections.d.ets') } as ts.SourceFile;
-        const mockSdkDiag: ts.Diagnostic = {
-            file: sdkSourceFile,
-            start: 0,
-            length: 1,
-            messageText: 'A computed property name in an interface must refer to unique symbol',
-            category: ts.DiagnosticCategory.Error,
-            code: 1165
-        };
-        const originGetSemanticDiagnostics = globalProgram.builderProgram.getSemanticDiagnostics;
-        globalProgram.builderProgram.getSemanticDiagnostics = () => [mockSdkDiag];
-
-        // Ensure healthy program resets service cache on suspicious SDK errors and purges tsbuildinfo to avoid dirty diagnostic replay
-        ensureHealthyProgram([EXPECT_INDEX_ETS], undefined, null, rollupObject.share);
-        expect(fs.existsSync(tsBuildInfoFilePath)).to.be.false;
-
-        globalProgram.builderProgram.getSemanticDiagnostics = originGetSemanticDiagnostics;
-        if (fs.existsSync(tsBuildInfoFilePath)) {
-            fs.unlinkSync(tsBuildInfoFilePath);
+            const sdkPath = path.resolve(projectConfig.etsLoaderPath, '../../../');
+            const sdkSourceFile = { fileName: path.resolve(sdkPath, 'api/@arkts.collections.d.ets') } as ts.SourceFile;
+            const mockSdkDiag: ts.Diagnostic = {
+                file: sdkSourceFile,
+                start: 0,
+                length: 1,
+                messageText: 'A computed property name in an interface must refer to unique symbol',
+                category: ts.DiagnosticCategory.Error,
+                code: 1165
+            };
+            const diagnostics = sinon.stub(firstBuilder, 'getSemanticDiagnostics').returns([mockSdkDiag]);
+            try {
+                // The retry uses the same Hvigor setter, not a freshly installed one.
+                ensureHealthyProgram([EXPECT_INDEX_ETS], undefined, null, rollupObject.share);
+                expect(setPaths.callCount).to.equal(2);
+                expect(globalProgram.builderProgram).not.to.equal(firstBuilder);
+                expect(fs.existsSync(tsBuildInfoFilePath)).to.be.false;
+            } finally {
+                diagnostics.restore();
+            }
+        } finally {
+            if (originalPaths) {
+                Object.defineProperty(compilerOptions, 'paths', originalPaths);
+            } else {
+                delete compilerOptions.paths;
+            }
+            if (fs.existsSync(tsBuildInfoFilePath)) {
+                fs.unlinkSync(tsBuildInfoFilePath);
+            }
+            resetEtsCheck();
         }
-        resetEtsCheck();
     });
 
     mocha.it('1-3-5: test continuous self-healing lifecycle resets across multiple builds in serviceChecker', function () {
@@ -1180,60 +1205,288 @@ mocha.describe('module resolution memoization', () => {
     restoreProjectConfig();
   });
 
-  function installPathsSetter(options: ts.CompilerOptions): void {
-    let mergedPaths: NonNullable<ts.CompilerOptions['paths']> = { '*': ['initial/*'], '@alias/*': ['alias/*'] };
-    // Match the Hvigor merge of two wildcard rules.
-    Object.defineProperty(options, 'paths', {
-      enumerable: true,
-      configurable: true,
-      get: () => mergedPaths,
-      set(incomingPaths: NonNullable<ts.CompilerOptions['paths']>) {
-        mergedPaths['*'] = [...new Set([...mergedPaths['*'], ...incomingPaths['*']])];
-        delete incomingPaths['*'];
-        mergedPaths = { ...mergedPaths, ...incomingPaths };
-      }
-    });
-  }
-
-  mocha.it('freezes the merged Hvigor paths after configuration and reuses them in Rollup preview', () => {
+  mocha.it('reuses a frozen snapshot in Rollup preview without freezing Hvigor paths', () => {
     const resolveModuleName = sinon.stub().returns({ resolvedModule: makeResolvedModule(dependency) });
-    const config = { cachePath: process.cwd(), projectPath: process.cwd() };
+    const createWatchCompilerHost = sinon.stub().returns({});
+    const config = { cachePath: process.cwd(), projectPath: process.cwd(), compilerTypes: ['initial-types'] };
     const isolatedChecker: typeof checker = proxyquire('../../lib/ets_checker', {
       '../main': { projectConfig: config },
-      'typescript': { ...ts, createWatchCompilerHost: sinon.stub().returns({}), resolveModuleName }
+      'typescript': { ...ts, createWatchCompilerHost, resolveModuleName }
     });
     const savedCompileTool: string | undefined = process.env.compileTool;
     process.env.compileTool = 'rollup';
     try {
-      installPathsSetter(isolatedChecker.compilerOptions);
+      const setPaths = mockHvigorPathsSetter(isolatedChecker.compilerOptions);
       isolatedChecker.createWatchCompilerHost([], () => {}, () => {}, () => {}, false, [path.resolve('first-lib')]);
       isolatedChecker.resolveModuleNames(['shared', 'other'], first);
       const firstPaths = resolveModuleName.firstCall.args[2].paths;
       expect(firstPaths).to.deep.equal({ '*': ['initial/*', '*', path.join('first-lib', '*')], '@alias/*': ['alias/*'] });
       expect(Object.isFrozen(firstPaths)).to.be.true;
-      expect(isolatedChecker.compilerOptions.paths).to.equal(firstPaths);
+      expect(isolatedChecker.compilerOptions.paths).not.to.equal(firstPaths);
+      expect(Object.isFrozen(isolatedChecker.compilerOptions.paths)).to.be.false;
       expect(resolveModuleName.secondCall.args[2].paths).to.equal(firstPaths);
 
       isolatedChecker.createWatchCompilerHost([], () => {}, () => {}, () => {}, true);
-      expect(isolatedChecker.compilerOptions.paths).to.equal(firstPaths);
+      expect(setPaths.callCount).to.equal(1);
 
-      // Hvigor installs a new setter with new build configuration before starting a new build.
-      installPathsSetter(isolatedChecker.compilerOptions);
+      const firstHvigorPaths = isolatedChecker.compilerOptions.paths;
+      config.compilerTypes = ['updated-types'];
+      isolatedChecker.createWatchCompilerHost([], () => {}, () => {}, () => {}, false, [path.resolve('first-lib')]);
+      expect(isolatedChecker.compilerOptions.paths).not.to.equal(firstHvigorPaths);
+      expect(createWatchCompilerHost.lastCall.args[1].paths).to.equal(firstPaths);
+      expect(createWatchCompilerHost.lastCall.args[1].types).to.deep.equal(['updated-types']);
+
+      isolatedChecker.compilerOptions.paths['@alias/*'].push('another-alias/*');
+      expect(firstPaths['@alias/*']).to.deep.equal(['alias/*']);
+      // Resolve the same import again even if this file is outside the incremental recheck set.
+      isolatedChecker.shouldResolvedFiles.add(second);
       isolatedChecker.createWatchCompilerHost([], () => {}, () => {}, () => {},
         false, [path.resolve('first-lib'), path.resolve('second-lib')]);
-      isolatedChecker.resolveModuleNames(['shared'], second);
+      isolatedChecker.resolveModuleNames(['shared', 'other'], first);
       const updatedPaths = resolveModuleName.lastCall.args[2].paths;
+      expect(setPaths.callCount).to.equal(3);
       expect(updatedPaths).not.to.equal(firstPaths);
       expect(Object.isFrozen(updatedPaths)).to.be.true;
       expect(updatedPaths['*']).to.deep.equal(['initial/*', '*', path.join('first-lib', '*'), path.join('second-lib', '*')]);
       expect(firstPaths['*']).to.deep.equal(['initial/*', '*', path.join('first-lib', '*')]);
     } finally {
+      isolatedChecker.shouldResolvedFiles.delete(second);
       isolatedChecker.resetEtsCheck();
       if (savedCompileTool === undefined) {
         delete process.env.compileTool;
       } else {
         process.env.compileTool = savedCompileTool;
       }
+    }
+  });
+
+  mocha.it('resolves the same import to a new file after Hvigor reorders candidate paths', () => {
+    const projectPath = path.resolve('virtual-paths-project');
+    const importer = path.join(projectPath, 'main.ets');
+    const firstTarget = path.join(projectPath, 'v1', 'shared.ts');
+    const secondTarget = path.join(projectPath, 'v2', 'shared.ts');
+    const files: Set<string> = new Set([firstTarget, secondTarget]);
+    const directories: Set<string> = new Set([projectPath, path.dirname(firstTarget), path.dirname(secondTarget)]);
+    const config = { projectPath, cachePath: path.join(projectPath, 'cache'), xtsMode: true };
+    const isolatedChecker: typeof checker = proxyquire('../../lib/ets_checker', {
+      '../main': { projectConfig: config },
+      'typescript': {
+        ...ts,
+        sys: {
+          ...ts.sys,
+          fileExists: (fileName: string): boolean => files.has(path.normalize(fileName)),
+          directoryExists: (dirName: string): boolean => directories.has(path.normalize(dirName)),
+          realpath: (fileName: string): string => fileName
+        },
+        createWatchCompilerHost: sinon.stub().returns({})
+      }
+    });
+    const setPaths = mockHvigorPathsSetter(isolatedChecker.compilerOptions);
+    const configure = (): void => {
+      isolatedChecker.createWatchCompilerHost([], () => {}, () => {}, () => {});
+    };
+    const resolve = (): string => path.normalize(isolatedChecker.resolveModuleNames(['@alias/shared'], importer)[0].resolvedFileName);
+
+    try {
+      isolatedChecker.compilerOptions.paths['@alias/*'] = ['v1/*', 'v2/*'];
+      configure();
+      expect(resolve()).to.equal(firstTarget);
+
+      // Leave v1 on disk and keep the importer out of the incremental recheck set.
+      // A cached result from either layer would still point to v1.
+      isolatedChecker.shouldResolvedFiles.add(second);
+      isolatedChecker.compilerOptions.paths['@alias/*'] = ['v2/*', 'v1/*'];
+      configure();
+      expect(setPaths.callCount).to.equal(2);
+      expect(resolve()).to.equal(secondTarget);
+
+      // Both wildcards have the same prefix and match the import. The first rule wins.
+      isolatedChecker.compilerOptions.paths['@alias/*d'] = ['v1/shared.ts'];
+      configure();
+      expect(resolve()).to.equal(secondTarget);
+      const targets = isolatedChecker.compilerOptions.paths['@alias/*'];
+      delete isolatedChecker.compilerOptions.paths['@alias/*'];
+      isolatedChecker.compilerOptions.paths['@alias/*'] = targets;
+      configure();
+      expect(resolve()).to.equal(firstTarget);
+    } finally {
+      isolatedChecker.shouldResolvedFiles.delete(second);
+      isolatedChecker.resetEtsCheck();
+    }
+  });
+
+  function configureAliasPaths(options: ts.CompilerOptions, paths: NonNullable<ts.CompilerOptions['paths']>): void {
+    delete options.paths['@alias/*'];
+    delete options.paths['@alias/*d'];
+    Object.assign(options.paths, paths);
+  }
+
+  function inspectAliasProgram(service: ts.LanguageService, importer: string): {
+    targets: string[],
+    diagnostics: { code: number, start: number | undefined, message: string }[]
+  } {
+    const builder = service.getBuilderProgram(/*withLinterProgram*/ true);
+    const program = builder.getProgram();
+    const targets = program.getSourceFiles()
+      .map(file => path.normalize(file.fileName))
+      .filter(fileName => path.basename(fileName) === 'shared.ts');
+    const diagnostics = builder.getSemanticDiagnostics(program.getSourceFile(importer)).map(diagnostic => ({
+      code: diagnostic.code,
+      start: diagnostic.start,
+      message: ts.flattenDiagnosticMessageText(diagnostic.messageText, '\n')
+    }));
+    return { targets, diagnostics };
+  }
+
+  for (const reorderRules of [false, true]) {
+    const change = reorderRules ? 'wildcard rule order' : 'the alias target';
+    mocha.it(`checks the updated import when a reused LanguageService changes ${change}`, () => {
+      const projectPath = fs.mkdtempSync(path.join(os.tmpdir(), 'ets-checker-alias-'));
+      const config = { projectPath, cachePath: path.join(projectPath, 'cache'), xtsMode: true };
+      const importer = path.join(projectPath, 'main.ts');
+      const firstTarget = path.join(projectPath, 'v1', 'shared.ts');
+      const secondTarget = path.join(projectPath, 'v2', 'shared.ts');
+      const firstPaths = reorderRules ?
+        { '@alias/*': ['v1/*'], '@alias/*d': ['v2/shared.ts'] } : { '@alias/*': ['v1/*'] };
+      const updatedPaths = reorderRules ?
+        { '@alias/*d': ['v2/shared.ts'], '@alias/*': ['v1/*'] } : { '@alias/*': ['v2/*'] };
+      const isolatedChecker: typeof checker = proxyquire('../../lib/ets_checker', { '../main': { projectConfig: config } });
+      const share = { projectConfig: config, cache: new Map(), commonCache: new Map() };
+      const savedWatchMode = process.env.watchMode;
+      process.env.watchMode = 'false';
+
+      try {
+        fs.mkdirSync(path.dirname(firstTarget));
+        fs.mkdirSync(path.dirname(secondTarget));
+        fs.writeFileSync(importer, "import { a } from '@alias/shared';\nexport const value = a;\n");
+        fs.writeFileSync(firstTarget, 'export const a = 1;\n');
+        fs.writeFileSync(secondTarget, 'export const b = 2;\n');
+
+        mockHvigorPathsSetter(isolatedChecker.compilerOptions);
+        configureAliasPaths(isolatedChecker.compilerOptions, firstPaths);
+        const original = isolatedChecker.createLanguageService([importer], [], undefined, share);
+        expect(inspectAliasProgram(original, importer)).to.deep.equal({ targets: [firstTarget], diagnostics: [] });
+
+        // Neither the importer nor the target files are changed between the two runs.
+        configureAliasPaths(isolatedChecker.compilerOptions, updatedPaths);
+        const reused = isolatedChecker.createLanguageService([importer], [], undefined, share);
+        expect(reused).to.equal(original);
+        const incrementalResult = inspectAliasProgram(reused, importer);
+
+        const cleanChecker: typeof checker = proxyquire('../../lib/ets_checker', { '../main': { projectConfig: config } });
+        mockHvigorPathsSetter(cleanChecker.compilerOptions);
+        configureAliasPaths(cleanChecker.compilerOptions, updatedPaths);
+        const clean = cleanChecker.createLanguageService([importer], []);
+        const cleanResult = inspectAliasProgram(clean, importer);
+        expect(cleanResult.targets).to.deep.equal([secondTarget]);
+        expect(cleanResult.diagnostics.map(diagnostic => diagnostic.code)).to.deep.equal([2305]);
+        expect(incrementalResult).to.deep.equal(cleanResult);
+      } finally {
+        isolatedChecker.resetEtsCheck();
+        if (savedWatchMode === undefined) {
+          delete process.env.watchMode;
+        } else {
+          process.env.watchMode = savedWatchMode;
+        }
+        fs.rmSync(projectPath, { recursive: true, force: true });
+      }
+    });
+  }
+
+  for (const directoryExistsInitially of [true, false]) {
+    const generatedEntry = directoryExistsInitially ? 'a new file' : 'a new directory and file';
+    mocha.it(`resolves ${generatedEntry} after a cached miss and a paths update`, () => {
+      const projectPath = path.resolve('virtual-generated-paths-project');
+      const importer = path.join(projectPath, 'main.ets');
+      const generatedDir = path.join(projectPath, 'generated');
+      const target = path.join(generatedDir, 'shared.ts');
+      const files = new Set<string>();
+      const directories = new Set<string>([projectPath]);
+      if (directoryExistsInitially) {
+        directories.add(generatedDir);
+      }
+      const fileExists = sinon.spy((fileName: string): boolean => files.has(path.normalize(fileName)));
+      const directoryExists = sinon.spy((dirName: string): boolean => directories.has(path.normalize(dirName)));
+      const config = { projectPath, cachePath: path.join(projectPath, 'cache'), xtsMode: true };
+      const isolatedChecker: typeof checker = proxyquire('../../lib/ets_checker', {
+        '../main': { projectConfig: config },
+        'typescript': {
+          ...ts,
+          sys: { ...ts.sys, fileExists, directoryExists, realpath: (fileName: string): string => fileName },
+          createWatchCompilerHost: sinon.stub().returns({})
+        }
+      });
+      const setPaths = mockHvigorPathsSetter(isolatedChecker.compilerOptions);
+      const configure = (): void => {
+        isolatedChecker.createWatchCompilerHost([], () => {}, () => {}, () => {});
+      };
+      const resolve = (): string | undefined => {
+        const fileName = isolatedChecker.resolveModuleNames(['@alias/shared'], importer)[0]?.resolvedFileName;
+        return fileName && path.normalize(fileName);
+      };
+
+      try {
+        isolatedChecker.compilerOptions.paths['@alias/*'] = ['generated/*', 'fallback/*'];
+        configure();
+        expect(resolve()).to.be.undefined;
+        // Confirm the first resolution actually cached a negative filesystem answer.
+        const probe = directoryExistsInitially ? fileExists : directoryExists;
+        const missing = directoryExistsInitially ? target : generatedDir;
+        expect(probe.getCalls().some(call => path.normalize(call.args[0]) === missing && call.returnValue === false)).to.be.true;
+
+        directories.add(generatedDir);
+        files.add(target);
+        isolatedChecker.compilerOptions.paths['@alias/*'] = ['generated/*'];
+        configure();
+        expect(setPaths.callCount).to.equal(2);
+        expect(resolve()).to.equal(target);
+      } finally {
+        isolatedChecker.resetEtsCheck();
+      }
+    });
+  }
+
+  mocha.it('refreshes cached realpath after a paths update', () => {
+    const config = { projectPath: process.cwd(), cachePath: process.cwd() };
+    const createWatchCompilerHost = sinon.stub().returns({});
+    const isolatedChecker: typeof checker = proxyquire('../../lib/ets_checker', {
+      '../main': { projectConfig: config },
+      'typescript': {
+        ...ts,
+        sys: { ...ts.sys, realpath },
+        createWatchCompilerHost
+      }
+    });
+    mockHvigorPathsSetter(isolatedChecker.compilerOptions);
+    const configure = (): void => {
+      isolatedChecker.createWatchCompilerHost([], () => {}, () => {}, () => {});
+    };
+
+    try {
+      configure();
+      const host = isolatedChecker.moduleResolutionHostTest;
+      const oldTarget = path.resolve('v1', 'shared.ts');
+      const newTarget = path.resolve('v2', 'shared.ts');
+      realpath.withArgs(dependency).returns(oldTarget);
+      expect(host.realpath(dependency)).to.equal(oldTarget);
+
+      realpath.withArgs(dependency).returns(newTarget);
+      configure();
+      expect(host.realpath(dependency)).to.equal(oldTarget);
+
+      isolatedChecker.compilerOptions.paths['@alias/*'] = ['v2/*'];
+      configure();
+      expect(host.realpath(dependency)).to.equal(newTarget);
+
+      const previousPaths = createWatchCompilerHost.lastCall.args[1].paths;
+      config.projectPath = path.resolve('new-base');
+      realpath.withArgs(dependency).returns(oldTarget);
+      configure();
+      expect(createWatchCompilerHost.lastCall.args[1].paths).to.equal(previousPaths);
+      expect(host.realpath(dependency)).to.equal(oldTarget);
+      expect(realpath.callCount).to.equal(3);
+    } finally {
+      isolatedChecker.resetEtsCheck();
     }
   });
 
