@@ -144,7 +144,7 @@ import { FileManager, isMixCompile } from './fast_build/ark_compiler/interop/int
 import { ARKTS_1_2 } from './fast_build/ark_compiler/interop/pre_define';
 import { ISdkApiValues, fetchStylesDecoratorVersionCondition } from './ui_utils';
 import { checkScrollContainerSize } from './scroll_container_size_check';
-import { validateBuilderDecorator } from './parse_builder_optimize';
+import { validateBuilderDecorator, validateBuilderOptionsKeys } from './parse_builder_optimize';
 import { createHelperFunctionDeclaration, isPointVersion, processAvailableStatement } from './process_available_statement';
 import {
   checkTypeReference,
@@ -1103,6 +1103,7 @@ function validateMemberBuilderDecoratorArguments(node: ts.MethodDeclaration,
 function validateGlobalBuilderDecoratorArguments(node: ts.FunctionDeclaration,
   sourceFileNode: ts.SourceFile, log: LogInfo[]): void {
   const builderDecorator: ts.Decorator | undefined = findBuilderDecorator(node);
+  validateBuilderOptionsKeys(builderDecorator, log);
   if (!builderDecorator || !ts.isCallExpression(builderDecorator.expression)) {
     // bare '@Builder': original usage, no diagnostic
     return;

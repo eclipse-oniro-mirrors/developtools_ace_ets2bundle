@@ -15,6 +15,7 @@
 
 import ts from 'typescript';
 import { LogInfo, LogType } from './utils';
+import { BUILDER_DECORATOR_OPTION_IS_PLACEHOLDER } from './pre_define';
 
 
 export const COMPONENT_BUILDER_DECORATOR_NAME: string = 'Builder';
@@ -46,5 +47,42 @@ function validateBuilderInInterfaceDecl(
         message: message,
         pos: node.getStart(),
         fileName: sourceFileNode.fileName
+    });
+}
+
+export function validateBuilderOptionsKeys(
+    decoratorNode: ts.Decorator | undefined,
+    log: LogInfo[]
+): void {
+    if (!decoratorNode || !ts.isCallExpression(decoratorNode.expression)) {
+        return;
+    }
+    const args: readonly ts.Expression[] = decoratorNode.expression.arguments;
+    if (args.length === 0 || !ts.isObjectLiteralExpression(args[0])) {
+        return;
+    }
+    const argProperties: ts.NodeArray<ts.ObjectLiteralElementLike> = args[0].properties;
+    let isPlaceholderNums: number = 0;
+    let propertyName: string | undefined;
+    argProperties.forEach(argProperty => {
+        if (!ts.isPropertyAssignment(argProperty)) {
+            return;
+        }
+        propertyName = ts.isIdentifier(argProperty.name) || ts.isStringLiteral(argProperty.name) ?
+            argProperty.name.text : undefined;
+        (propertyName === BUILDER_DECORATOR_OPTION_IS_PLACEHOLDER) && isPlaceholderNums++;
+    });
+    (isPlaceholderNums > 1) && validateDuplicatePlaceholderKeys(args[0], log);
+}
+
+function validateDuplicatePlaceholderKeys(
+    node: ts.ObjectLiteralExpression,
+    log: LogInfo[]
+): void {
+    log.push({
+        type: LogType.ERROR,
+        message: `An object literal cannot have multiple properties with the same name.`,
+        pos: node.getStart(),
+        code: '10905392'
     });
 }
