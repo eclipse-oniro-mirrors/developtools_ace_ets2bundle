@@ -353,14 +353,11 @@ export class ComponentTransformer extends AbstractVisitor {
         });
     }
 
-    processComponent(
-        node: arkts.ClassDeclaration | arkts.ETSStructDeclaration
-    ): arkts.ClassDeclaration | arkts.ETSStructDeclaration {
-        const scopeInfo = this.scopeInfos[this.scopeInfos.length - 1];
-        const className = node.definition?.ident?.name;
-        if (!className || scopeInfo?.name !== className) {
-            return node;
-        }
+    private _processComponentDefinition(
+        node: arkts.ClassDeclaration | arkts.ETSStructDeclaration,
+        className: string,
+        scopeInfo: CustomComponentInfo
+    ): arkts.ClassDefinition | null {
         const structPropAnnoMap = new Map();
         const definition: arkts.ClassDefinition = node.definition!;
         if (arkts.isETSStructDeclaration(node)) {
@@ -370,7 +367,7 @@ export class ComponentTransformer extends AbstractVisitor {
                     message: `Structs are not allowed to inherit from classes or implement interfaces.`,
                     level: LogType.ERROR,
                 });
-                return node;
+                return null;
             }
             this.validateBuildMethod(node, className);
             const innerClassFields: arkts.AstNode[] = [];
@@ -411,7 +408,24 @@ export class ComponentTransformer extends AbstractVisitor {
             definition, 
             structPropAnnoMap
         );
+        return newDefinition;
+    }
 
+    processComponent(
+        node: arkts.ClassDeclaration | arkts.ETSStructDeclaration,
+        isFromABC: boolean
+    ): arkts.ClassDeclaration | arkts.ETSStructDeclaration {
+        const scopeInfo = this.scopeInfos[this.scopeInfos.length - 1];
+        const className = node.definition?.ident?.name;
+        if (!className || scopeInfo?.name !== className) {
+            return node;
+        }
+        const newDefinition: arkts.ClassDefinition | null = isFromABC
+            ? node.definition
+            : this._processComponentDefinition(node, className, scopeInfo);
+        if (newDefinition === null) {
+            return node;
+        }
         if (arkts.isETSStructDeclaration(node)) {
             newDefinition.setFromStructModifier()
             const _node = arkts.factory.createClassDeclaration(newDefinition, node.modifierFlags);
@@ -781,10 +795,10 @@ export class ComponentTransformer extends AbstractVisitor {
         return [originalMember, optionsHasMember];
     }
 
-    visitStruct(node: arkts.ETSStructDeclaration): arkts.ETSStructDeclaration | arkts.ClassDeclaration {
+    visitStruct(node: arkts.ETSStructDeclaration, isFromABC: boolean): arkts.ETSStructDeclaration | arkts.ClassDeclaration {
         this.enterStruct(node);
         if (this.scopeInfos.length > 0 && isComponentStruct(node, this.scopeInfos[this.scopeInfos.length - 1])) {
-            const updateNode = this.processComponent(node);
+            const updateNode = this.processComponent(node, isFromABC);
             this.exitStruct(updateNode);
             return updateNode;
         }
@@ -809,15 +823,18 @@ export class ComponentTransformer extends AbstractVisitor {
         }
     }
 
-    visitETSModule(node: arkts.ETSModule): arkts.ETSModule {
+    visitETSModule(node: arkts.ETSModule, _isFromABC?: boolean): arkts.ETSModule {
         NamespaceProcessor.getInstance().enter();
-        const isNamespace = node.isNamespace;
+        const isNamespace: boolean = node.isNamespace;
+        const isFromABC: boolean = _isFromABC !== undefined
+            ? _isFromABC
+            : !node.isNamespace && !!this.program && arkts.programIsFromABC(this.program);
         const newStatements = node.statements.map((st) => {
             if (arkts.isETSStructDeclaration(st)) {
-                return this.visitStruct(st);
+                return this.visitStruct(st, isFromABC);
             }
             if (arkts.isETSModule(st)) {
-                return this.visitETSModule(st);
+                return this.visitETSModule(st, isFromABC);
             }
             if (!isNamespace) {
                 if (
