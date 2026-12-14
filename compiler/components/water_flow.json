@@ -48,6 +48,9 @@
         "enableScrollWithMouse",
         "scrollBarHeight",
         "enableScrollWithKeyboard",
-        "scrollSnapStrategy"
+        "scrollSnapStrategy",
+        "header",
+        "footer",
+        "sticky"
     ]
 }
