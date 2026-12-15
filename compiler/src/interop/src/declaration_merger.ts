@@ -24,6 +24,7 @@ import {
   escapeRegExp, splitLeadingTrivia, isExternalModuleSpecifier, isNameReferencedInText,
   findNamesMatchingPattern, sortImportLinesFirst, withTopLevelDeclarationModifiers,
   isTypeParameterSymbol, isEnumMemberSymbol, isRightOfMatchingQualifiedName, getLocalNameOfDeclaration,
+  isAnonymousDefaultEntity,
   getDeclarationNode, withNamespaceMemberModifiers, sanitizeDeclarationNode, validateOutput, resolveWithFallback,
   buildBidirectionalMaps, createDeclarationModuleResolver, normalizeForTextDedup, pushCompanionMemberDeduped,
   pushCompanionNsDeduped, EntityKind, SourceFileExt, MergeEntity, NamespaceEmitItem,
@@ -512,6 +513,10 @@ export class DeclarationMerger {
 
   private isDefaultExportNode(node: ts.Node): boolean {
     if (ts.isExportAssignment(node)) {
+      return true;
+    }
+    const modifiers: readonly ts.Modifier[] = ts.canHaveModifiers(node) ? ts.getModifiers(node) ?? [] : [];
+    if (modifiers.some((modifier: ts.Modifier): boolean => modifier.kind === ts.SyntaxKind.DefaultKeyword)) {
       return true;
     }
     if (ts.isExportDeclaration(node) && node.exportClause && !ts.isNamespaceExport(node.exportClause)) {
@@ -1344,7 +1349,7 @@ export class DeclarationMerger {
         targetEmitted.add(normalized);
         targetLines.push(text);
       }
-      if (entity.isDefaultExport) {
+      if (entity.isDefaultExport && !isAnonymousDefaultEntity(entity)) {
         targetLines.push(`export default ${entity.emitName};`);
       }
       if (entity.sourceFileExt !== ctx.primaryExt) {
@@ -1570,10 +1575,12 @@ export class DeclarationMerger {
   }
 
   private emitTopLevelDeclaration(entity: MergeEntity, isExported: boolean): string {
-    const wantExport: boolean = isExported && !entity.isDefaultExport;
+    const wantExport: boolean = isExported &&
+      (!entity.isDefaultExport || entity.exportNames.includes(entity.emitName));
     return this.printDeclarations(entity.declarations, {
-      transformNode: (sanitizedNode: ts.Node): ts.Node =>
-        withTopLevelDeclarationModifiers(sanitizedNode, wantExport),
+      transformNode: isAnonymousDefaultEntity(entity) ?
+        (sanitizedNode: ts.Node): ts.Node => sanitizedNode :
+        (sanitizedNode: ts.Node): ts.Node => withTopLevelDeclarationModifiers(sanitizedNode, wantExport),
       formatText: (text: string): string => text,
       normalizeForDedup: (text: string): string =>
         text.replace(/^export\s+/, '').replace(/^declare\s+/, ''),

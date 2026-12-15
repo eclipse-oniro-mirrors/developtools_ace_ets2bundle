@@ -170,6 +170,19 @@ export function getLocalNameOfDeclaration(declaration: ts.Node): string {
   return 'default';
 }
 
+export function isAnonymousDeclaration(declaration: ts.Node): boolean {
+  if (!isStructDeclaration(declaration) && !ts.isClassDeclaration(declaration) && !ts.isFunctionDeclaration(declaration)) {
+    return false;
+  }
+  const named = declaration as ts.Node & { name?: ts.Node };
+  return !named.name || !ts.isIdentifier(named.name);
+}
+
+export function isAnonymousDefaultEntity(entity: MergeEntity): boolean {
+  return entity.isDefaultExport &&
+    entity.declarations.every((declaration: ts.Declaration): boolean => isAnonymousDeclaration(declaration));
+}
+
 export function findAncestorByKind(node: ts.Node, kind: ts.SyntaxKind): ts.Node | null {
   let current: ts.Node | undefined = node.parent;
   while (current) {
