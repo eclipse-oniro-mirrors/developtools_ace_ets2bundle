@@ -325,7 +325,7 @@ function createContextForAbcCompilation(jobInfo: JobInfo): arkts.Context {
     const ets2pandaCmd = [
         '_',
         '--extension',
-        'ets',
+        'ats',
         '--arktsconfig',
         fileInfo.arktsConfigFile,
         '--output',
@@ -340,7 +340,7 @@ function createContextForAbcCompilation(jobInfo: JobInfo): arkts.Context {
 function createContextForExternalCompilation(jobInfo: JobInfo): arkts.Context {
     const fileInfo = jobInfo.compileFileInfo!;
     const globalContextPtr = jobInfo.globalContextPtr!;
-    const ets2pandaCmd = ['-', '--extension', 'ets', '--arktsconfig', fileInfo.arktsConfigFile];
+    const ets2pandaCmd = ['-', '--extension', 'ats', '--arktsconfig', fileInfo.arktsConfigFile];
     ets2pandaCmd.push(fileInfo.filePath);
     const config = resetConfig(ets2pandaCmd);
     const context = createCacheContextFromFile(config, fileInfo.filePath, globalContextPtr, true);

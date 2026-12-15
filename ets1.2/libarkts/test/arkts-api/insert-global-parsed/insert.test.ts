@@ -36,7 +36,7 @@ suite(util.basename(__filename), () => {
             '--arktsconfig',
             `${DIR}/arktsconfig.json`,
             '--extension',
-            'ets',
+            'ats',
             '--stdlib',
             `${PANDA_SDK_PATH}/ets/stdlib`,
             '--output',

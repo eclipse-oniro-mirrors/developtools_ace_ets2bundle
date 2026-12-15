@@ -159,7 +159,7 @@ function invoke(
     createContext: (fileNames: string[]) => Context
 ): void {
     const stdlib = findStdlib();
-    const cmd = ['--arktsconfig', configPath, '--extension', 'ets', '--stdlib', stdlib, '--output', outputPath];
+    const cmd = ['--arktsconfig', configPath, '--extension', 'ats', '--stdlib', stdlib, '--output', outputPath];
     if (simultaneous) {
         cmd.push('--simultaneous');
     }

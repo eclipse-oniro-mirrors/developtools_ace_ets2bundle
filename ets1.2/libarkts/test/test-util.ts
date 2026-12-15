@@ -158,7 +158,7 @@ export function initConfig() {
         'arktsconfig.json',
         './plugins/input/main.ets',
         '--extension',
-        'ets',
+        'ats',
         '--stdlib',
         `${PANDA_SDK_PATH}/ets/stdlib`,
         '--output',
