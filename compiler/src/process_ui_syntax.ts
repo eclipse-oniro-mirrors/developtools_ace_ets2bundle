@@ -220,7 +220,8 @@ export function processUISyntax(program: ts.Program, ut = false,
     let needsAvailableHelper = false;
     const snapshotMode = useUISemanticSnapshots();
     // Snapshot validation replays diagnostics and does not populate processedAvailableNodes.
-    const useCachedAvailableNodes = !snapshotMode && isBalanceMode(share?.projectConfig?.executionMode);
+    const useCachedAvailableNodes = !snapshotMode &&
+      isBalanceMode(share?.projectConfig?.executionMode, share?.projectConfig?.shouldEmitJs);
     if (snapshotMode) {
       return (node: ts.SourceFile) => {
         needProcessAvailable = /\.apiAvailable/.test(node.getText());

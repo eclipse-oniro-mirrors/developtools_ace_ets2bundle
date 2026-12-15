@@ -651,7 +651,8 @@ async function transform(code: string, id: string) {
   const metaInfo: Object = this.getModuleInfo(id).meta;
   ProjectCollections.projectWhiteListManager?.setCurrentCollector(id);
   const eventValidateEts = createAndStartEvent(eventEtsTransformForEsmodule, 'validateEts');
-  const useCachedAvailableNodes = isBalanceMode(this.share.projectConfig.executionMode);
+  const useCachedAvailableNodes = isBalanceMode(this.share.projectConfig.executionMode,
+    this.share.projectConfig.shouldEmitJs);
   validateEts(code, id, this.getModuleInfo(id).isEntry, logger, targetSourceFile, hvigorLogger, metaInfo,
     useCachedAvailableNodes);
   if (useCachedAvailableNodes) {
@@ -908,7 +909,7 @@ function emitUISnapshotSource(program: ts.Program, source: ts.SourceFile, id: st
       const event = createAndStartEvent(emitEvent, 'emit');
       const stage = MemoryMonitor.recordStage(MemoryDefine.GLOBAL_PROGRAM_UI_KIT);
       const before = transformers(event, createSourceFileReturnTransformers());
-      program.emit(source, createSnapshotEmitWriter(emitted), undefined, undefined, { before, useUIEmitSnapshot: true });
+      program.emit(source, createSnapshotEmitWriter(emitted), undefined, undefined, { before });
       MemoryMonitor.stopRecordStage(stage);
       stopEvent(event);
     } else {

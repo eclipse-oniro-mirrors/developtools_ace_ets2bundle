@@ -16,12 +16,14 @@ import { projectConfig } from '../../main';
 
 let snapshotsEnabled: boolean = false;
 
-export function isBalanceMode(executionMode: string | undefined): boolean {
-  return executionMode === 'balance';
+export function isBalanceMode(executionMode: string | undefined, shouldEmitJs: boolean | undefined): boolean {
+  // Missing shouldEmitJs defaults to JS.
+  return executionMode === 'balance' && shouldEmitJs === false && projectConfig.processTs === true &&
+    (!projectConfig.complieHar || !!projectConfig.UseTsHar || !!projectConfig.byteCodeHar);
 }
 
-export function initializeUISnapshotMode(executionMode: string | undefined): boolean {
-  snapshotsEnabled = isBalanceMode(executionMode) && projectConfig.compileMode === 'esmodule' &&
+export function initializeUISnapshotMode(executionMode: string | undefined, shouldEmitJs: boolean | undefined): boolean {
+  snapshotsEnabled = isBalanceMode(executionMode, shouldEmitJs) && projectConfig.compileMode === 'esmodule' &&
     process.env.compileTool === 'rollup' && process.env.watchMode !== 'true' &&
     !projectConfig.isPreview && !projectConfig.hotReload && !projectConfig.coldReload && !projectConfig.useArkoala;
   return snapshotsEnabled;

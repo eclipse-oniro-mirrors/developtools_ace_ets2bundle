@@ -121,7 +121,8 @@ export function etsChecker() {
         enableAccurateNullChecks: projectConfig.enableAccurateNullChecks,
         skipArkTSLinter: projectConfig.skipArkTSLinter && projectConfig.buildMode.toLowerCase() === DEBUG
       });
-      const useSnapshots = initializeUISnapshotMode(this.share.projectConfig.executionMode);
+      const useSnapshots = initializeUISnapshotMode(this.share.projectConfig.executionMode,
+        this.share.projectConfig.shouldEmitJs);
       initCheckerlessImportPreprocess(this, useSnapshots);
       const logger = this.share.getLogger('etsChecker');
       const rootFileNames: string[] = [];
