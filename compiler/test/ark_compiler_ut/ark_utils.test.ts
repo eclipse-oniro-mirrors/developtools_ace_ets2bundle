@@ -330,8 +330,13 @@ mocha.describe('test ark_utils file api', function () {
         printObfLogger, this.rollup.share.projectConfig, {});
     } catch (e) {
     }
+    // The TypeError text embedded in the message depends on the Node version:
+    // Node >= 16 reports "Cannot read properties of undefined (reading 'obfuscate')"
+    // while older versions report "Cannot read property 'obfuscate' of undefined".
     expect(stub.calledWith(red,
       `ArkTS:INTERNAL ERROR: Failed to obfuscate file '' with arkguard. TypeError: Cannot read properties of undefined (reading 'obfuscate')`
+    ) || stub.calledWith(red,
+      `ArkTS:INTERNAL ERROR: Failed to obfuscate file '' with arkguard. TypeError: Cannot read property 'obfuscate' of undefined`
     )).to.be.true;
     stub.restore();
     SourceMapGenerator.cleanSourceMapObject();
@@ -368,14 +373,23 @@ mocha.describe('test ark_utils file api', function () {
         printObfLogger, this.rollup.share.projectConfig, {});
     } catch (e) {
     }
-    const info = {
+    const expectedInfo = (cause: string): Object => {
+      return {
         code: '10810001',
         description: 'ArkTS compiler Error',
-        cause: "ArkTS:INTERNAL ERROR: Failed to obfuscate file '' with arkguard. TypeError: Cannot read properties of undefined (reading 'obfuscate')",
+        cause: cause,
         position: '',
         solutions: [ 'Please modify the code based on the error information.' ]
+      };
     };
-    expect(stub.calledWith(info)).to.be.true;
+    // The TypeError text embedded in the cause depends on the Node version:
+    // Node >= 16 reports "Cannot read properties of undefined (reading 'obfuscate')"
+    // while older versions report "Cannot read property 'obfuscate' of undefined".
+    expect(stub.calledWith(expectedInfo(
+      "ArkTS:INTERNAL ERROR: Failed to obfuscate file '' with arkguard. TypeError: Cannot read properties of undefined (reading 'obfuscate')"
+    )) || stub.calledWith(expectedInfo(
+      "ArkTS:INTERNAL ERROR: Failed to obfuscate file '' with arkguard. TypeError: Cannot read property 'obfuscate' of undefined"
+    ))).to.be.true;
     stub.restore();
     SourceMapGenerator.cleanSourceMapObject();
   });

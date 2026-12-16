@@ -20,7 +20,6 @@ import * as ts from 'typescript';
 
 import { expandAllImportPaths } from '../../../lib/import_path_expand';
 import {
-  EARLY_RELEASE_CHECKER,
   getCheckerlessImportPathExpandDataSource,
   initCheckerlessImportPreprocess,
   preprocessSourceFileForCheckerlessImport,
@@ -163,13 +162,13 @@ function assertParity(testContent: string, testPkgFiles: Record<string, string>,
   const liveResult = expand(liveCtx.program, liveCtx.testSourceFile, rollupObejct);
 
   const preCtx = createMultiSymbolProgram(testContent, testPkgFiles, testPkgIndex, twoPkgFiles, twoPkgIndex);
-  rollupObejct.share.projectConfig[EARLY_RELEASE_CHECKER] = true;
-  initCheckerlessImportPreprocess(rollupObejct);
+  rollupObejct.share.projectConfig.earlyReleaseChecker = true;
+  initCheckerlessImportPreprocess(rollupObejct, true);
   preprocessSourceFileForCheckerlessImport(preCtx.program, preCtx.testSourceFile);
   const preResult = expandWithoutChecker(preCtx.program, preCtx.testSourceFile, rollupObejct);
 
   resetCheckerlessImportTransform();
-  delete rollupObejct.share.projectConfig[EARLY_RELEASE_CHECKER];
+  rollupObejct.share.projectConfig.earlyReleaseChecker = false;
 
   expect(preResult === liveResult, `\n--- live ---\n${liveResult}\n--- preprocessed ---\n${preResult}\n`).to.be.true;
 }

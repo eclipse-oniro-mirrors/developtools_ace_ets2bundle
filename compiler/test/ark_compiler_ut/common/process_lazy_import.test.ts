@@ -824,7 +824,7 @@ mocha.describe('process Lazy Imports tests', function () {
     expect(getCheckerlessLazyImportResolver()).to.be.undefined;
 
     projectConfig.earlyReleaseChecker = true;
-    initCheckerlessImportPreprocess({ share: { projectConfig: { earlyReleaseChecker: true, autoLazyImport: true } } });
+    initCheckerlessImportPreprocess({ share: { projectConfig: { earlyReleaseChecker: true, autoLazyImport: true } } }, true);
     program.getSourceFiles().forEach(sourceFileInProgram => {
       preprocessSourceFileForCheckerlessImport(program, sourceFileInProgram);
     });
@@ -851,7 +851,7 @@ mocha.describe('process Lazy Imports tests', function () {
     const liveOutput: string = ts.createPrinter({ newLine: ts.NewLineKind.LineFeed }).printFile(liveTransformed);
     expect(liveOutput).to.equal(LAZY_PREPROCESS_EXPECT);
 
-    initCheckerlessImportPreprocess({ share: { projectConfig: { earlyReleaseChecker: true, autoLazyImport: true } } });
+    initCheckerlessImportPreprocess({ share: { projectConfig: { earlyReleaseChecker: true, autoLazyImport: true } } }, true);
     program.getSourceFiles().forEach(sourceFileInProgram => {
       preprocessSourceFileForCheckerlessImport(program, sourceFileInProgram);
     });
@@ -870,7 +870,7 @@ mocha.describe('process Lazy Imports tests', function () {
   mocha.it('5-3: startLazyImportPreprocess is skipped when autoLazyImport is off', function () {
     const { program } = createLazyPreprocessProgram();
     projectConfig.earlyReleaseChecker = true;
-    initCheckerlessImportPreprocess({ share: { projectConfig: { earlyReleaseChecker: true, autoLazyImport: false } } });
+    initCheckerlessImportPreprocess({ share: { projectConfig: { earlyReleaseChecker: true, autoLazyImport: false } } }, true);
     program.getSourceFiles().forEach(sourceFileInProgram => {
       preprocessSourceFileForCheckerlessImport(program, sourceFileInProgram);
     });

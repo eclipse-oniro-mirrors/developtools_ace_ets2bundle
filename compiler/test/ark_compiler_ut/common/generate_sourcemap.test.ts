@@ -57,6 +57,7 @@ import {
 import { checkArkCompilerCacheInfo, shouldInvalidCache } from '../../../lib/fast_build/ark_compiler/cache';
 import { BytecodeObfuscator } from '../../../lib/fast_build/ark_compiler/bytecode_obfuscator';
 import * as arkUtils from '../../../lib/fast_build/ark_compiler/utils';
+import { ArkObfuscator } from 'arkguard';
 
 const prefix = `${ENTRY_PACKAGE_NAME_DEFAULT}|${ENTRY_PACKAGE_NAME_DEFAULT}|${ENTRY_MODULE_VERSION_DEFAULT}|`;
 let entryPkgInfo = `${ENTRY_PACKAGE_NAME_DEFAULT}|${ENTRY_MODULE_VERSION_DEFAULT}`;
@@ -204,6 +205,32 @@ function entryKey(): string {
 mocha.describe('test generate_sourcemap api', function () {
   mocha.before(function () {
     this.rollup = new RollUpPluginMock();
+    // getPkgInfoByModuleId()/genKey() with shouldObfuscateFileName delegates to arkguard
+    // mangleFilePath(), which requires file name obfuscation state to be initialized.
+    // Initialize it with the same reserved file names as ark_utils.test.ts (8-2) so cases
+    // 1-5 and 2-5 also pass when this file runs standalone instead of after ark_utils.test.js.
+    const arkguardConfig = {
+      mRenameFileName: {
+        mEnable: true,
+        mNameGeneratorType: 1,
+        mReservedFileNames: [
+          'entry',
+          'mnt',
+          'application',
+          'src',
+          'main',
+          'ets',
+          'build',
+          'default',
+          'cache',
+          'default',
+          'default@CompileArkTS',
+          'esmodule',
+          'release'
+        ],
+      }
+    };
+    new ArkObfuscator().init(arkguardConfig);
   });
 
   mocha.after(() => {
