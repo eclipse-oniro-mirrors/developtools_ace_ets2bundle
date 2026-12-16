@@ -41,6 +41,6 @@ function _checkStructAttributeNoType(
     this.report({
         node: node,
         level: LogType.ERROR,
-        message: `Struct property '${propertyName}' has no type.`,
+        message: `The property '${propertyName}' must specify a type.`,
     });
 }

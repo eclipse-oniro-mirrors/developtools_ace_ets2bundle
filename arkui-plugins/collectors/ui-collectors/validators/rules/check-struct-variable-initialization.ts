@@ -73,10 +73,11 @@ function _checkStructVariableInitialization(
             continue;
         }
         if (!hasValue) {
+            const propertyName = metadata.name ? ` '${metadata.name}'` : '';
             this.report({
                 node: annotation,
                 level: LogType.ERROR,
-                message: `The '@${decoratorName}' property must be specified a default value.`,
+                message: `The '@${decoratorName}' property${propertyName} must be specified a default value.`,
             });
         }
     }

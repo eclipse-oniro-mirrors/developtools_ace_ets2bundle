@@ -119,7 +119,7 @@ function checkEnvVariableType<T extends arkts.AstNode = arkts.ClassProperty>(
         this.report({
             node: _node,
             level: LogType.ERROR,
-            message: `Invalid parameter. State variables decorated with '@Env' of '${envTypeName.currentTypeName}' can only accept ${expectedKey}.`,
+            message: `Invalid parameter. State variables decorated with '@Env' of type '${envTypeName.currentTypeName}' can only accept ${expectedKey}.`,
         });
     }
 }
@@ -211,7 +211,7 @@ function checkEnvInitForProperty<T extends arkts.AstNode = arkts.CallExpression>
         this.report({
             node: prop,
             level: LogType.ERROR,
-            message: `Within structs decorated with '@ComponentV2', '${decoratorName}' can only initialize variables decorated with '@Param'.`,
+            message: `Within structs decorated with '@ComponentV2', '@${decoratorName}' can only initialize variables decorated with '@Param'.`,
         });
     }
 }
@@ -304,7 +304,7 @@ function reportEnvInvalidType(
         node,
         level: LogType.ERROR,
         message: `The '@Env' annotation can only decorate 'WindowSizeLayoutBreakpointInfo', 'SizeInVP', 'Size', ` +
-            `'UIEnvWindowAvoidAreaInfoVP', 'UIEnvWindowAvoidAreaInfoPX' classes and their child classes.`,
+            `'UIEnvWindowAvoidAreaInfoPX', 'UIEnvWindowAvoidAreaInfoVP' classes or their child classes.`,
     });
 }
 

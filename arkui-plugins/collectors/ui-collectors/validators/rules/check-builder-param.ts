@@ -55,7 +55,7 @@ function _checkBuilderParam(
         this.report({
             node: call,
             level: LogType.ERROR,
-            message: `In the trailing lambda case, '${structName}' must have at least one property decorated with @BuilderParam, and its last @BuilderParam expects no parameter.`,
+            message: `In the trailing lambda case, '${structName}' must have at least one property decorated with '@BuilderParam'.`,
         });
         return;
     }
@@ -64,7 +64,7 @@ function _checkBuilderParam(
         this.report({
             node: call,
             level: LogType.ERROR,
-            message: `In the trailing lambda case, '${structName}' must have one and only one property decorated with @BuilderParam, and its @BuilderParam expects no parameter.`,
+            message: `In the trailing lambda case, '${structName}' must have one and only one property decorated with '@BuilderParam'.`,
         });
         return;
     }

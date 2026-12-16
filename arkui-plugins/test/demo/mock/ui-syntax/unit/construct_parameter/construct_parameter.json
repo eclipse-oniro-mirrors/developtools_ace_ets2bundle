@@ -64,7 +64,7 @@
    "construct_parameter_6": {
     "messages": [
       {
-        "message": "'@BuilderParam' attribute 'content' can only initialized by '@Builder' function or '@Builder' method in struct.",
+        "message": "'@BuilderParam' attribute 'content' can only be initialized by '@Builder' function or '@Builder' method in struct.",
         "position": {
           "line": 39,
           "column": 31

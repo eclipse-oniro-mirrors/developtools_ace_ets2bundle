@@ -2,14 +2,14 @@
   "entry_localstorage_check_1": {
     "messages": [
       {
-        "message": "The LocalStorageLink decorated 'local_link_value' cannot be declared as public.",
+        "message": "Property 'local_link_value' can not be decorated with both '@LocalStorageLink' and public.",
         "position": {
           "line": 26,
           "column": 4
         }
       },
       {
-        "message": "The StorageLink decorated 'storage_link_value' cannot be declared as public.",
+        "message": "Property 'storage_link_value' can not be decorated with both '@StorageLink' and public.",
         "position": {
           "line": 28,
           "column": 4

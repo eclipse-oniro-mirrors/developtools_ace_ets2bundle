@@ -52,7 +52,7 @@ function _checkReusableV2Decorator(
         this.report({
             node: struct,
             level: LogType.ERROR,
-            message: `@ReusableV2 is only applicable to custom components decorated by @ComponentV2.`,
+            message: `'@ReusableV2' is only applicable to custom components decorated by '@ComponentV2'.`,
         });
     }
 }

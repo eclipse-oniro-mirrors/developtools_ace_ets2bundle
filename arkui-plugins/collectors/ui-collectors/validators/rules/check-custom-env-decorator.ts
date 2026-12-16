@@ -56,7 +56,7 @@ function _checkCustomEnvDecorator(
             this.report({
                 node: keyInfo.varDecl,
                 level: LogType.ERROR,
-                message: `Invalid key for '@CustomEnv', '@CustomEnv' key must be global const and created from CustomEnvKey.create<T>()`,
+                message: `Invalid key for '@CustomEnv', '@CustomEnv' key must be global const and created from CustomEnvKey.create<T>().`,
             });
         }
     }

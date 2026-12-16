@@ -2,7 +2,7 @@
   "main_pages_entry_check_1": {
     "messages": [
       {
-        "message": "A page configured in 'main_pages. json or build-profile. json5' must have one and only one '@Entry' annotation.",
+        "message": "A page configured in 'main_pages.json or build-profile.json5' must have one and only one '@Entry' annotation.",
         "position": {
           "line": 24,
           "column": 8

@@ -49,14 +49,14 @@
   "componentV2_mix_check_4": {
     "messages": [
       {
-        "message": "A V2 component cannot be used with any member property decorated by '@Link' in a V1 component.",
+        "message": "A V2 component cannot be used with any member property annotated by '@Link' in a V1 component.",
         "position": {
           "line": 61,
           "column": 7
         }
       },
       {
-        "message": "A V2 component cannot be used with any member property decorated by '@Link' in a V1 component.",
+        "message": "A V2 component cannot be used with any member property annotated by '@Link' in a V1 component.",
         "position": {
           "line": 109,
           "column": 7

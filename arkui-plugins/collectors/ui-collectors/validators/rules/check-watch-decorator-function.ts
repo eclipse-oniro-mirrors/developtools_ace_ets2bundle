@@ -91,7 +91,7 @@ function validateWatchDecorator(
         this.report({
             node: watchDecorator,
             level: LogType.ERROR,
-            message: `'@watch' cannot be used with '${parameterName}'. Apply it only to parameters that correspond to existing methods.`,
+            message: `'@Watch' cannot be used with '${parameterName}'. Apply it only to parameters that correspond to existing methods.`,
             suggestions: [createSuggestion(
                 `\n${parameterName}(){\n}`,
                 member.endPosition,

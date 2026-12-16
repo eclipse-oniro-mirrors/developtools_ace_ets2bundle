@@ -2,7 +2,7 @@
   "demo-1": {
     "messages": [
       {
-        "message": "The Link decorated 'link_value' cannot be declared as private.",
+        "message": "Property 'link_value' can not be decorated with both '@Link' and private.",
         "position": {
           "line": 31,
           "column": 4
@@ -16,7 +16,7 @@
         }
       },
       {
-        "message": "The ObjectLink decorated 'objectLink_value' cannot be declared as private.",
+        "message": "Property 'objectLink_value' can not be decorated with both '@ObjectLink' and private.",
         "position": {
           "line": 32,
           "column": 4

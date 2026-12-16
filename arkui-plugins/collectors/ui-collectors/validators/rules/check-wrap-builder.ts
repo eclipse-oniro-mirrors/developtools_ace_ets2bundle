@@ -62,6 +62,6 @@ function _checkWrapBuilder(this: BaseValidator<arkts.CallExpression, CallInfo>, 
     this.report({
         node: funcIdentifier,
         level: LogType.ERROR,
-        message: `The wrapBuilder\'s parameter should be @Builder function.`,
+        message: `The wrapBuilder's parameter should be '@Builder' function.`,
     });
 }

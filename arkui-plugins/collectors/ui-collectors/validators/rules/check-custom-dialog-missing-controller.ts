@@ -54,7 +54,7 @@ function _checkCustomDialogMissingController(
         this.report({
             node: struct.definition.ident,
             level: LogType.ERROR,
-            message: `The @CustomDialog decorated custom component must contain a property of the CustomDialogController type.`,
+            message: `The '@CustomDialog' decorated custom component must contain a property of the CustomDialogController type.`,
         });
     }
 }

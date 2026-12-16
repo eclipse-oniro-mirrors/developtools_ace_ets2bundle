@@ -73,7 +73,7 @@ function _checkVariableInitializationPassing(
         : metadata.structPropertyInfos;
     removeInitializedProperties(structPropertyInfos, requireInitProperty, mustInitProperty);
     reportCannotInitProperties.bind(this)(structPropertyInfos, structName);
-    reportMissingInitProperties.bind(this)(node, requireInitProperty, mustInitProperty, hasTrailingClosure);
+    reportMissingInitProperties.bind(this)(node, structName, requireInitProperty, mustInitProperty, hasTrailingClosure);
 }
 
 function collectMustInitProperties(
@@ -154,6 +154,7 @@ function reportCannotInitProperties(
 function reportMissingInitProperties(
     this: BaseValidator<arkts.CallExpression, CallInfo>,
     node: arkts.CallExpression,
+    structName: string,
     requireInitProperty: string[],
     mustInitProperty: string[],
     hasTrailingClosure: boolean
@@ -171,7 +172,7 @@ function reportMissingInitProperties(
         this.report({
             node: node,
             level: LogType.ERROR,
-            message: `The property '${propertyName}' must be initialized through the component constructor.`,
+            message: `The property '${propertyName}' in the custom component '${structName}' is missing (mandatory to specify).`,
         });
     });
 }

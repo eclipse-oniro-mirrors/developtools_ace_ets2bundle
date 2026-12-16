@@ -31,8 +31,8 @@ const ReuseConstants = {
     REUSE_ID: 'reuseId',
 };
 
-const INVALID_REUSE_USAGE = `The reuse attribute is only applicable to custom components decorated with both @ComponentV2 and @ReusableV2.`;
-const INVALID_REUSE_ID_USAGE = `The reuseId attribute is not applicable to custom components decorated with both @ComponentV2 and @ReusableV2.`;
+const INVALID_REUSE_USAGE = `The reuse attribute is only applicable to custom components decorated with both '@ComponentV2' and '@ReusableV2'.`;
+const INVALID_REUSE_ID_USAGE = `The reuseId attribute is not applicable to custom components decorated with both '@ComponentV2' and '@ReusableV2'.`;
 
 const CHANGE_REUSE_TO_REUSE_ID = `Change reuse to reuseId`;
 const CHANGE_REUSE_ID_TO_REUSE = `Change reuseId to reuse`;

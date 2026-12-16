@@ -2,14 +2,14 @@
   "check_property_modifiers_1": {
     "messages": [
       {
-        "message": "The StorageLink decorated 'storageLink' cannot be declared as public.",
+        "message": "Property 'storageLink' can not be decorated with both '@StorageLink' and public.",
         "position": {
           "line": 26,
           "column": 4
         }
       },
       {
-        "message": "The LocalStorageLink decorated 'localStorageLink' cannot be declared as public.",
+        "message": "Property 'localStorageLink' can not be decorated with both '@LocalStorageLink' and public.",
         "position": {
           "line": 27,
           "column": 4
@@ -20,28 +20,28 @@
   "check_property_modifiers_2": {
     "messages": [
       {
-        "message": "The Link decorated 'link' cannot be declared as private.",
+        "message": "Property 'link' can not be decorated with both '@Link' and private.",
         "position": {
           "line": 25,
           "column": 4
         }
       },
       {
-        "message": "The Link decorated 'link' cannot be declared as private.",
+        "message": "Property 'link' can not be decorated with both '@Link' and private.",
         "position": {
           "line": 25,
           "column": 4
         }
       },
       {
-        "message": "The ObjectLink decorated 'objectLink' cannot be declared as private.",
+        "message": "Property 'objectLink' can not be decorated with both '@ObjectLink' and private.",
         "position": {
           "line": 26,
           "column": 4
         }
       },
       {
-        "message": "The ObjectLink decorated 'objectLink' cannot be declared as private.",
+        "message": "Property 'objectLink' can not be decorated with both '@ObjectLink' and private.",
         "position": {
           "line": 26,
           "column": 4
@@ -66,18 +66,11 @@
   "check_property_modifiers_5": {
     "messages": [
       {
-        "message": "The Link decorated 'watchedLink' cannot be declared as private.",
+        "message": "Property 'watchedLink' can not be decorated with both '@Link' and private.",
         "position": {
           "line": 25,
           "column": 4
       }
-      },
-      {
-        "message": "The Watch decorated 'watchedLink' cannot be declared as private.",
-        "position": {
-          "line": 25,
-          "column": 10
-        }
       }
     ]
   },

@@ -313,7 +313,7 @@ function checkSyncMonitorDecoratorInMethodDefinition<T extends arkts.AstNode = a
 
     this.report({
         node: monitorUsage,
-        message: `The member property or method cannot be decorated by multiple built-in annotations.`,
+        message: `The member property or method can not be decorated by multiple built-in annotations.`,
         level: LogType.ERROR,
         suggestions: [createSuggestion(``, ...getPositionRangeFromAnnotation(otherAnnotation), `Remove the annotation`)],
     });
@@ -358,7 +358,7 @@ function checkSyncMonitorInObservedV2Class<T extends arkts.AstNode = arkts.Metho
     if (observedUsage) {
         this.report({
             node: monitorUsage,
-            message: `The '@SyncMonitor' can decorate only member method within a 'class' decorated with @ObservedV2.`,
+            message: `The '@SyncMonitor' can decorate only member 'method' within a 'class' decorated with '@ObservedV2'.`,
             level: LogType.ERROR,
             suggestions: [createSuggestion(
                 `${DecoratorNames.OBSERVED_V2}`,
@@ -376,7 +376,7 @@ function checkSyncMonitorInObservedV2Class<T extends arkts.AstNode = arkts.Metho
     this.report({
         node: monitorUsage,
         level: LogType.ERROR,
-        message: `The '@SyncMonitor' can decorate only member method within a 'class' decorated with @ObservedV2.`,
+        message: `The '@SyncMonitor' can decorate only member 'method' within a 'class' decorated with '@ObservedV2'.`,
         suggestions: [createSuggestion(
             `@${DecoratorNames.OBSERVED_V2}\n`,
             classDeclaration.startPosition,
@@ -399,7 +399,7 @@ function checkSyncMonitorDecoratorInClassProperty<T extends arkts.AstNode = arkt
 
     this.report({
         node: monitorUsage,
-        message: `@SyncMonitor can only decorate method.`,
+        message: `'@SyncMonitor' can only decorate method.`,
         level: LogType.ERROR,
             suggestions: [createSuggestion(
                 ``,

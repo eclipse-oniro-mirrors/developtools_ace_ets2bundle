@@ -166,7 +166,7 @@ function checkLifecycleInAnnotationList<T extends arkts.AstNode = arkts.AstNode>
             this.report({
                 node: annotation,
                 level: LogType.ERROR,
-                message: `'@${name}' can only decorate methods.`,
+                message: `'@${name}' can only decorate method.`,
             });
         }
     }
@@ -182,7 +182,7 @@ function checkLifecycleOnNonMethodNode<T extends arkts.AstNode = arkts.AstNode>(
             this.report({
                 node: annoNode,
                 level: LogType.ERROR,
-                message: `'@${decoratorName}' can only decorate methods.`,
+                message: `'@${decoratorName}' can only decorate method.`,
             });
         }
     }
@@ -280,7 +280,7 @@ function checkComponentReuseRules(
             this.report({
                 node: componentReuseNode,
                 level: LogType.ERROR,
-                message: `Methods decorated with '@ComponentReuse' in '@ComponentV2' cannot have input parameters`,
+                message: `Methods decorated with '@ComponentReuse' in '@ComponentV2' cannot have input parameters.`,
             });
         }
         return;

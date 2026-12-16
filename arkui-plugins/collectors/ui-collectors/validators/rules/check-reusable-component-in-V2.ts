@@ -51,6 +51,6 @@ function _checkReusableComponentInV2(
     this.report({
         node: callExpression,
         level: LogType.WARN,
-        message: `When a custom component is decorated with @ComponentV2 and contains a child component decorated with @Reusable, the child component will not create.`,
+        message: `When a custom component is decorated with '@ComponentV2' and contains a child decorated with '@Reusable', the child component will not create.`,
     });
 }

@@ -2,7 +2,7 @@
    "computed_decorator_check_1": {
       "messages": [
         {
-          "message": "The '@Computed' can decorate only member method within a 'class' decorated with ObservedV2.",
+          "message": "The '@Computed' can decorate only member 'method' within a 'class' decorated with '@ObservedV2'.",
           "position": {
             "line": 26,
             "column": 4
@@ -42,7 +42,7 @@
   "computed_decorator_check_4": {
     "messages": [
       {
-        "message": "A property decorated by '@Computed' cannot be used with two-way bind syntax.",
+        "message": "A property decorated by '@Computed' cannot be used with two-bind syntax.",
         "position": {
           "line": 36,
           "column": 25
@@ -64,7 +64,7 @@
    "computed_decorator_check_6": {
     "messages": [
       {
-        "message": "The '@Computed' can decorate only member method within a 'class' decorated with ObservedV2.",
+        "message": "The '@Computed' can decorate only member 'method' within a 'class' decorated with '@ObservedV2'.",
         "position": {
           "line": 26,
           "column": 4
