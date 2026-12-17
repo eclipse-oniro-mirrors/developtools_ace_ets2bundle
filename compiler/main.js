@@ -19,6 +19,7 @@ const crypto = require('crypto');
 const JSON5 = require('json5');
 
 const {
+  getEtsSdkDirPath,
   readFile,
   writeFileSync,
   resourcesRawfile,
@@ -815,19 +816,15 @@ function filterWorker(workerPath) {
 })();
 
 /**
- * Get the directory path of api/arkts/kits in the SDK used for compilation.
- * For an ArkUI-X project the directory is located in the ArkUI-X SDK:
- * <arkUIXSdkRootPath>/openharmony/ets/<subDir>, otherwise in the SDK where
- * the ets_loader is deployed. Reads process.env because the collection runs
- * at require time, before the projectConfig is populated.
- * @param {string} subDir - sub directory name under the SDK ets root
- * @returns {string} - the absolute path of the directory
+ * Resolve the SDK directory before projectConfig is populated at require time.
+ * @param {string} subDir - directory name under the SDK ETS root
+ * @returns {string} absolute path of the directory
  */
 function getEtsSdkDirPathFromEnv(subDir) {
-  if (process.env.isCrossplatform === 'true' && process.env.arkUIXSdkRootPath) {
-    return path.resolve(process.env.arkUIXSdkRootPath, 'openharmony', 'ets', subDir);
-  }
-  return path.resolve(__dirname, '../../', subDir);
+  return getEtsSdkDirPath(subDir, {
+    isCrossplatform: process.env.isCrossplatform === 'true',
+    arkUIXSdkRootPath: process.env.arkUIXSdkRootPath
+  }, path.resolve(__dirname, '../..'));
 }
 
 ; (function readSystemModules() {
