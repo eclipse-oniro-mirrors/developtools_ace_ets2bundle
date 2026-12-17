@@ -784,6 +784,13 @@ export function getComponentDirectory(loaderRoot: string = path.resolve(__dirnam
 }
 
 export function getDeclarationsDirectory(loaderRoot: string = path.resolve(__dirname, '..')): string {
+  if (process.env.isCrossplatform === 'true' && process.env.arkUIXSdkRootPath) {
+    const arkUIXSdkComponentDirectory: string =
+      path.resolve(process.env.arkUIXSdkRootPath, 'openharmony', 'ets', 'component');
+    if (fs.existsSync(arkUIXSdkComponentDirectory)) {
+      return arkUIXSdkComponentDirectory;
+    }
+  }
   const local = path.resolve(loaderRoot, 'declarations');
   return fs.existsSync(local) ? local : getComponentDirectory(loaderRoot);
 }
