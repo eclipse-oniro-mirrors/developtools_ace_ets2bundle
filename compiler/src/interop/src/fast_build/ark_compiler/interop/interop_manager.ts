@@ -909,6 +909,27 @@ function shouldCompilePackage(packageName: string, pkgContextInfo: Object | unde
   return !!pkgContextInfo && !!pkgContextInfo[packageName];
 }
 
+function isHarModule(moduleInfo: ArkTSEvolutionModule | undefined): boolean {
+  return moduleInfo?.moduleType === 'har';
+}
+
+/**
+ * Whether a dependency module participates in the compilation of the current module.
+ * - A HAR never compiles its dependency modules because they are already pre-built.
+ * - An HSP (moduleType 'shared') compiles only its HAR dependencies; other HSP modules
+ *   are compiled separately.
+ */
+function shouldCompileDependencyPackage(currentModuleInfo: ArkTSEvolutionModule | undefined,
+  dependencyModuleInfo: ArkTSEvolutionModule | undefined): boolean {
+  if (isHarModule(currentModuleInfo)) {
+    return false;
+  }
+  if (currentModuleInfo?.moduleType === 'shared') {
+    return isHarModule(dependencyModuleInfo);
+  }
+  return true;
+}
+
 function addDynamicEntryFromModule(dependentModuleMap: Map<string, ArkTSEvolutionModule>, packageName: string,
   dynamicEntry: string, currentModuleName: string): void {
   const moduleInfo = dependentModuleMap.get(packageName);
@@ -961,11 +982,22 @@ function addConfigDynamicEntries(currentPackageName: string, currentModuleName: 
 
 function addDependencySourceEntries(dependentModuleMap: Map<string, ArkTSEvolutionModule>, currentPackageName: string,
   sourceEntries: Record<string, { dynamic?: string[] }>, pkgContextInfo: Object | undefined): void {
+  const currentModuleInfo = dependentModuleMap.get(currentPackageName);
   for (const [dependencyPackageName, dependencyEntries] of Object.entries(sourceEntries)) {
     if (!shouldCompilePackage(dependencyPackageName, pkgContextInfo)) {
       logger.debug('skip dependency source because package does not participate in compilation', {
         dependencyPackageName,
         currentPackageName
+      });
+      continue;
+    }
+    const dependencyModuleInfo = dependentModuleMap.get(dependencyPackageName);
+    if (!shouldCompileDependencyPackage(currentModuleInfo, dependencyModuleInfo)) {
+      logger.debug('skip dependency source because module type combination does not participate in compilation', {
+        dependencyPackageName,
+        currentPackageName,
+        currentModuleType: currentModuleInfo?.moduleType,
+        dependencyModuleType: dependencyModuleInfo?.moduleType
       });
       continue;
     }
@@ -977,6 +1009,7 @@ function addDependencySourceEntries(dependentModuleMap: Map<string, ArkTSEvoluti
 
 function addDependencyPackageEntries(dependentModuleMap: Map<string, ArkTSEvolutionModule>, currentPackageName: string,
   dependencyPackages: string[], pkgContextInfo: Object | undefined): void {
+  const currentModuleInfo = dependentModuleMap.get(currentPackageName);
   for (const dependencyPackageName of dependencyPackages) {
     if (!shouldCompilePackage(dependencyPackageName, pkgContextInfo)) {
       logger.debug('skip dependency package because package does not participate in compilation', {
@@ -990,6 +1023,15 @@ function addDependencyPackageEntries(dependentModuleMap: Map<string, ArkTSEvolut
       logger.debug('skip dependency package because module is not present', {
         dependencyPackageName,
         currentPackageName
+      });
+      continue;
+    }
+    if (!shouldCompileDependencyPackage(currentModuleInfo, dependencyModuleInfo)) {
+      logger.debug('skip dependency package because module type combination does not participate in compilation', {
+        dependencyPackageName,
+        currentPackageName,
+        currentModuleType: currentModuleInfo?.moduleType,
+        dependencyModuleType: dependencyModuleInfo.moduleType
       });
       continue;
     }
@@ -1083,7 +1125,7 @@ function addByteCodeHarDeclarationEntries(currentPackageName: string, currentMod
       });
       continue;
     }
-    const declarationEntry = `${declFileInfo.ohmUrl}1.0.0`;
+    const declarationEntry = `${declFileInfo.ohmUrl}${currentModuleInfo.packageVersion}`;
     if (declarationEntrySet.has(declarationEntry)) {
       logger.debug('skip duplicate declaration entry', { currentPackageName, declarationEntry });
       continue;

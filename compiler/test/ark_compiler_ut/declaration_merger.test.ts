@@ -122,7 +122,11 @@ function performMerge(options: DeclarationMergeOptions): string {
   if (!entry || entry.originalDeclarationContent === undefined || entry.originalDeclarationContent === null) {
     throw new Error(`Merged content not found in cache for ${entryFile}`);
   }
-  return entry.originalDeclarationContent;
+  const merged: string = entry.originalDeclarationContent;
+  // harFilesRecord is shared globally; clear it so obfuscation post-processing in
+  // later suites cannot write merged declarations back into testdata fixtures.
+  cleanupCache();
+  return merged;
 }
 
 function performMergeFull(options: DeclarationMergeOptions): { primary: string; companion: string } {
@@ -154,10 +158,14 @@ function performMergeFull(options: DeclarationMergeOptions): { primary: string; 
   const companionPath = path.join(entryDir, companionName);
   const companionEntry = harFilesRecord.get(companionPath);
 
-  return {
+  const merged: { primary: string; companion: string } = {
     primary: entry.originalDeclarationContent,
     companion: companionEntry?.originalDeclarationContent ?? ''
   };
+  // harFilesRecord is shared globally; clear it so obfuscation post-processing in
+  // later suites cannot write merged declarations back into testdata fixtures.
+  cleanupCache();
+  return merged;
 }
 
 function makeOptions(libraryDir: string, entryName: string = 'Index.d.ets'): DeclarationMergeOptions {
@@ -1072,7 +1080,9 @@ mocha.describe('test declaration file merging', function () {
       });
 
       const entry = harFilesRecord.get(sourcePath);
-      return entry?.originalDeclarationContent ?? '';
+      const merged: string = entry?.originalDeclarationContent ?? '';
+      cleanupCache();
+      return merged;
     }
 
     mocha.it('resolves 3-hop re-export via declToSource fallback', function () {

@@ -661,7 +661,7 @@ mocha.describe('test import_path_expand file api', () => {
   mocha.it('5-1: preprocess path works without a live checker (early-release switch on)', () => {
     const { program, testSourceFile } = createMultiSymbolProgram(CASE_1_1_TEST, CASE_1_1_FILES, CASE_1_1_INDEX);
     rollupObejct.share.projectConfig.earlyReleaseChecker = true;
-    initCheckerlessImportPreprocess(rollupObejct);
+    initCheckerlessImportPreprocess(rollupObejct, true);
     program.getSourceFiles().forEach(sourceFile => {
       preprocessSourceFileForCheckerlessImport(program, sourceFile);
     });

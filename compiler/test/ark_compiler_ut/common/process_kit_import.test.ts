@@ -645,7 +645,7 @@ mocha.describe('process Kit Imports tests', function () {
     expect(liveOutput).to.include('appAccount');
     expect(liveOutput).to.not.include('BusinessError');
 
-    initCheckerlessImportPreprocess({ share: { projectConfig: { earlyReleaseChecker: true, autoLazyImport: false } } });
+    initCheckerlessImportPreprocess({ share: { projectConfig: { earlyReleaseChecker: true, autoLazyImport: false } } }, true);
     program.getSourceFiles().forEach(sourceFile => {
       preprocessSourceFileForCheckerlessImport(program, sourceFile);
     });
@@ -680,7 +680,7 @@ mocha.describe('process Kit Imports tests', function () {
     expect(liveOutput).to.include("import lazy { foo } from './lib';");
     expect(liveOutput).to.include("import type { bar } from './lib';");
 
-    initCheckerlessImportPreprocess({ share: { projectConfig: { earlyReleaseChecker: true, autoLazyImport: true } } });
+    initCheckerlessImportPreprocess({ share: { projectConfig: { earlyReleaseChecker: true, autoLazyImport: true } } }, true);
     program.getSourceFiles().forEach(sourceFile => {
       preprocessSourceFileForCheckerlessImport(program, sourceFile);
     });
