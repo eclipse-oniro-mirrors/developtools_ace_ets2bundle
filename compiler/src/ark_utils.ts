@@ -815,7 +815,7 @@ export function tryMangleFileName(filePath: string, projectConfig: Object, origi
     const mangledFilePath: string = mangleFilePath(filePath);
     if ((/\.d\.e?ts$/).test(filePath)) {
       if (projectConfig?.projectArkOption?.bundle?.bundledDeclare &&
-        fs.existsSync(genFileInHar.originalDeclarationCachePath)) {
+        genFileInHar.originalDeclarationCachePath && fs.existsSync(genFileInHar.originalDeclarationCachePath)) {
         fs.unlinkSync(genFileInHar.originalDeclarationCachePath);
       }
       genFileInHar.obfuscatedDeclarationCachePath = mangledFilePath;

@@ -477,7 +477,7 @@ async function doMergeNameCache(dynamicConfigPath: string, staticConfigPath: str
 
   const dynamicCachePath = dynamicConfig.defaultNameCachePath;
   const staticCachePath = staticConfig.defaultNameCachePath;
-  if (!fs.existsSync(dynamicCachePath) || !fs.existsSync(staticCachePath)) {
+  if (!dynamicCachePath || !staticCachePath || !fs.existsSync(dynamicCachePath) || !fs.existsSync(staticCachePath)) {
     return;
   }
 
