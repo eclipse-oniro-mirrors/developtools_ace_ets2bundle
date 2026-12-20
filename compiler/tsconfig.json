@@ -180,7 +180,6 @@
         "Checkbox",
         "CheckboxGroup",
         "Circle",
-        "ColorPicker",
         "ColorPickerDialog",
         "Column",
         "ColumnSplit",
@@ -392,11 +391,6 @@
             "name": "Circle",
             "type": "CircleAttribute",
             "instance": "CircleInstance"
-          },
-          {
-            "name": "ColorPicker",
-            "type": "ColorPickerAttribute",
-            "instance": "ColorPickerInstance"
           },
           {
             "name": "ColorPickerDialog",
