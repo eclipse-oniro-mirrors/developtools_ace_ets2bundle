@@ -86,7 +86,7 @@ function checkPoolAcceptsNotSelf(
             this.report({
                 node: componentAnno,
                 level: LogType.ERROR,
-                message: `'${structName}' cannot list itself in poolAccepts. The pool is not yet ready when '${structName}' is being constructed`,
+                message: `'${structName}' cannot list itself in poolAccepts. The pool is not yet ready when '${structName}' is being constructed.`,
             });
         }
     }
@@ -176,7 +176,7 @@ function checkPoolAcceptsResolvesToStruct(
             this.report({
                 node: componentAnno,
                 level: LogType.ERROR,
-                message: `'${name}' is not a '@Reusable' or '@ReusableV2' component and cannot be added to 'poolAccepts'.`,
+                message: `'${name}' is not a '@Reusable' or '@ReusableV2' component and cannot be added to poolAccepts.`,
             });
         }
     }

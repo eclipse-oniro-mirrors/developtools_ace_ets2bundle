@@ -118,12 +118,12 @@ export function checkAndReportError(
             if (!initializerAnnotations.includes(cannotInitializeAnnotationName)) {
                 return;
             }
-            annotationName = formatAnnotationForMessage(annotationName);
-            initializerName = formatAnnotationForMessage(cannotInitializeAnnotationName);
+            const sourceDecorator = formatAnnotationForMessage(annotationName);
+            const targetDecorator = formatAnnotationForMessage(cannotInitializeAnnotationName);
             this.report({
                 node: property,
                 level: LogType.ERROR,
-                message: `The '${annotationName}' property '${parameterName}' cannot be assigned to the '${initializerName}' property '${initializerName}'.`,
+                message: `The '${sourceDecorator}' property '${parameterName}' cannot be assigned to the '${targetDecorator}' property '${initializerName}'.`,
             });
         });
     });
@@ -146,7 +146,7 @@ export function checkAndReportError(
         this.report({
             node: property,
             level: LogType.WARN,
-            message: `'@BuilderParam' attribute '${parameterName}' can only initialized by '@Builder' function or '@Builder' method in struct.`,
+            message: `'@BuilderParam' attribute '${initializerName}' can only be initialized by '@Builder' function or '@Builder' method in struct.`,
         });
     }
 }

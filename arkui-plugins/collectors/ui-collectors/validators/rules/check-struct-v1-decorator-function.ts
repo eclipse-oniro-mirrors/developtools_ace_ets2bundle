@@ -63,7 +63,7 @@ function _checkStructV1DecoratorFunction(
         this.report({
             node: node,
             level: LogType.ERROR,
-            message: `The V1 decorator '@${decoratorName}' cannot be applied to a Function-type variable '${propertyName}'`,
+            message: `The V1 decorator '@${decoratorName}' cannot be applied to a Function-type variable '${propertyName}'.`,
         });
     }
 }

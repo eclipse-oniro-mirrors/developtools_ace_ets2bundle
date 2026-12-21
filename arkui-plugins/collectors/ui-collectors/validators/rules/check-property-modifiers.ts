@@ -86,7 +86,7 @@ function checkInvalidPublic(
     this.report({
         node: member,
         level: LogType.WARN,
-        message: `The @${noPublicAnnotationName} decorated '${propertyName}' cannot be declared as public.`,
+        message: `Property '${propertyName}' can not be decorated with both '@${noPublicAnnotationName}' and public.`,
     });
 }
 
@@ -117,7 +117,7 @@ function checkInvalidPrivate(
     this.report({
         node: member,
         level: LogType.WARN,
-        message: `The @${noPrivateAnnotationName} decorated '${propertyName}' cannot be declared as private.`,
+        message: `Property '${propertyName}' can not be decorated with both '@${noPrivateAnnotationName}' and private.`,
     });
 }
 

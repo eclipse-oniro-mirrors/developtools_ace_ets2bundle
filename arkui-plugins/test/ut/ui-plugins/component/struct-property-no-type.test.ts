@@ -45,8 +45,8 @@ const parsedTransform: Plugins = {
     parsed: uiTransform().parsed
 };
 
-const NO_TYPE_MESSAGE_PREFIX: string = 'Struct property ';
-const NO_TYPE_MESSAGE_SUFFIX: string = ' has no type.';
+const NO_TYPE_MESSAGE_PREFIX: string = 'The property ';
+const NO_TYPE_MESSAGE_SUFFIX: string = ' must specify a type.';
 
 function isStructPropertyNoTypeReport(logItem: LogInfo): boolean {
     return logItem.message.startsWith(NO_TYPE_MESSAGE_PREFIX) && logItem.message.endsWith(NO_TYPE_MESSAGE_SUFFIX);
@@ -121,7 +121,7 @@ const uiNoRecheckWithCapture: Plugins = {
 function testStructPropertyNoTypeReports(this: PluginTestContext): void {
     expect(capturedReports.length).toBe(1);
     expect(capturedReports[0].level).toBe(LogType.ERROR);
-    expect(capturedReports[0].message).toBe(`Struct property '${NO_TYPE_PROPERTY_NAME}' has no type.`);
+    expect(capturedReports[0].message).toBe(`The property '${NO_TYPE_PROPERTY_NAME}' must specify a type.`);
     expect(capturedReports[0].nodeDump).toContain(NO_TYPE_PROPERTY_NAME);
 }
 

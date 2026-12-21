@@ -44,7 +44,7 @@ const parsedTransform: Plugins = {
     parsed: uiTransform().parsed
 };
 
-const MONITOR_TARGET_INVALID_MESSAGE = 'The Monitor decorator needs to monitor the state variables that exist.';
+const MONITOR_TARGET_INVALID_MESSAGE = `The '@Monitor' decorator needs to monitor the state variables that exist.`;
 
 // Path strings reported as invalid by the validator layer
 // (checkMonitorDecorator -> MonitorPathStringCache).

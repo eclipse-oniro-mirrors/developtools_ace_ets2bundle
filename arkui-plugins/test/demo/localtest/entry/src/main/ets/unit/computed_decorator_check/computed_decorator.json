@@ -2,7 +2,7 @@
    "demo-1": {
       "messages": [
         {
-          "message": "The '@Computed' can decorate only member method within a 'class' decorated with ObservedV2.",
+          "message": "The '@Computed' can decorate only member 'method' within a 'class' decorated with '@ObservedV2'.",
           "position": {
             "line": 30,
             "column": 5

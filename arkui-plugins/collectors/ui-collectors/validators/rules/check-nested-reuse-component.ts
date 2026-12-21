@@ -81,25 +81,25 @@ function validateNestedReuseRules(
     if (fromComponent && !fromReusable && isReusableV2Call) {
         reportNestedReuseError.bind(this)(
             callExpression,
-            `A custom component decorated with @Component cannot contain child components decorated with @ReusableV2.`
+            `A custom component decorated with '@Component' cannot contain child components decorated with '@ReusableV2'.`
         );
     }
     if (fromReusable && isReusableV2Call) {
         reportNestedReuseError.bind(this)(
             callExpression,
-            `A custom component decorated with @Reusable cannot contain child components decorated with @ReusableV2.`
+            `A custom component decorated with '@Reusable' cannot contain child components decorated with '@ReusableV2'.`
         );
     }
     if (fromReusableV2 && isReusableCall) {
         reportNestedReuseError.bind(this)(
             callExpression,
-            `A custom component decorated with @ReusableV2 cannot contain child components decorated with @Reusable.`
+            `A custom component decorated with '@ReusableV2' cannot contain child components decorated with '@Reusable'.`
         );
     }
     if (hasRepeat && hasTemplate && isReusableV2Call) {
         reportNestedReuseError.bind(this)(
             callExpression,
-            `The template attribute of the Repeat component cannot contain any custom component decorated with @ReusableV2.`
+            `The template attribute of the Repeat component cannot contain any custom component decorated with '@ReusableV2'.`
         );
     }
 }

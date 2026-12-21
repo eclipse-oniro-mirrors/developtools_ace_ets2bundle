@@ -174,7 +174,7 @@ function checkComputedDecoratorInStructCall<T extends arkts.AstNode = arkts.Call
         computedArgs.forEach((node) => {
             this.report({
                 node,
-                message: `A property decorated by '@Computed' cannot be used with two-way bind syntax.`,
+                message: `A property decorated by '@Computed' cannot be used with two-bind syntax.`,
                 level: LogType.ERROR,
             });
         });
@@ -324,7 +324,7 @@ function reportChangeToObservedV2(
     )];
     this.report({
         node: node,
-        message: `The '@Computed' can decorate only member method within a 'class' decorated with ObservedV2.`,
+        message: `The '@Computed' can decorate only member 'method' within a 'class' decorated with '@ObservedV2'.`,
         level: LogType.ERROR,
         suggestions: suggestions,
     });
@@ -344,7 +344,7 @@ function reportAddObservedV2(
     )];
     this.report({
         node: node,
-        message: `The '@Computed' can decorate only member method within a 'class' decorated with ObservedV2.`,
+        message: `The '@Computed' can decorate only member 'method' within a 'class' decorated with '@ObservedV2'.`,
         level: LogType.ERROR,
         suggestions: suggestions,
     });

@@ -77,6 +77,6 @@ function reportWarn(
     this.report({
         node: node,
         level: LogType.WARN,
-        message: `The '${decoratorName}' property '${propertyName}' cannot be an optional parameter.`,
+        message: `The '@${decoratorName}' property '${propertyName}' cannot be an optional parameter.`,
     });
 }

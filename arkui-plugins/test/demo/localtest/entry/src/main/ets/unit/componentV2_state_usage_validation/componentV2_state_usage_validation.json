@@ -2,19 +2,19 @@
   "demo-1": {
     "messages": [
       {
-        "message": "The member property or method cannot be decorated by multiple built-in annotations.",
+        "message": "The member property or method can not be decorated by multiple built-in annotations.",
         "position": { "line": 29, "column": 4 }
       },
       {
-        "message": "The member property or method cannot be decorated by multiple built-in annotations.",
+        "message": "The member property or method can not be decorated by multiple built-in annotations.",
         "position": { "line": 29, "column": 11 }
       },
       {
-        "message": "The member property or method cannot be decorated by multiple built-in annotations.",
+        "message": "The member property or method can not be decorated by multiple built-in annotations.",
         "position": { "line": 30, "column": 4 }
       },
       {
-        "message": "The member property or method cannot be decorated by multiple built-in annotations.",
+        "message": "The member property or method can not be decorated by multiple built-in annotations.",
         "position": { "line": 30, "column": 11 }
       }
     ]

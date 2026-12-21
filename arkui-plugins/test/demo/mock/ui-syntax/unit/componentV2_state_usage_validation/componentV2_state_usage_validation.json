@@ -2,28 +2,28 @@
   "componentV2_state_usage_validation_1": {
     "messages": [
       {
-        "message": "The member property or method cannot be decorated by multiple built-in annotations.",
+        "message": "The member property or method can not be decorated by multiple built-in annotations.",
         "position": {
           "line": 25,
           "column": 4
         }
       },
       {
-        "message": "The member property or method cannot be decorated by multiple built-in annotations.",
+        "message": "The member property or method can not be decorated by multiple built-in annotations.",
         "position": {
           "line": 25,
           "column": 11
         }
       },
       {
-        "message": "The member property or method cannot be decorated by multiple built-in annotations.",
+        "message": "The member property or method can not be decorated by multiple built-in annotations.",
         "position": {
           "line": 26,
           "column": 4
         }
       },
       {
-        "message": "The member property or method cannot be decorated by multiple built-in annotations.",
+        "message": "The member property or method can not be decorated by multiple built-in annotations.",
         "position": {
           "line": 26,
           "column": 11

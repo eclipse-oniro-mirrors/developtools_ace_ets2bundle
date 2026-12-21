@@ -48,6 +48,6 @@ function _checkRequireDecoratorRegular(
     this.report({
         node: requireDecorator,
         level: LogType.WARN,
-        message: `Property '${propertyName}' can not be decorated with both 'Require' and private.`,
+        message: `Property '${propertyName}' can not be decorated with both '@Require' and private.`,
     });
 }

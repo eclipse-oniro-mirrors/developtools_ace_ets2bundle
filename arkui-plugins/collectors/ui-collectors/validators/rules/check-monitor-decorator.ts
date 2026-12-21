@@ -101,7 +101,7 @@ function checkMonitorValidPathStrings<T extends arkts.AstNode = arkts.ClassDecla
                 MonitorPathValidationCache.getInstance().collect(propertyValue, LogType.ERROR);
                 this.report({
                     node: propertyValue,
-                    message: `The Monitor decorator needs to monitor the state variables that exist.`,
+                    message: `The '@Monitor' decorator needs to monitor the state variables that exist.`,
                     level: LogType.ERROR,
                 });
             } else {
@@ -131,7 +131,7 @@ function checkMonitorObservableVariableInPath<T extends arkts.AstNode = arkts.Cl
             MonitorPathValidationCache.getInstance().collect(propertyValue, LogType.WARN);
             this.report({
                 node: propertyValue,
-                message: `The Monitor decorator needs to monitor the state variables that exist.`,
+                message: `The '@Monitor' decorator needs to monitor the state variables that exist.`,
                 level: LogType.WARN,
             });
         }
@@ -146,7 +146,7 @@ function checkMonitorObservableVariableInPath<T extends arkts.AstNode = arkts.Cl
         MonitorPathValidationCache.getInstance().collect(propertyValue, LogType.WARN);
         this.report({
             node: propertyValue,
-            message: `The Monitor decorator needs to monitor the state variables that exist.`,
+            message: `The '@Monitor' decorator needs to monitor the state variables that exist.`,
             level: LogType.WARN,
         });
     }
@@ -287,7 +287,7 @@ function checkMonitorDecoratorInMethodDefinition<T extends arkts.AstNode = arkts
 
     this.report({
         node: monitorUsage,
-        message: `The member property or method cannot be decorated by multiple built-in annotations.`,
+        message: `The member property or method can not be decorated by multiple built-in annotations.`,
         level: LogType.ERROR,
         suggestions: [createSuggestion(``, ...getPositionRangeFromAnnotation(otherAnnotation), `Remove the annotation`)],
     });
@@ -350,7 +350,7 @@ function checkMonitorInObservedV2Class<T extends arkts.AstNode = arkts.MethodDef
     this.report({
         node: monitorUsage,
         level: LogType.ERROR,
-        message: `The '@Monitor' can decorate only member method within a 'class' decorated with @ObservedV2.`,
+        message: `The '@Monitor' can decorate only member 'method' within a 'class' decorated with '@ObservedV2'.`,
         suggestions: [createSuggestion(
             `@${DecoratorNames.OBSERVED_V2}\n`,
             classDeclaration.startPosition,
@@ -373,7 +373,7 @@ function checkMonitorDecoratorInClassProperty<T extends arkts.AstNode = arkts.Cl
 
     this.report({
         node: monitorUsage,
-        message: `@Monitor can only decorate method.`,
+        message: `'@Monitor' can only decorate method.`,
         level: LogType.ERROR,
             suggestions: [createSuggestion(
                 ``,

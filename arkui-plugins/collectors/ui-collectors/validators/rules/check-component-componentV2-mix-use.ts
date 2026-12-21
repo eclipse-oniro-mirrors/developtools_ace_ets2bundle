@@ -73,7 +73,7 @@ function _checkComponentComponentV2MixUse(
     v1Decorators.forEach((info) =>
         this.report({
             node: info.annotation,
-            message: `The type of the ${info.name} property cannot be a class decorated with '@ObservedV2'.`,
+            message: `The type of the '@${info.name}' property can not be a class decorated with '@ObservedV2'.`,
             level: LogType.ERROR,
         })
     );

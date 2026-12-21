@@ -115,7 +115,7 @@
   "struct_variable_initialization_10": {
     "messages": [
       {
-        "message": "The '@State' property must be specified a default value.",
+        "message": "The '@State' property 'message' must be specified a default value.",
         "position": {
           "line": 25,
           "column": 4

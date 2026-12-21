@@ -9,7 +9,7 @@
         }
       },
       {
-        "message": "@ReusableV2 is only applicable to custom components decorated by @ComponentV2.",
+        "message": "'@ReusableV2' is only applicable to custom components decorated by '@ComponentV2'.",
         "position": {
           "line": 24,
           "column": 8
@@ -23,7 +23,7 @@
         }
       },
       {
-        "message": "@ReusableV2 is only applicable to custom components decorated by @ComponentV2.",
+        "message": "'@ReusableV2' is only applicable to custom components decorated by '@ComponentV2'.",
         "position": {
           "line": 32,
           "column": 8
@@ -34,14 +34,14 @@
   "reusableV2_decorator_check_2": {
     "messages": [
       {
-        "message": "@ReusableV2 is only applicable to custom components decorated by @ComponentV2.",
+        "message": "'@ReusableV2' is only applicable to custom components decorated by '@ComponentV2'.",
         "position": {
           "line": 24,
           "column": 8
         }
       },
       {
-        "message": "@ReusableV2 is only applicable to custom components decorated by @ComponentV2.",
+        "message": "'@ReusableV2' is only applicable to custom components decorated by '@ComponentV2'.",
         "position": {
           "line": 31,
           "column": 8
@@ -59,7 +59,7 @@
         }
       },
       {
-        "message": "@ReusableV2 is only applicable to custom components decorated by @ComponentV2.",
+        "message": "'@ReusableV2' is only applicable to custom components decorated by '@ComponentV2'.",
         "position": {
           "line": 24,
           "column": 8

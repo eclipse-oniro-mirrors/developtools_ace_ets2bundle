@@ -66,7 +66,7 @@ function checkComponentV2StateUsageInClassProperty<T extends arkts.AstNode = ark
         decorators.forEach((info) =>
             this.report({
                 node: info.annotation,
-                message: `The member property or method cannot be decorated by multiple built-in annotations.`,
+                message: `The member property or method can not be decorated by multiple built-in annotations.`,
                 level: LogType.ERROR,
             })
         );

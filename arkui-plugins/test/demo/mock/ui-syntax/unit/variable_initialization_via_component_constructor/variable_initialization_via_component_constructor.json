@@ -24,7 +24,7 @@
   "variable_initialization_via_component_constructor_3": {
     "messages": [
       {
-        "message": "The property 'linkedVal' must be initialized through the component constructor.",
+        "message": "The property 'linkedVal' in the custom component 'LinkMissingChild' is missing (mandatory to specify).",
         "position": {
           "line": 31,
           "column": 7

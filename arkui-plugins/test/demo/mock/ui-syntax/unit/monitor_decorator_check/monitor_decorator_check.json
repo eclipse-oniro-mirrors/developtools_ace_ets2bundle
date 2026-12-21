@@ -2,7 +2,7 @@
   "monitor_decorator_check_1": {
     "messages": [
       {
-        "message": "The '@Monitor' can decorate only member method within a 'class' decorated with @ObservedV2.",
+        "message": "The '@Monitor' can decorate only member 'method' within a 'class' decorated with '@ObservedV2'.",
         "position": {
           "line": 33,
           "column": 4
@@ -35,7 +35,7 @@
   "monitor_decorator_check_4": {
   "messages": [
     {
-      "message": "@Monitor can only decorate method.",
+      "message": "'@Monitor' can only decorate method.",
       "position": {
         "line": 25,
         "column": 4
