@@ -31,7 +31,8 @@ import {
   fileApiAvailableCheckPlugin,
   externalApiCheckerMap,
   crossplatformExternalModule,
-  crossplatformDepsConfig
+  crossplatformDepsConfig,
+  getEtsSdkDirPathFromEnv
 } from '../../../main';
 import {
   LogType,
@@ -1008,7 +1009,8 @@ function isArkuiDependence(file: string): boolean {
   }
   const fileDir: string = path.dirname(file);
   const componentPath: string = path.resolve(__dirname, '../../../../../component').replace(/\\/g, '/');
-  exists = fileDir === componentPath;
+  const arkUIXComponentPath: string = getEtsSdkDirPathFromEnv('component').replace(/\\/g, '/');
+  exists = fileDir === componentPath || fileDir === arkUIXComponentPath;
   arkuiDependenceMap.set(file, exists);
   return exists;
 }
