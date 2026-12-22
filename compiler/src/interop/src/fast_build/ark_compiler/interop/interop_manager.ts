@@ -1232,7 +1232,7 @@ export function initConfigForInterop(interopConfig: InteropConfig): Object {
   }
   return {
     entryObj: Object.assign({}, projectConfig.entryObj, projectConfig.otherCompileFiles),
-    cardEntryObj: projectConfig.cardEntryObj,
+    cardEntryObj: Object.assign({}, projectConfig.cardEntryObj, projectConfig.widgetOtherCompileFiles),
     workerFile: workerFile,
     globalModulePaths: globalModulePaths
   };

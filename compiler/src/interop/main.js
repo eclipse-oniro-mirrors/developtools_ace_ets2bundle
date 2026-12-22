@@ -140,6 +140,7 @@ function initProjectConfig(projectConfig) {
   projectConfig.optTryCatchFunc = true;
   // All files which dependent on bytecode har, and should be added to compilation entries.
   projectConfig.otherCompileFiles = {};
+  projectConfig.widgetOtherCompileFiles = {};
   // Packages which need to update version in bytecode har 
   projectConfig.updateVersionInfo = undefined;
   projectConfig.allowEmptyBundleName = false;
@@ -727,6 +728,16 @@ function loadWorker(projectConfig, workerFileEntry) {
   }
 }
 
+function collectOtherCompileFiles(files, entries) {
+  (files || []).forEach(file => {
+    const entryKey = path.relative(projectConfig.projectPath, file).replace(/\.(ets|ts|js|mjs|cjs)$/, '');
+    entries[entryKey] = file;
+    if (/\.ets$/.test(file)) {
+      abilityPagesFullPath.add(path.resolve(file).toLowerCase());
+    }
+  });
+}
+
 let aceBuildJson = {};
 function loadBuildJson() {
   if (projectConfig.aceBuildJson && fs.existsSync(projectConfig.aceBuildJson)) {
@@ -751,15 +762,8 @@ function loadBuildJson() {
   projectConfig.ohExports = aceBuildJson['oh-exports'] || [];
   // add intent framework entry file
   projectConfig.intentEntry = aceBuildJson.compileEntry || [];
-  if (!!aceBuildJson.otherCompileFiles) {
-    aceBuildJson.otherCompileFiles.forEach(pages => {
-      const entryKey = path.relative(projectConfig.projectPath, pages).replace(/\.(ets|ts|js|mjs|cjs)$/, '');
-      projectConfig.otherCompileFiles[entryKey] = pages;
-      if (/\.ets$/.test(pages)) {
-        abilityPagesFullPath.add(path.resolve(pages).toLowerCase());
-      }
-    });
-  }
+  collectOtherCompileFiles(aceBuildJson.otherCompileFiles, projectConfig.otherCompileFiles);
+  collectOtherCompileFiles(aceBuildJson.widgetOtherCompileFiles, projectConfig.widgetOtherCompileFiles);
   if (!!aceBuildJson.byteCodeHar) {
     projectConfig.useTsHar = true;
   }
@@ -1429,6 +1433,7 @@ function resetProjectConfig() {
     }
   }
   projectConfig.otherCompileFiles = {};
+  projectConfig.widgetOtherCompileFiles = {};
   projectConfig.updateVersionInfo = undefined;
 }
 

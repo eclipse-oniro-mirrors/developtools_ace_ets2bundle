@@ -650,6 +650,7 @@ mocha.describe('process Kit Imports tests', function () {
       preprocessSourceFileForCheckerlessImport(program, sourceFile);
     });
     projectConfig.earlyReleaseChecker = true;
+    expect(getCheckerlessKitResolver()).to.exist;
     const preprocessOutput: string = emitWithProcessKitImport(program, 'main.ts', lazyImportOptions);
     expect(preprocessOutput).to.equal(liveOutput);
 
@@ -685,6 +686,7 @@ mocha.describe('process Kit Imports tests', function () {
       preprocessSourceFileForCheckerlessImport(program, sourceFile);
     });
     projectConfig.earlyReleaseChecker = true;
+    expect(getCheckerlessLazyImportResolver()).to.exist;
     const preprocessOutput: string = emitWithProcessKitImport(program, 'main.ts', lazyImportOptions);
     expect(preprocessOutput).to.equal(liveOutput);
 
