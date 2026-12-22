@@ -1268,27 +1268,27 @@
     ],
     "WrappedBuilderParamWarning": [
         {
-            "message": "The @Builder function is wrapped by a non-null assertion, which may cause the builder transformation to fail. Use the @Builder function directly.",
+            "message": "The '@Builder' function is wrapped by a non-null assertion, which may cause the builder transformation to fail. Use the '@Builder' function directly.",
             "type": "WARN"
         },
         {
-            "message": "The @Builder function is wrapped by a non-null assertion, which may cause the builder transformation to fail. Use the @Builder function directly.",
+            "message": "The '@Builder' function is wrapped by a non-null assertion, which may cause the builder transformation to fail. Use the '@Builder' function directly.",
             "type": "WARN"
         },
         {
-            "message": "The @Builder function is wrapped in parentheses, which may cause the builder transformation to fail. Use the @Builder function directly.",
+            "message": "The '@Builder' function is wrapped in parentheses, which may cause the builder transformation to fail. Use the '@Builder' function directly.",
             "type": "WARN"
         },
         {
-            "message": "The @Builder function is wrapped by a type assertion, which may cause the builder transformation to fail. Use the @Builder function directly.",
+            "message": "The '@Builder' function is wrapped by a type assertion, which may cause the builder transformation to fail. Use the '@Builder' function directly.",
             "type": "WARN"
         },
         {
-            "message": "The @Builder function is wrapped in parentheses, which may cause the builder transformation to fail. Use the @Builder function directly.",
+            "message": "The '@Builder' function is wrapped in parentheses, which may cause the builder transformation to fail. Use the '@Builder' function directly.",
             "type": "WARN"
         },
         {
-            "message": "The @Builder function is wrapped in parentheses, which may cause the builder transformation to fail. Use the @Builder function directly.",
+            "message": "The '@Builder' function is wrapped in parentheses, which may cause the builder transformation to fail. Use the '@Builder' function directly.",
             "type": "WARN"
         }
     ],
