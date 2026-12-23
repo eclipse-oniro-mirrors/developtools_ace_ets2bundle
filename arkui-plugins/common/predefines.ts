@@ -79,7 +79,13 @@ export const PREVIEWER_RESOURCE_SKIP_PREFIX_NAMES: string[] = ['ohos_id', 'ohos_
 export const APPLICATION_MAIN_BASE_RESOURCE_PATH = 'src/main/resources/base';
 export const APPLICATION_MAIN_ETS_PATH = 'src/main/ets';
 
-export const ARKTS_FILE_EXTENSION_LIST: string[] = ['.d.ets', '.ets'];
+export const ARKTS_SOURCE_EXTENSIONS: string[] = ['.ats', '.ets'];
+export const ARKTS_DECLARATION_EXTENSIONS: string[] = ['.d.ats', '.d.ets'];
+// Match declaration suffixes first so removing the extension does not leave a trailing ".d".
+export const ARKTS_FILE_EXTENSION_LIST: string[] = [
+    ...ARKTS_DECLARATION_EXTENSIONS,
+    ...ARKTS_SOURCE_EXTENSIONS,
+];
 
 export const INSIGHT_INTENT_FILE_NAME = 'insight_intent.json';
 

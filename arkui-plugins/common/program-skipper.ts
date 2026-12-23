@@ -20,6 +20,7 @@ import { AstNodePointer } from './safe-types';
 import { LRUCache } from './lru-cache';
 import { collect, matchPrefix } from './arkts-utils';
 import { 
+    ARKTS_DECLARATION_EXTENSIONS,
     ARKUI_BUILDER_SOURCE_NAME, 
     ARKUI_COMPONENT_COMMON_SOURCE_NAME, 
     ARKUI_IMPORT_PREFIX_NAMES, 
@@ -33,7 +34,6 @@ import {
 } from './predefines';
 import { MetaDataCollector } from './metadata-collector';
 
-const LIB_SUFFIX = '.d.ets';
 const ARKUI = 'arkui';
 
  class ImportSymbolFromArkUICache extends LRUCache<string, boolean> {
@@ -334,7 +334,7 @@ export class ProgramSkipper {
         if (this.enableSkipByPath) {
             programs.forEach((p) => {
                 const name = p.absoluteName;
-                if (name.endsWith(LIB_SUFFIX) && name.includes(ARKUI)) {
+                if (name.includes(ARKUI) && ARKTS_DECLARATION_EXTENSIONS.some((suffix) => name.endsWith(suffix))) {
                     this._addUIPathProgramToSet(p);
                 }
             });

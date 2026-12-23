@@ -47,6 +47,8 @@ import {
   EXTNAME_MJS,
   EXTNAME_CJS,
   EXTNAME_ABC,
+  EXTNAME_ATS,
+  EXTNAME_D_ATS,
   EXTNAME_ETS,
   EXTNAME_D_ETS,
   EXTNAME_TS_MAP,
@@ -426,24 +428,36 @@ export function transformModuleSpecifier(sourcePath: string, sourceCode: string,
 }
 
 function removeSuffix(filePath: string): string {
-  const SUFFIX_REG = /\.(?:d\.)?(ets|ts|mjs|cjs|js)$/;
+  const SUFFIX_REG = /\.(?:d\.)?(ats|ets|ts|mjs|cjs|js)$/;
   return filePath.split(path.sep).join('/').replace(SUFFIX_REG, '');
 }
 
-function adjustModuleNameIfArkTSEvolution(pkgName: string, normalizedPath: string, pkgInfo: Object, projectConfig: Object): string {
-  if (arkTSEvolutionModuleMap.get(pkgName) || arkTSHybridModuleMap.get(pkgName)) {
-    const moduleRootPath: string = projectConfig.modulePathMap[pkgInfo.moduleName];
-    const filePath: string = normalizedPath.replace(pkgName, moduleRootPath);
+// Preserve the legacy OHM URL whenever an ETS source or declaration exists.
+const OHM_URL_EXTENSION_GROUPS = [
+  [EXTNAME_ETS, EXTNAME_D_ETS],
+  [EXTNAME_ATS, EXTNAME_D_ATS]
+];
 
-    const extensions: string[] = ['.ets', '.d.ets'];
+function adjustModuleNameIfArkTSEvolution(pkgName: string, normalizedPath: string, pkgInfo: Object, projectConfig: Object): string {
+  if (!arkTSEvolutionModuleMap.get(pkgName) && !arkTSHybridModuleMap.get(pkgName)) {
+    return pkgInfo.moduleName;
+  }
+  const moduleRootPath: string = projectConfig.modulePathMap[pkgInfo.moduleName];
+  const filePath: string = normalizedPath.replace(pkgName, moduleRootPath);
+  for (const extensions of OHM_URL_EXTENSION_GROUPS) {
+    let foundCandidate = false;
     for (const ext of extensions) {
       const fullPath: string = filePath + ext;
-      if (fs.existsSync(fullPath)) {
-        const languageVersion = FileManager.getInstance().getLanguageVersionByFilePath(fullPath);
-        if (languageVersion?.languageVersion === ARKTS_1_2) {
-          return '';
-        }
+      if (!fs.existsSync(fullPath)) {
+        continue;
       }
+      foundCandidate = true;
+      if (FileManager.getInstance().getLanguageVersionByFilePath(fullPath)?.languageVersion === ARKTS_1_2) {
+        return '';
+      }
+    }
+    if (foundCandidate) {
+      break;
     }
   }
   return pkgInfo.moduleName;

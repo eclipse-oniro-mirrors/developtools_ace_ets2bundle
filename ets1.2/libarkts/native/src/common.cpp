@@ -127,6 +127,7 @@ const char* LIB_ES2PANDA_PUBLIC = LIB_PREFIX "es2panda_public" LIB_SUFFIX;
 const char* IS_UI_FLAG = "IS_UI_FLAG";
 const char* NOT_UI_FLAG = "NOT_UI_FLAG";
 const string MODULE_SUFFIX = ".d.ets";
+const string STATIC_MODULE_SUFFIX = ".d.ats";
 const string ARKUI = "arkui";
 
 #ifdef KOALA_WINDOWS
@@ -689,9 +690,11 @@ static bool isUIHeaderFile(es2panda_Context* context, es2panda_Program* program)
     result = GetImpl()->ProgramModuleNameConst(context, program);
     string moduleName(result);
 
-    return fileNameWithExtension.length() >= MODULE_SUFFIX.length() &&
-           fileNameWithExtension.substr(fileNameWithExtension.length() - MODULE_SUFFIX.length()) == MODULE_SUFFIX &&
-           moduleName.find(ARKUI) != std::string::npos;
+    const auto endsWith = [&fileNameWithExtension](const string &suffix) {
+        return fileNameWithExtension.size() >= suffix.size() &&
+            fileNameWithExtension.compare(fileNameWithExtension.size() - suffix.size(), suffix.size(), suffix) == 0;
+    };
+    return (endsWith(STATIC_MODULE_SUFFIX) || endsWith(MODULE_SUFFIX)) && moduleName.find(ARKUI) != std::string::npos;
 }
 
 KBoolean impl_ProgramCanSkipPhases(KNativePointer context, KNativePointer program)
