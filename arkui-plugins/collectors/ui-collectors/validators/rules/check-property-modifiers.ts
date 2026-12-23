@@ -27,15 +27,17 @@ export const checkPropertyModifiers = performanceLog(
 
 const noPublicDecorators: string[] = [
     DecoratorNames.STORAGE_PROP_REF,
+    DecoratorNames.LOCAL_STORAGE_PROP_REF,
     DecoratorNames.STORAGE_LINK,
     DecoratorNames.LOCAL_STORAGE_LINK,
+    DecoratorNames.CONSUME,
 ];
 
 const noPrivateDecorators: string[] = [DecoratorNames.LINK, DecoratorNames.OBJECT_LINK];
 
 /**
  * 校验规则：用于约束属性访问修饰符的使用。
- * 1.`public`访问修饰符不能与`StorageLink`、`StorageProp`、`LocalStorageLink`、`LocalStorageProp`一起修饰属性。
+ * 1.`public`访问修饰符不能与`StorageLink`、`StoragePropRef`、`LocalStorageLink`、`LocalStoragePropRef`、`Consume`一起修饰属性。
  * 2.`private `访问修饰符不能与`Link `、`ObjectLink `一起修饰属性。
  * 3.`protected `访问修饰符不能修饰属性。
  *
