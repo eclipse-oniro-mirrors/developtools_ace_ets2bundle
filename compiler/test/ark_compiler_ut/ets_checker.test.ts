@@ -59,11 +59,14 @@ import {
   cleanUpProcessArkTSEvolutionObj
 } from '../../lib/fast_build/ark_compiler/interop/process_arkts_evolution';
 
-function mockHvigorPathsSetter(options: ts.CompilerOptions): sinon.SinonSpy {
-  let mergedPaths: NonNullable<ts.CompilerOptions['paths']> = { '*': ['initial/*'], '@alias/*': ['alias/*'] };
+function mockHvigorPathsSetter(options: ts.CompilerOptions,
+  otherPaths: NonNullable<ts.CompilerOptions['paths']> = { '*': ['initial/*'], '@alias/*': ['alias/*'] }): sinon.SinonSpy {
+  let mergedPaths = { ...otherPaths };
   const setPaths = sinon.spy((incomingPaths: NonNullable<ts.CompilerOptions['paths']>): void => {
-    mergedPaths['*'] = [...new Set([...mergedPaths['*'], ...incomingPaths['*']])];
-    delete incomingPaths['*'];
+    if (Object.prototype.hasOwnProperty.call(mergedPaths, '*') && Object.prototype.hasOwnProperty.call(incomingPaths, '*')) {
+      mergedPaths['*'] = [...new Set([...mergedPaths['*'], ...incomingPaths['*']])];
+      delete incomingPaths['*'];
+    }
     mergedPaths = { ...mergedPaths, ...incomingPaths };
   });
   Object.defineProperty(options, 'paths', {
@@ -1205,6 +1208,28 @@ mocha.describe('module resolution memoization', () => {
     restoreProjectConfig();
   });
 
+  mocha.it('sets skipLibCheck before passing options to TSC only when ArkTS linting is enabled', () => {
+    const createWatchCompilerHost = sinon.stub().returns({});
+    const config = { cachePath: process.cwd(), projectPath: process.cwd() };
+    const linterConfig = { executeArkTSLinter: true };
+    const isolatedChecker: typeof checker = proxyquire('../../lib/ets_checker', {
+      '../main': { projectConfig: config, partialUpdateConfig: linterConfig },
+      'typescript': { ...ts, createWatchCompilerHost }
+    });
+    isolatedChecker.compilerOptions.skipLibCheck = true;
+    try {
+      isolatedChecker.createWatchCompilerHost([], () => {}, () => {}, () => {});
+      expect(createWatchCompilerHost.lastCall.args[1].skipLibCheck).to.equal(false);
+      expect(isolatedChecker.compilerOptions.skipLibCheck).to.equal(true);
+
+      linterConfig.executeArkTSLinter = false;
+      isolatedChecker.createWatchCompilerHost([], () => {}, () => {}, () => {});
+      expect(createWatchCompilerHost.lastCall.args[1].skipLibCheck).to.equal(true);
+    } finally {
+      isolatedChecker.resetEtsCheck();
+    }
+  });
+
   mocha.it('reuses a frozen snapshot in Rollup preview without freezing Hvigor paths', () => {
     const resolveModuleName = sinon.stub().returns({ resolvedModule: makeResolvedModule(dependency) });
     const createWatchCompilerHost = sinon.stub().returns({});
@@ -1315,12 +1340,6 @@ mocha.describe('module resolution memoization', () => {
     }
   });
 
-  function configureAliasPaths(options: ts.CompilerOptions, paths: NonNullable<ts.CompilerOptions['paths']>): void {
-    delete options.paths['@alias/*'];
-    delete options.paths['@alias/*d'];
-    Object.assign(options.paths, paths);
-  }
-
   function inspectAliasProgram(service: ts.LanguageService, importer: string): {
     targets: string[],
     diagnostics: { code: number, start: number | undefined, message: string }[]
@@ -1338,18 +1357,17 @@ mocha.describe('module resolution memoization', () => {
     return { targets, diagnostics };
   }
 
-  for (const reorderRules of [false, true]) {
-    const change = reorderRules ? 'wildcard rule order' : 'the alias target';
-    mocha.it(`checks the updated import when a reused LanguageService changes ${change}`, () => {
+  for (const reorderPackageRules of [false, true]) {
+    const scenario = reorderPackageRules ? 'reorders generated package rules' : 'changes a generated package rule target';
+    mocha.it(`matches a clean build when a reused LanguageService ${scenario}`, () => {
       const projectPath = fs.mkdtempSync(path.join(os.tmpdir(), 'ets-checker-alias-'));
       const config = { projectPath, cachePath: path.join(projectPath, 'cache'), xtsMode: true };
       const importer = path.join(projectPath, 'main.ts');
       const firstTarget = path.join(projectPath, 'v1', 'shared.ts');
       const secondTarget = path.join(projectPath, 'v2', 'shared.ts');
-      const firstPaths = reorderRules ?
-        { '@alias/*': ['v1/*'], '@alias/*d': ['v2/shared.ts'] } : { '@alias/*': ['v1/*'] };
-      const updatedPaths = reorderRules ?
-        { '@alias/*d': ['v2/shared.ts'], '@alias/*': ['v1/*'] } : { '@alias/*': ['v2/*'] };
+      const firstPaths = { 'alias-lib/*': ['v1/*'], 'other-lib/*': ['v2/*'] };
+      const updatedPaths = reorderPackageRules ?
+        { 'other-lib/*': ['v2/*'], 'alias-lib/*': ['v1/*'] } : { 'alias-lib/*': ['v2/*'], 'other-lib/*': ['v2/*'] };
       const isolatedChecker: typeof checker = proxyquire('../../lib/ets_checker', { '../main': { projectConfig: config } });
       const share = { projectConfig: config, cache: new Map(), commonCache: new Map() };
       const savedWatchMode = process.env.watchMode;
@@ -1358,28 +1376,28 @@ mocha.describe('module resolution memoization', () => {
       try {
         fs.mkdirSync(path.dirname(firstTarget));
         fs.mkdirSync(path.dirname(secondTarget));
-        fs.writeFileSync(importer, "import { a } from '@alias/shared';\nexport const value = a;\n");
+        fs.writeFileSync(importer, "import { a } from 'alias-lib/shared';\nexport const value = a;\n");
         fs.writeFileSync(firstTarget, 'export const a = 1;\n');
         fs.writeFileSync(secondTarget, 'export const b = 2;\n');
 
-        mockHvigorPathsSetter(isolatedChecker.compilerOptions);
-        configureAliasPaths(isolatedChecker.compilerOptions, firstPaths);
+        mockHvigorPathsSetter(isolatedChecker.compilerOptions, firstPaths);
         const original = isolatedChecker.createLanguageService([importer], [], undefined, share);
         expect(inspectAliasProgram(original, importer)).to.deep.equal({ targets: [firstTarget], diagnostics: [] });
+        expect(Object.keys(isolatedChecker.compilerOptions.paths)).to.deep.equal(['alias-lib/*', 'other-lib/*', '*']);
 
-        // Neither the importer nor the target files are changed between the two runs.
-        configureAliasPaths(isolatedChecker.compilerOptions, updatedPaths);
+        // A new compile request installs a new setter seeded with Hvigor's package paths.
+        mockHvigorPathsSetter(isolatedChecker.compilerOptions, updatedPaths);
         const reused = isolatedChecker.createLanguageService([importer], [], undefined, share);
         expect(reused).to.equal(original);
+        expect(Object.keys(isolatedChecker.compilerOptions.paths)).to.deep.equal([...Object.keys(updatedPaths), '*']);
         const incrementalResult = inspectAliasProgram(reused, importer);
 
         const cleanChecker: typeof checker = proxyquire('../../lib/ets_checker', { '../main': { projectConfig: config } });
-        mockHvigorPathsSetter(cleanChecker.compilerOptions);
-        configureAliasPaths(cleanChecker.compilerOptions, updatedPaths);
+        mockHvigorPathsSetter(cleanChecker.compilerOptions, updatedPaths);
         const clean = cleanChecker.createLanguageService([importer], []);
         const cleanResult = inspectAliasProgram(clean, importer);
-        expect(cleanResult.targets).to.deep.equal([secondTarget]);
-        expect(cleanResult.diagnostics.map(diagnostic => diagnostic.code)).to.deep.equal([2305]);
+        expect(cleanResult.targets).to.deep.equal([reorderPackageRules ? firstTarget : secondTarget]);
+        expect(cleanResult.diagnostics.map(diagnostic => diagnostic.code)).to.deep.equal(reorderPackageRules ? [] : [2305]);
         expect(incrementalResult).to.deep.equal(cleanResult);
       } finally {
         isolatedChecker.resetEtsCheck();
