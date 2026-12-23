@@ -276,6 +276,7 @@ class SomeObV2ClassImpl extends aNamespace.ExportObservedV2Inherit {
         aNamespace.ExportCustomDialog._invoke((() => {
           return {
             __backing_someLink: (this.__backing_aNumber as IStateDecoratedVariable<number>),
+            someLink: this.aNumber,
             __options_has_someLink: true,
           };
         }), undefined, (gensym___192738000 as CustomDialogController), undefined);
@@ -333,6 +334,7 @@ class SomeObV2ClassImpl extends aNamespace.ExportObservedV2Inherit {
       aNamespace.ExportCustomDialog._invoke((() => {
         return {
           __backing_someLink: (this.__backing_aNumber as IStateDecoratedVariable<number>),
+          someLink: this.aNumber,
           __options_has_someLink: true,
         };
       }), undefined, undefined, undefined);
@@ -440,6 +442,7 @@ class SomeObV2ClassImpl extends aNamespace.ExportObservedV2Inherit {
       aNamespace.ExportStructV1WithBody._invoke(undefined, (() => {
         return {
           __backing_someLink: (this.__backing_aNumber as IStateDecoratedVariable<number>),
+          someLink: this.aNumber,
           __options_has_someLink: true,
         };
       }), undefined, undefined, undefined);
@@ -1386,6 +1389,7 @@ class SomeObV2ClassImpl extends aNamespace.ExportObservedV2Inherit {
         aNamespace.ExportCustomDialog._invoke(__memo_context, ((__memo_id) + (78055758)), (() => {
           return {
             __backing_someLink: (this.__backing_aNumber as IStateDecoratedVariable<number>),
+            someLink: this.aNumber,
             __options_has_someLink: true,
           };
         }), undefined, (gensym___192738000 as CustomDialogController), undefined);
@@ -1466,6 +1470,7 @@ class SomeObV2ClassImpl extends aNamespace.ExportObservedV2Inherit {
       aNamespace.ExportCustomDialog._invoke(__memo_context, ((__memo_id) + (151409217)), (() => {
         return {
           __backing_someLink: (this.__backing_aNumber as IStateDecoratedVariable<number>),
+          someLink: this.aNumber,
           __options_has_someLink: true,
         };
       }), undefined, undefined, undefined);
@@ -1627,6 +1632,7 @@ class SomeObV2ClassImpl extends aNamespace.ExportObservedV2Inherit {
       aNamespace.ExportStructV1WithBody._invoke(__memo_context, ((__memo_id) + (136286509)), undefined, (() => {
         return {
           __backing_someLink: (this.__backing_aNumber as IStateDecoratedVariable<number>),
+          someLink: this.aNumber,
           __options_has_someLink: true,
         };
       }), undefined, undefined, undefined);

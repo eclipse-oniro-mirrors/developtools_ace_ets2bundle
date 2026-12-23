@@ -236,6 +236,7 @@ __EntryWrapper.RegisterNamedRouter("", new __EntryWrapper(), ({
         }), (() => {
             return {
                 __backing_loadedCount: (this.__backing_loadedCount as IStateDecoratedVariable<string>),
+                loadedCount: this.loadedCount,
                 __options_has_loadedCount: true,
             };
         }), undefined, undefined, undefined);

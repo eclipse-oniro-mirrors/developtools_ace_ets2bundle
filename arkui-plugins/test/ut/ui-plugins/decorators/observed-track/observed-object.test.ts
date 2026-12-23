@@ -340,10 +340,13 @@ interface I {
       LinkChild._invoke(undefined, (() => {
         return {
           __backing_i: (this.__backing_i as IStateDecoratedVariable<I>),
+          i: this.i,
           __options_has_i: true,
           __backing_ci: (this.__backing_ci as IStateDecoratedVariable<CI>),
+          ci: this.ci,
           __options_has_ci: true,
           __backing_ciRaw: (this.__backing_ciRaw as IStateDecoratedVariable<CIRaw>),
+          ciRaw: this.ciRaw,
           __options_has_ciRaw: true,
         };
       }), undefined, undefined, undefined);

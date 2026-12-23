@@ -123,6 +123,7 @@ function main() {}
       Child._invoke(undefined, (() => {
         return {
           __backing_childText: this.__backing_text1,
+          childText: this.text1,
           __options_has_childText: true,
           childText2: this.text1,
           __options_has_childText2: true,

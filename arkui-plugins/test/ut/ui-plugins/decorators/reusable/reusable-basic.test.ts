@@ -64,11 +64,17 @@ import { State as State, PropRef as PropRef } from "@ohos.arkui.stateManagement"
 function main() {}
 
 @Component() final struct MyStateSample extends CustomComponent<MyStateSample, __Options_MyStateSample> {
-  public __initializeStruct(initializers: (__Options_MyStateSample | undefined), @Memo() content: ((()=> void) | undefined)): void {}
-  
+  public __initializeStruct(initializers: (__Options_MyStateSample | undefined), @Memo() content: ((()=> void) | undefined)): void {
+    this.__backing_parentState = STATE_MGMT_FACTORY.makeState<number>(this, "parentState", (({let gensym___<some_random_number> = initializers;
+    (((gensym___<some_random_number>) == (null)) ? undefined : gensym___<some_random_number>.__options_has_parentState)}) ? (initializers!.parentState as number) : (10 as number)));
+  }
+
   public __updateStruct(initializers: (__Options_MyStateSample | undefined)): void {}
 
-  public resetStateVarsOnReuse(initializers: (__Options_MyStateSample | undefined)): void {}
+  public resetStateVarsOnReuse(initializers: (__Options_MyStateSample | undefined)): void {
+    this.__backing_parentState!.resetOnReuse((((({let gensym___<some_random_number> = initializers;
+    (((gensym___<some_random_number>) == (null)) ? undefined : gensym___<some_random_number>.parentState)})) ?? (10)) as number));
+  }
 
   @MemoIntrinsic() 
   public static _invoke(style: (@Memo() ((instance: MyStateSample)=> void) | undefined), initializers: ((()=> __Options_MyStateSample) | undefined), storage: ((()=> LocalStorage) | undefined), reuseId: (string | undefined), @Memo() content: ((()=> void) | undefined)): void {
@@ -83,12 +89,25 @@ function main() {}
     throw new Error("Declare interface");
   }
 
+  private __backing_parentState?: IStateDecoratedVariable<number>;
+
+  public get parentState(): number {
+    return this.__backing_parentState!.get();
+  }
+
+  public set parentState(value: number) {
+    this.__backing_parentState!.set(value);
+  }
+
   @Memo() 
   public build() {
     Child._invoke(undefined, (() => {
       return {
         num1: 5,
         __options_has_num1: true,
+        __backing_linkVar: (this.__backing_parentState as IStateDecoratedVariable<number>),
+        linkVar: this.parentState,
+        __options_has_linkVar: true,
       };
     }), undefined, "Child", undefined);
   }
@@ -105,6 +124,10 @@ function main() {}
     (((gensym___<some_random_number>) == (null)) ? undefined : gensym___<some_random_number>.__options_has_num)}) ? (initializers!.num as number) : (1 as number)));
     this.__backing_num1 = STATE_MGMT_FACTORY.makeState<number>(this, "num1", (({let gensym___<some_random_number> = initializers;
     (((gensym___<some_random_number>) == (null)) ? undefined : gensym___<some_random_number>.__options_has_num1)}) ? (initializers!.num1 as number) : (2 as number)));
+    if (({let gensym___<some_random_number> = initializers;
+    (((gensym___<some_random_number>) == (null)) ? undefined : gensym___<some_random_number>.__options_has_linkVar)})) {
+      this.__backing_linkVar = STATE_MGMT_FACTORY.makeLink<number>(this, "linkVar", initializers!.__backing_linkVar!);
+    }
   }
 
   public __updateStruct(initializers: (__Options_Child | undefined)): void {
@@ -119,6 +142,7 @@ function main() {}
     return {
       "num": ((paramsCasted.num) ?? (new Object())),
       "num1": ((paramsCasted.num1) ?? (new Object())),
+      "linkVar": ((paramsCasted.linkVar) ?? (new Object())),
     };
   }
 
@@ -127,6 +151,7 @@ function main() {}
     (((gensym___<some_random_number>) == (null)) ? undefined : gensym___<some_random_number>.num)})) ?? (1)) as number));
     this.__backing_num1!.resetOnReuse((((({let gensym___<some_random_number> = initializers;
     (((gensym___<some_random_number>) == (null)) ? undefined : gensym___<some_random_number>.num1)})) ?? (2)) as number));
+    this.__backing_linkVar!.resetOnReuse(initializers!.__backing_linkVar!);
   }
 
   @MemoIntrinsic() 
@@ -161,7 +186,17 @@ function main() {}
   public set num1(value: number) {
     this.__backing_num1!.set(value);
   }
-  
+
+  private __backing_linkVar?: ILinkDecoratedVariable<number>;
+
+  public get linkVar(): number {
+    return this.__backing_linkVar!.get();
+  }
+
+  public set linkVar(value: number) {
+    this.__backing_linkVar!.set(value);
+  }
+
   @Memo() 
   public build() {}
 
@@ -172,6 +207,9 @@ function main() {}
 }
 
 @Component() class __Options_MyStateSample {
+  @State() public parentState?: number;
+  public __backing_parentState?: IStateDecoratedVariable<number>;
+  public __options_has_parentState?: boolean;
   public constructor() {}
 }
 
@@ -182,8 +220,11 @@ function main() {}
   @State() public num1?: number;
   public __backing_num1?: IStateDecoratedVariable<number>;
   public __options_has_num1?: boolean;
+  @Link() public linkVar: number;
+  public __backing_linkVar?: LinkSourceType<number>;
+  public __options_has_linkVar?: boolean;
   public constructor() {}
-  
+
 }
 `;
 

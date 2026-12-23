@@ -95,6 +95,7 @@ function aBuilder(): void {
         ExportCustomDialog._invoke((() => {
           return {
             __backing_someLink: (this.__backing_aNumber as IStateDecoratedVariable<number>),
+            someLink: this.aNumber,
             __options_has_someLink: true,
           };
         }), undefined, (gensym___149025070 as CustomDialogController), undefined);
@@ -152,6 +153,7 @@ function aBuilder(): void {
       ExportCustomDialog._invoke((() => {
         return {
           __backing_someLink: (this.__backing_aNumber as IStateDecoratedVariable<number>),
+          someLink: this.aNumber,
           __options_has_someLink: true,
         };
       }), undefined, undefined, undefined);
@@ -398,6 +400,7 @@ function aBuilder(__memo_context: __memo_context_type, __memo_id: __memo_id_type
         ExportCustomDialog._invoke(__memo_context, ((__memo_id) + (241913892)), (() => {
           return {
             __backing_someLink: (this.__backing_aNumber as IStateDecoratedVariable<number>),
+            someLink: this.aNumber,
             __options_has_someLink: true,
           };
         }), undefined, (gensym___149025070 as CustomDialogController), undefined);
@@ -478,6 +481,7 @@ function aBuilder(__memo_context: __memo_context_type, __memo_id: __memo_id_type
       ExportCustomDialog._invoke(__memo_context, ((__memo_id) + (46726221)), (() => {
         return {
           __backing_someLink: (this.__backing_aNumber as IStateDecoratedVariable<number>),
+          someLink: this.aNumber,
           __options_has_someLink: true,
         };
       }), undefined, undefined, undefined);

@@ -82,7 +82,7 @@ function MyBuilder(): void {
 @Builder() 
 @Memo() 
 function ParamBuilder(@Builder() @Memo() @MemoSkip() gensym%%_1?: (()=> void)): void {
-  let param: (()=> void) = (((gensym%%_1) !== (undefined)) ? gensym%%_1 : (() => {
+  let param: (()=> void) = (((gensym%%_1) !== (undefined)) ? gensym%%_1 : ({let gensym%%_<some_random_number>: (()=> void) = (() => {
     if (true) {
       TextImpl(@Memo() ((instance: TextAttribute): void => {
         instance.setTextOptions("within Builder parameter", undefined);
@@ -90,7 +90,8 @@ function ParamBuilder(@Builder() @Memo() @MemoSkip() gensym%%_1?: (()=> void)): 
         return;
       }), undefined);
     }
-  }));
+    });
+    gensym%%_<some_random_number>}));
   param();
 }
 
@@ -303,12 +304,7 @@ function MyBuilder(__memo_context: __memo_context_type, __memo_id: __memo_id_typ
 @Builder() 
 @Memo() 
 function ParamBuilder(__memo_context: __memo_context_type, __memo_id: __memo_id_type, @Builder() @Memo() @MemoSkip() gensym%%_1?: ((__memo_context: __memo_context_type, __memo_id: __memo_id_type)=> void)): void {
-  let param: ((__memo_context: __memo_context_type, __memo_id: __memo_id_type)=> void) = (((gensym%%_1) !== (undefined)) ? gensym%%_1 : ((__memo_context: __memo_context_type, __memo_id: __memo_id_type) => {
-    const __memo_scope = __memo_context.scope<undefined>(((__memo_id) + (<some_random_number>)), 0);
-    if (__memo_scope.unchanged) {
-      __memo_scope.cached;
-      return;
-    }
+  let param: ((__memo_context: __memo_context_type, __memo_id: __memo_id_type)=> void) = (((gensym%%_1) !== (undefined)) ? gensym%%_1 : ({let gensym%%_<some_random_number>: (()=> void) = (() => {
     if (true) {
       TextImpl(__memo_context, ((__memo_id) + (<some_random_number>)), @Memo() ((__memo_context: __memo_context_type, __memo_id: __memo_id_type, instance: TextAttribute): void => {
         const __memo_scope = __memo_context.scope<undefined>(((__memo_id) + (<some_random_number>)), 1);
@@ -325,11 +321,8 @@ function ParamBuilder(__memo_context: __memo_context_type, __memo_id: __memo_id_
         }
       }), undefined);
     }
-    {
-      __memo_scope.recache();
-      return;
-    }
-  }));
+    });
+    gensym%%_<some_random_number>}));
   const __memo_scope = __memo_context.scope<undefined>(((__memo_id) + (<some_random_number>)), 0);
   if (__memo_scope.unchanged) {
     __memo_scope.cached;

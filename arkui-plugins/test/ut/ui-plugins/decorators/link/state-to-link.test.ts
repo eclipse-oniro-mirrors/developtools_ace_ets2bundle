@@ -237,6 +237,7 @@ __EntryWrapper.RegisterNamedRouter("", new __EntryWrapper(), ({
       DateComponent._invoke(undefined, (() => {
         return {
           __backing_selectedDate: (this.__backing_parentSelectedDate as IStateDecoratedVariable<Date>),
+          selectedDate: this.parentSelectedDate,
           __options_has_selectedDate: true,
         };
       }), undefined, undefined, undefined);

@@ -47,17 +47,8 @@ function main() {}
 }));
 
 ((gensym%%_1?: @Memo() ((__memo_context: __memo_context_type, __memo_id: __memo_id_type)=> void)) => {
-    let arg: @Memo() ((__memo_context: __memo_context_type, __memo_id: __memo_id_type)=> void) = (((gensym%%_1) !== (undefined)) ? gensym%%_1 : ((__memo_context: __memo_context_type, __memo_id: __memo_id_type) => {
-    const __memo_scope = __memo_context.scope<undefined>(((__memo_id) + (201676739)), 0);
-    if (__memo_scope.unchanged) {
-        __memo_scope.cached;
-        return;
-    }
-    {
-        __memo_scope.recache();
-        return;
-    }
-    }));
+    let arg: @Memo() ((__memo_context: __memo_context_type, __memo_id: __memo_id_type)=> void) = (((gensym%%_1) !== (undefined)) ? gensym%%_1 : ({let gensym%%_<some_random_number>: @Memo() (()=> void) = (() => {});
+    gensym%%_<some_random_number>}));
 })(@Memo() ((__memo_context: __memo_context_type, __memo_id: __memo_id_type) => {
     const __memo_scope = __memo_context.scope<undefined>(((__memo_id) + (209782503)), 0);
     if (__memo_scope.unchanged) {
@@ -77,7 +68,7 @@ function main() {}
         return;
     }
     @Memo() ((__memo_context: __memo_context_type, __memo_id: __memo_id_type, gensym%%_<some_random_number>?: @Memo() ((__memo_context: __memo_context_type, __memo_id: __memo_id_type)=> void)) => {
-        let arg: @Memo() ((__memo_context: __memo_context_type, __memo_id: __memo_id_type)=> void) = (((gensym%%_<some_random_number>) !== (undefined)) ? gensym%%_<some_random_number> : ((__memo_context: __memo_context_type, __memo_id: __memo_id_type) => {
+        let arg: @Memo() ((__memo_context: __memo_context_type, __memo_id: __memo_id_type)=> void) = (((gensym%%_<some_random_number>) !== (undefined)) ? gensym%%_<some_random_number> : ({let gensym%%_<some_random_number>: @Memo() ((__memo_context: __memo_context_type, __memo_id: __memo_id_type)=> void) = ((__memo_context: __memo_context_type, __memo_id: __memo_id_type) => {
             const __memo_scope = __memo_context.scope<undefined>(((__memo_id) + (<some_random_number>)), 0);
             if (__memo_scope.unchanged) {
                 __memo_scope.cached;
@@ -87,7 +78,8 @@ function main() {}
                 __memo_scope.recache();
                 return;
             }
-        }));
+        });
+        gensym%%_<some_random_number>}));
         const __memo_scope = __memo_context.scope<undefined>(((__memo_id) + (<some_random_number>)), 1);
         const __memo_parameter_arg = __memo_scope.param(0, arg);
         if (__memo_scope.unchanged) {
@@ -122,7 +114,8 @@ function main() {}
         return;
     }
     let goo = @Memo() ((__memo_context: __memo_context_type, __memo_id: __memo_id_type, gensym%%_<some_random_number>?: string) => {
-        let name: string = (((gensym%%_<some_random_number>) !== (undefined)) ? gensym%%_<some_random_number> : \"old\");
+        let name: string = (((gensym%%_<some_random_number>) !== (undefined)) ? gensym%%_<some_random_number> : ({let gensym%%_<some_random_number>: string = \"old\";
+        gensym%%_<some_random_number>}));
         const __memo_scope = __memo_context.scope<undefined>(((__memo_id) + (<some_random_number>)), 1);
         const __memo_parameter_name = __memo_scope.param(0, name);
         if (__memo_scope.unchanged) {
@@ -143,17 +136,8 @@ function main() {}
 
 (() => {
     let foo = ((gensym%%_<some_random_number>?: @Memo() ((__memo_context: __memo_context_type, __memo_id: __memo_id_type)=> void)) => {
-        let arg: @Memo() ((__memo_context: __memo_context_type, __memo_id: __memo_id_type)=> void) = (((gensym%%_<some_random_number>) !== (undefined)) ? gensym%%_<some_random_number> : ((__memo_context: __memo_context_type, __memo_id: __memo_id_type) => {
-        const __memo_scope = __memo_context.scope<undefined>(((__memo_id) + (<some_random_number>)), 0);
-        if (__memo_scope.unchanged) {
-            __memo_scope.cached;
-            return;
-        }
-        {
-            __memo_scope.recache();
-            return;
-        }
-        }));
+        let arg: @Memo() ((__memo_context: __memo_context_type, __memo_id: __memo_id_type)=> void) = (((gensym%%_<some_random_number>) !== (undefined)) ? gensym%%_<some_random_number> : ({let gensym%%_<some_random_number>: @Memo() (()=> void) = (() => {});
+        gensym%%_<some_random_number>}));
     });
     foo(@Memo() ((__memo_context: __memo_context_type, __memo_id: __memo_id_type) => {
         const __memo_scope = __memo_context.scope<undefined>(((__memo_id) + (<some_random_number>)), 0);

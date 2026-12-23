@@ -14,12 +14,13 @@
  */
 
 import { Component, Reusable} from "@ohos.arkui.component"
-import { State, PropRef } from "@ohos.arkui.stateManagement" 
+import { State, PropRef, Link } from "@ohos.arkui.stateManagement" 
 
 @Component
 struct MyStateSample {
+  @State parentState: number = 10
   build() {
-    Child({ num1: 5 } )
+    Child({ num1: 5, linkVar: this.parentState } )
   }
 }
 
@@ -28,6 +29,7 @@ struct MyStateSample {
 struct Child {
   @PropRef num: number = 1
   @State num1: number = 2
+  @Link linkVar: number
   build() {
       
   }
