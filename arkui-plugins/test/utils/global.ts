@@ -25,7 +25,7 @@ function createGlobalConfig(
     const config = [
         '_',
         '--extension',
-        'ets',
+        'ats',
         '--arktsconfig',
         fileInfo.arktsConfigFile,
         '--output',

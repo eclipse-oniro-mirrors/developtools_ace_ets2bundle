@@ -45,7 +45,7 @@ function createConfig(file: string) {
         `${DIR}/arktsconfig.json`,
         `${DIR}/${file}/main.ets`,
         '--extension',
-        'ets',
+        'ats',
         '--stdlib',
         `${PANDA_SDK_PATH}/ets/stdlib`,
         '--output',
