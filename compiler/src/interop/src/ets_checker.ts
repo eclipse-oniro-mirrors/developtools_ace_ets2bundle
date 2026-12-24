@@ -183,16 +183,32 @@ export function readDeaclareFiles(): string[] {
   return declarationsFileNames;
 }
 
-const buildInfoWriteFile: ts.WriteFileCallback = (fileName: string, data: string) => {
+let buildInfoTempSeq = 0;
+export const buildInfoWriteFile: ts.WriteFileCallback = (fileName: string, data: string) => {
   if (fileName.includes(TS_BUILD_INFO_SUFFIX)) {
-    const fd: number = fs.openSync(fileName, 'w');
-    fs.writeSync(fd, data, undefined, 'utf8');
-    fs.closeSync(fd);
+    // Atomic write: each worker owns its variant's file; write a process-private temp (pid + sequence so concurrent
+    // variants never collide) then rename so a crash never leaves a half-written buildinfo.
+    const tmp = `${fileName}.${process.pid}.${++buildInfoTempSeq}.tmp`;
+    fs.writeFileSync(tmp, data, 'utf8');
+    fs.renameSync(tmp, fileName);
   }
 };
 
 // The collection records the file name and the corresponding version, where the version is the hash value of the text in last compilation.
-const filesBuildInfo: Map<string, string> = new Map();
+export const filesBuildInfo: Map<string, string> = new Map();
+
+// OHPM version rotation read-side view: previous package root -> current package root, derived once per build.
+// Keys are the roots restored from the on-disk buildinfo (the package portion is lowercase, as serialized by tsc);
+// values are the actual on-disk roots. The mapping only redirects reads of buildinfo-family files, never rewrites disk.
+export const rotationMap: Map<string, string> = new Map();
+
+// Count of previous roots that vanished from disk this build, even if no mapping survived admission. Used to force
+// buildinfo convergence when a rotation was detected but rejected, so later no-change builds stop re-detecting.
+let rotationVanishedRoots = 0;
+
+// Memoize previous-root extraction by buildinfo identity (path + mtime + size) so no-rotation builds do not re-parse
+// the (possibly multi-MB) buildinfo on every getOrCreateLanguageService call.
+let previousRootsMemo: { key: string; roots: Set<string> } | undefined;
 
 export let compilerOptions = ts.readConfigFile(
   path.resolve(__dirname, '../tsconfig.json'), ts.sys.readFile).config.compilerOptions;
@@ -359,7 +375,7 @@ function readTsBuildInfoFileInCrementalMode(buildInfoPath: string, projectConfig
   };
   let buildInfoProgram: ProgramType;
   try {
-    const content: {program: ProgramType} = JSON.parse(fs.readFileSync(buildInfoPath, 'utf-8'));
+    const content: {program: ProgramType} = JSON.parse(readMapped(buildInfoPath) || '');
     buildInfoProgram = content.program;
     if (!buildInfoProgram || !buildInfoProgram.fileNames || !buildInfoProgram.fileInfos) {
       throw new Error('.tsbuildinfo content is invalid');
@@ -510,7 +526,7 @@ export function createLanguageService(rootFileNames: string[], resolveModulePath
     getCompilationSettings: () => compilerOptions,
     getDefaultLibFileName: options => ts.getDefaultLibFilePath(options),
     fileExists: ts.sys.fileExists,
-    readFile: ts.sys.readFile,
+    readFile: readMapped,
     readDirectory: ts.sys.readDirectory,
     resolveModuleNames: resolveModuleNames,
     resolveTypeReferenceDirectives: resolveTypeReferenceDirectives,
@@ -562,6 +578,8 @@ export function createLanguageService(rootFileNames: string[], resolveModulePath
   };
   ts.PerformanceDotting?.setPerformanceSwitch(projectConfig?.perf);
 
+  // The read-side rotation view applies only to non-watch daemon incremental builds: the watch branch returns here
+  // before getOrCreateLanguageService, so detectRotation/applyRotationAfterDetection do not run and rotationMap stays empty.
   if (process.env.watchMode === 'true') {
     const recordInfo = MemoryMonitor.recordStage(MemoryDefine.ETS_CHECKER_CREATE_LANGUAGE_SERVICE);
     const tsLanguageService = ts.createLanguageService(servicesHost, ts.createDocumentRegistry());
@@ -581,6 +599,9 @@ function getOrCreateLanguageService(servicesHost: ts.LanguageServiceHost, rootFi
   parentEvent: CompileEvent, rollupShareObject?: any): ts.LanguageService {
   let cacheKey: string = 'service';
   let cache: LanguageServiceCache | undefined = getRollupCache(rollupShareObject, projectConfig, cacheKey);
+
+  detectRotation(parentEvent);
+  applyRotationAfterDetection();
 
   let service: ts.LanguageService | undefined = cache?.service;
   const currentObfuscationRuleHash: string | undefined = getObfuscationRuleHash(rollupShareObject?.projectConfig);
@@ -608,8 +629,10 @@ function getOrCreateLanguageService(servicesHost: ts.LanguageServiceHost, rootFi
   const lastEnableAccurateNullChecks: boolean | undefined = cache?.enableAccurateNullChecks;
   const lastTsImportSoCheck: boolean | undefined = cache?.tsImportSoCheck;
   const hashDiffers: boolean | undefined = currentHash && lastHash && currentHash !== lastHash;
-  const shouldRebuildForDepDiffers: boolean | undefined = reuseLanguageServiceForDepChange ?
-    (hashDiffers && !rollupShareObject?.depInfo?.enableIncre) : hashDiffers;
+  // A detected rotation is handled by the read-side mapping plus tsc's own program rebuild; do not rebuild the
+  // service for the dependency change (that would discard the document registry and re-parse every file).
+  const shouldRebuildForDepDiffers: boolean | undefined = rotationMap.size > 0 ? false :
+    (reuseLanguageServiceForDepChange ? (hashDiffers && !rollupShareObject?.depInfo?.enableIncre) : hashDiffers);
   const targetESVersionDiffers: boolean | undefined = lastTargetESVersion && currentTargetESVersion && lastTargetESVersion !== currentTargetESVersion;
   const typesDiff: boolean | undefined = lastTypes && currentTypes && !areEqualArrays(lastTypes, currentTypes);
   const maxFlowDepthDiffers: boolean | undefined = lastMaxFlowDepth && currentMaxFlowDepth && lastMaxFlowDepth !== currentMaxFlowDepth;
@@ -833,6 +856,383 @@ function deleteFile(filePath: string): void {
   }
 }
 
+// === OHPM version rotation read-side view (core) ===
+// A package root is the directory `<store>/.ohpm/<entry>/oh_modules/<pkg>` (or node_modules). The version string of
+// the store entry changes on a dependency update; when the installer removes the old entry the previous root vanishes.
+const PACKAGE_ROOT_RE = /^(.*\/(?:oh_modules|node_modules)\/\.ohpm\/[^/]+\/(?:oh_modules|node_modules)\/(?:@[^/]+\/)?[^/]+)(?=\/)/;
+const STORE_ROOT_RE = /^(.*\/\.ohpm)\/([^/]+)(\/(?:oh_modules|node_modules)\/.*)$/;
+const BUILD_INFO_FILE_RE = /\.tsbuildinfo(_widget)?(\.linter)?$/;
+
+export function storeEntryOf(root: string): string | undefined {
+  const m = /\/\.ohpm\/([^/]+)\//.exec(root);
+  return m ? m[1] : undefined;
+}
+
+// Restore the actual on-disk case of a path whose package portion was lowercased by tsc serialization. Only invoked
+// when the path is not found as-is, so the common all-lowercase case costs a single existsSync.
+export function restoreActualCase(targetPath: string): string | undefined {
+  if (fs.existsSync(targetPath)) {
+    return targetPath;
+  }
+  const parts = targetPath.split('/');
+  let cur = parts[0] === '' ? '/' : parts[0];
+  for (let i = 1; i < parts.length; i++) {
+    const seg = parts[i];
+    if (seg === '' || seg === '.') {
+      continue;
+    }
+    const candidate = cur === '/' ? '/' + seg : cur + '/' + seg;
+    if (fs.existsSync(candidate)) {
+      cur = candidate;
+      continue;
+    }
+    let match: string | undefined;
+    try {
+      match = fs.readdirSync(cur).find((name: string) => name.toLowerCase() === seg.toLowerCase());
+    } catch (err) {
+      return undefined;
+    }
+    if (!match) {
+      return undefined;
+    }
+    cur = cur === '/' ? '/' + match : cur + '/' + match;
+  }
+  return cur;
+}
+
+// Collect the package roots referenced by the previous build from the on-disk buildinfo (read raw, not mapped).
+export function collectPreviousPackageRoots(): Set<string> {
+  const roots = new Set<string>();
+  const buildInfoPath = compilerOptions.tsBuildInfoFile;
+  if (!buildInfoPath || !fs.existsSync(buildInfoPath)) {
+    return roots;
+  }
+  const stat = fs.statSync(buildInfoPath);
+  const memoKey = `${buildInfoPath}:${stat.mtimeMs}:${stat.size}`;
+  if (previousRootsMemo && previousRootsMemo.key === memoKey) {
+    return previousRootsMemo.roots;
+  }
+  let fileNames: string[];
+  try {
+    const content = JSON.parse(fs.readFileSync(buildInfoPath, 'utf-8'));
+    fileNames = content && content.program && content.program.fileNames;
+  } catch (err) {
+    return roots;
+  }
+  if (!fileNames) {
+    return roots;
+  }
+  const buildInfoDirectory = path.dirname(buildInfoPath);
+  for (const name of fileNames) {
+    // Only files below a store entry can yield a package root; skip path.resolve and the regex for everything else.
+    if (!name.includes('/.ohpm/')) {
+      continue;
+    }
+    const abs = toUnixPath(path.resolve(buildInfoDirectory, name));
+    const m = PACKAGE_ROOT_RE.exec(abs);
+    if (m) {
+      roots.add(m[1]);
+    }
+  }
+  previousRootsMemo = { key: memoKey, roots };
+  return roots;
+}
+
+export function readPackageName(packageRoot: string): string | undefined {
+  for (const manifest of ['oh-package.json5', 'package.json']) {
+    const file = path.join(packageRoot, manifest);
+    if (fs.existsSync(file)) {
+      try {
+        return JSON5.parse(fs.readFileSync(file, 'utf-8')).name;
+      } catch (err) {
+        return undefined;
+      }
+    }
+  }
+  return undefined;
+}
+
+// Scan the store for exactly one current entry of the same package identity whose root exists on disk.
+export function findUniqueCurrentRoot(storeDir: string, oldEntry: string, tail: string, identity: string): string | undefined {
+  let entries: string[];
+  try {
+    entries = fs.readdirSync(storeDir);
+  } catch (err) {
+    return undefined;
+  }
+  let candidate: string | undefined;
+  let candidateCount = 0;
+  for (const entry of entries) {
+    if (entry.toLowerCase() === oldEntry.toLowerCase() || !entry.toLowerCase().startsWith(identity.toLowerCase() + '@')) {
+      continue;
+    }
+    const newRoot = restoreActualCase(toUnixPath(path.join(storeDir, entry, tail)));
+    if (newRoot && fs.existsSync(newRoot)) {
+      candidateCount++;
+      if (candidateCount > 1) {
+        return undefined; // already ambiguous: no unique replacement, stop scanning early
+      }
+      candidate = newRoot;
+    }
+  }
+  return candidateCount === 1 ? candidate : undefined;
+}
+
+// Emit a report-visible marker event for a rotation decision (no duration; the message is the payload).
+function rotationMarker(parentEvent: CompileEvent | undefined, message: string): void {
+  stopEvent(createAndStartEvent(parentEvent, message));
+}
+
+// Detect vanished previous roots and pair each with a unique current root of the same package identity.
+// Pair one vanished previous root with a unique current root of the same package identity, emitting the decision.
+function pairPreviousRoot(previousRoot: string, parentEvent?: CompileEvent): string | undefined {
+  const parsed = STORE_ROOT_RE.exec(previousRoot);
+  if (!parsed) {
+    return undefined;
+  }
+  // STORE_ROOT_RE groups: [1] store dir (…/.ohpm), [2] store entry (<identity>@<version>), [3] package tail.
+  const oldEntry = parsed[2];
+  rotationMarker(parentEvent, `ohpm rotation: ${oldEntry} vanished on disk`);
+  const separator = oldEntry.lastIndexOf('@');
+  if (separator <= 0) {
+    return undefined;
+  }
+  const identity = oldEntry.slice(0, separator);
+  const storeDir = restoreActualCase(parsed[1]);
+  if (!storeDir || !fs.existsSync(storeDir)) {
+    rotationMarker(parentEvent, `ohpm rotation skip: ${oldEntry} store dir absent`);
+    return undefined;
+  }
+  const candidate = findUniqueCurrentRoot(storeDir, oldEntry, parsed[3], identity);
+  if (!candidate) {
+    rotationMarker(parentEvent, `ohpm rotation skip: ${oldEntry} no unique candidate`);
+    return undefined; // ambiguous or absent: fall back to current behavior
+  }
+  const newName = readPackageName(candidate);
+  if (typeof newName !== 'string' || newName.toLowerCase() !== identity.replace(/\+/g, '/').toLowerCase()) {
+    rotationMarker(parentEvent, `ohpm rotation skip: ${oldEntry} candidate name mismatch`);
+    return undefined; // paired to a different package
+  }
+  return candidate;
+}
+
+export function detectRotation(parentEvent?: CompileEvent): void {
+  rotationMap.clear();
+  rotationVanishedRoots = 0;
+  const previousRoots = collectPreviousPackageRoots();
+  // Report-visible event wrapping the detection so its cost and previous-root count show up in the build report.
+  const rotationEvent = createAndStartEvent(parentEvent, `ohpm rotation check: ${previousRoots.size} previous root(s)`);
+  ts.PerformanceDotting?.startAdvanced('ohpmRotationDetection');
+  let stillPresent = 0;
+  for (const previousRoot of previousRoots) {
+    const actualPrevious = restoreActualCase(previousRoot);
+    if (actualPrevious && fs.existsSync(actualPrevious)) {
+      stillPresent++; // still on disk: no rotation signal (also covers the uppercase-name still-present case)
+      continue;
+    }
+    rotationVanishedRoots++;
+    const candidate = pairPreviousRoot(previousRoot, parentEvent);
+    if (candidate) {
+      rotationMap.set(previousRoot, candidate);
+      rotationMarker(parentEvent, `ohpm rotation map: ${storeEntryOf(previousRoot)} -> ${storeEntryOf(candidate)}`);
+    }
+  }
+  ts.PerformanceDotting?.stopAdvanced('ohpmRotationDetection');
+  // Reject mappings whose final buildinfo paths collide (including many-to-one collapse onto one current root).
+  if (rotationMap.size > 0) {
+    rejectConflictingRotations(compilerOptions.tsBuildInfoFile, parentEvent);
+  }
+  stopEvent(rotationEvent);
+  if (stillPresent > 0) {
+    rotationMarker(parentEvent, `ohpm rotation: ${stillPresent} root(s) still on disk (no rotation)`);
+  }
+  if (previousRoots.size > 0) {
+    rotationMarker(parentEvent, `ohpm rotation: ${rotationMap.size} root(s) mapped`);
+  }
+}
+
+interface CachedRotationDiagnostic {
+  file?: string;
+  relatedInformation?: CachedRotationDiagnostic[];
+}
+
+type CachedRotationDiagnostics = (number | [number, CachedRotationDiagnostic[]])[];
+
+interface RotationBuildInfo {
+  program?: {
+    fileNames?: string[];
+    semanticDiagnosticsPerFile?: CachedRotationDiagnostics;
+    arktsLinterDiagnosticsPerFile?: CachedRotationDiagnostics;
+  };
+}
+
+function parseRotationBuildInfo(raw: string | undefined): RotationBuildInfo | undefined {
+  if (raw === undefined) {
+    return undefined;
+  }
+  try {
+    return JSON.parse(raw) || undefined;
+  } catch (err) {
+    return undefined;
+  }
+}
+
+function absoluteBuildInfoPackagePath(value: string, buildInfoDirectory: string): string | undefined {
+  const unixPath = toUnixPath(value);
+  return unixPath.includes('/.ohpm/') ? toUnixPath(path.resolve(buildInfoDirectory, unixPath)) : undefined;
+}
+
+// Prefer the nearest mapped ancestor, including an outer package carrying a nested .ohpm store.
+// Walk directory boundaries instead of scanning every mapping for every cached file.
+function findContainingRoot(filePath: string, roots: ReadonlyMap<string, string> | ReadonlySet<string>): string | undefined {
+  for (let end = filePath.lastIndexOf('/'); end > 0; end = filePath.lastIndexOf('/', end - 1)) {
+    const root = filePath.slice(0, end);
+    if (roots.has(root)) {
+      return root;
+    }
+  }
+  return undefined;
+}
+
+// A destination can collide with an unchanged cached file, even with only one proposed mapping.
+// Check both variants before applying any mapping or bypassing the dependency rebuild.
+function rejectConflictingRotations(buildInfoPath: string, parentEvent: CompileEvent | undefined): void {
+  const targetRoots = new Set(Array.from(rotationMap.values(), (root: string) => root.toLowerCase()));
+  const rejected = new Set<string>();
+  const directory = path.dirname(buildInfoPath);
+  for (const file of [buildInfoPath, buildInfoPath + '.linter']) {
+    const names = parseRotationBuildInfo(ts.sys.readFile(file))?.program?.fileNames;
+    if (!Array.isArray(names)) {
+      continue;
+    }
+    const finalPaths = new Map<string, string | undefined>();
+    for (const name of names) {
+      if (typeof name !== 'string') {
+        continue;
+      }
+      const absolute = absoluteBuildInfoPackagePath(name, directory);
+      if (!absolute) {
+        continue;
+      }
+      const root = findContainingRoot(absolute, rotationMap);
+      if (!root && !findContainingRoot(absolute.toLowerCase(), targetRoots)) {
+        continue;
+      }
+      // Language-service buildinfo paths are canonicalized without case. Be conservative on a collision.
+      const finalPath = (root ? rotationMap.get(root)! + absolute.slice(root.length) : absolute).toLowerCase();
+      if (!finalPaths.has(finalPath)) {
+        finalPaths.set(finalPath, root);
+        continue;
+      }
+      const previous = finalPaths.get(finalPath);
+      if (previous) {
+        rejected.add(previous);
+      }
+      if (root) {
+        rejected.add(root);
+      }
+    }
+  }
+  for (const root of rejected) {
+    rotationMap.delete(root);
+    rotationMarker(parentEvent, `ohpm rotation abandon: ${storeEntryOf(root)} buildinfo path collision`);
+  }
+}
+
+// Remap descendants of a mapped root, preserving the store and the serialized path's relative or absolute form.
+function mapBuildInfoPath(value: string, buildInfoDirectory: string): string {
+  const absolute = absoluteBuildInfoPackagePath(value, buildInfoDirectory);
+  const root = absolute && findContainingRoot(absolute, rotationMap);
+  const target = root && rotationMap.get(root);
+  if (!absolute || !root || !target) {
+    return value;
+  }
+  const mapped = target + absolute.slice(root.length);
+  if (path.isAbsolute(value)) {
+    return mapped;
+  }
+  const relative = toUnixPath(path.relative(buildInfoDirectory, mapped));
+  return /^(?:\.\.?\/|\/|[a-z]:\/)/i.test(relative) ? relative : `./${relative}`;
+}
+
+function mapCachedDiagnostics(cache: CachedRotationDiagnostics | undefined, directory: string): void {
+  function mapDiagnostic(diagnostic: CachedRotationDiagnostic): void {
+    if (typeof diagnostic?.file === 'string') {
+      diagnostic.file = mapBuildInfoPath(diagnostic.file, directory);
+    }
+    if (Array.isArray(diagnostic?.relatedInformation)) {
+      diagnostic.relatedInformation.forEach(mapDiagnostic);
+    }
+  }
+  if (Array.isArray(cache)) {
+    for (const entry of cache) {
+      if (Array.isArray(entry) && Array.isArray(entry[1])) {
+        entry[1].forEach(mapDiagnostic);
+      }
+    }
+  }
+}
+
+// Translate structured paths in memory without editing on-disk buildinfo or changing diagnostics' message text.
+export function readMapped(fileName: string): string | undefined {
+  const raw = ts.sys.readFile(fileName);
+  if (raw === undefined || rotationMap.size === 0 || !BUILD_INFO_FILE_RE.test(fileName)) {
+    return raw;
+  }
+  const parsed = parseRotationBuildInfo(raw);
+  const program = parsed?.program;
+  if (!program) {
+    return raw;
+  }
+  const directory = path.dirname(fileName);
+  const fileNames = program.fileNames;
+  if (Array.isArray(fileNames)) {
+    for (let i = 0; i < fileNames.length; i++) {
+      if (typeof fileNames[i] === 'string') {
+        fileNames[i] = mapBuildInfoPath(fileNames[i], directory);
+      }
+    }
+  }
+  mapCachedDiagnostics(program.semanticDiagnosticsPerFile, directory);
+  mapCachedDiagnostics(program.arktsLinterDiagnosticsPerFile, directory);
+  return JSON.stringify(parsed);
+}
+
+// After the mapping is derived, bring the other path-keyed state in line with the current roots: re-read the HAR
+// filesBuildInfo (its early read bypasses the readFile hook), drop stale file/existence caches, and prune reference
+// chain entries under previous roots so they do not accumulate on disk.
+export function applyRotationAfterDetection(): void {
+  if (rotationMap.size === 0) {
+    return;
+  }
+  fileCache.clear();
+  fileExistsCache.clear();
+  dirExistsCache.clear();
+  // Rotation relocates package roots, so cached module resolutions pointing at the old roots are stale. The design
+  // re-resolves all modules on a rotation build; drop the resolution caches so the importer resolves the new root.
+  allResolvedModules.clear();
+  resolvedModulesCache.clear();
+  moduleResolutionCache?.clear();
+  releaseModuleResolutionCaches();
+  if (projectConfig.compileHar || projectConfig.compileShared) {
+    filesBuildInfo.clear();
+    readTsBuildInfoFileInCrementalMode(compilerOptions.tsBuildInfoFile, projectConfig);
+  }
+  const previousRoots = Array.from(rotationMap.keys()).map((root: string) => root.toLowerCase() + '/');
+  // Rebuild the kept entries instead of deleting dynamic keys (static gate: no dynamic property deletion).
+  const pruned: Cache = {};
+  for (const key of Object.keys(cache)) {
+    // Cache keys come from path.resolve (backslashes on Windows); normalize to '/' to match the unix-style roots.
+    const lower = toUnixPath(key).toLowerCase();
+    // Segment-bounded prefix: only prune files under the previous package root, not sibling packages whose
+    // directory name shares the prefix (e.g. lib1 vs lib1-extra / lib10).
+    if (!previousRoots.some((root: string) => lower.startsWith(root))) {
+      pruned[key] = cache[key];
+    }
+  }
+  cache = pruned;
+}
+
 interface CacheFileName {
   mtimeMs: number,
   children: string[],
@@ -921,6 +1321,12 @@ function buildCheckerProgram(rootFileNames: string[], rollupShareObject?: Object
   ts.PerformanceDotting?.startAdvanced('buildProgram');
   globalProgram.builderProgram = languageService.getBuilderProgram(/*withLinterProgram*/ true);
   globalProgram.program = globalProgram.builderProgram.getProgram();
+  // After mapping, an equivalent rotation leaves the changed set empty, so the builder would skip writing buildinfo.
+  // Force the pending flag so the existing emit calls converge the on-disk cache to the current roots. Also force when
+  // roots vanished but no mapping survived admission, so a rejected rotation still converges and stops re-detecting.
+  if (rotationMap.size > 0 || rotationVanishedRoots > 0) {
+    (globalProgram.builderProgram.getState() as { buildInfoEmitPending?: boolean }).buildInfoEmitPending = true;
+  }
   ts.PerformanceDotting?.stopAdvanced('buildProgram');
   traverseProgramSourceFiles(languageService.getProps());
   props = languageService.getProps();
@@ -966,6 +1372,16 @@ export function serviceChecker(rootFileNames: string[], newLogger: Object = null
     const processBuildHaprrecordInfo = MemoryMonitor.recordStage(MemoryDefine.PROCESS_BUILD_HAP);
     processBuildHap(cacheFile, rootFileNames, parentEvent, rollupShareObject);
     MemoryMonitor.stopRecordStage(processBuildHaprrecordInfo);
+    // Convergence check: if the forced write did not land, drop this variant's buildinfo so the next build starts
+    // cold and writes a fresh one, rather than re-detecting and re-mapping on every build. The forced emitBuildInfo
+    // writes both the main buildinfo and the .linter variant (fork emitter emitBuildInfo), so check both converged.
+    if (rotationMap.size > 0 || rotationVanishedRoots > 0) {
+      const state = globalProgram.builderProgram.getState() as { buildInfoEmitPending?: boolean };
+      const linterPath = compilerOptions.tsBuildInfoFile + '.linter';
+      if (state.buildInfoEmitPending || !fs.existsSync(compilerOptions.tsBuildInfoFile) || !fs.existsSync(linterPath)) {
+        deleteBuildInfoCache(compilerOptions.tsBuildInfoFile);
+      }
+    }
   }
 
   if (projectConfig?.projectArkOption?.bundle?.bundledDeclare) {
@@ -1181,11 +1597,13 @@ function processBuildHap(cacheFile: string, rootFileNames: string[], parentEvent
   MemoryMonitor.stopRecordStage(emitBuildRecordInfo);
   if (!projectConfig.xtsMode) {
     fse.ensureDirSync(projectConfig.cachePath);
-    fs.writeFileSync(cacheFile, JSON.stringify({
+    const cacheTmp = `${cacheFile}.${process.pid}.tmp`;
+    fs.writeFileSync(cacheTmp, JSON.stringify({
       'runtimeOS': projectConfig.runtimeOS,
       'sdkInfo': projectConfig.sdkInfo,
       'fileList': cache
     }, null, 2));
+    fs.renameSync(cacheTmp, cacheFile);
   }
   if (projectConfig.compileHar || projectConfig.compileShared) {
     processHarSourceFiles(rootFileNames);
@@ -1570,8 +1988,8 @@ function checkNeedUpdateFiles(file: string, needUpdate: NeedUpdateFlag, alreadyC
   }
 }
 
-const fileExistsCache: Map<string, boolean> = new Map<string, boolean>();
-const dirExistsCache: Map<string, boolean> = new Map<string, boolean>();
+export const fileExistsCache: Map<string, boolean> = new Map<string, boolean>();
+export const dirExistsCache: Map<string, boolean> = new Map<string, boolean>();
 const realpathCache: Map<string, string> = new Map();
 type ParentDedupIndex = WeakMap<string[], Set<string>>;
 // Index by array identity so replacing a parent list (e.g. in watch mode) invalidates its index.
@@ -2573,6 +2991,10 @@ export function resetEtsCheck(): void {
   props = new Set();
   needReCheckForChangedDepUsers = false;
   hasSelfHealed = false;
+  // Drop the per-build rotation mapping so a later HAR early read cannot reuse a stale mapping. The memo is kept: it
+  // is keyed by the buildinfo identity (path, mtime, size), so it stays valid across builds.
+  rotationMap.clear();
+  rotationVanishedRoots = 0;
   resetEtsCheckTypeScript();
   allResolvedModules.clear();
   checkerResult.count = 0;
