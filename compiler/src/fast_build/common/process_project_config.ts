@@ -69,12 +69,12 @@ export function setCopyPluginConfig(projectConfig: any, appResource: string) {
     });
   }
   if (abilityConfig.abilityType === 'page') {
-    if (fs.existsSync(projectConfig.manifestFilePath)) {
+    if (projectConfig.manifestFilePath && fs.existsSync(projectConfig.manifestFilePath)) {
       copyPluginPattrens.push({
         src: projectConfig.manifestFilePath,
         dest: projectConfig.buildPath
       });
-    } else if (fs.existsSync(projectConfig.aceConfigPath)) {
+    } else if (projectConfig.aceConfigPath && fs.existsSync(projectConfig.aceConfigPath)) {
       copyPluginPattrens.push({
         src: projectConfig.aceConfigPath,
         dest: projectConfig.buildPath

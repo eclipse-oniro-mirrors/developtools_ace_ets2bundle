@@ -1090,7 +1090,7 @@ export class ModuleMode extends CommonMode {
       const lines: string[] = data.split(/\r?\n/);
       lines.forEach(line => {
         const [, abcCacheFilePath]: string[] = line.split(';');
-        if (fs.existsSync(abcCacheFilePath)) {
+        if (abcCacheFilePath && fs.existsSync(abcCacheFilePath)) {
           fs.unlinkSync(abcCacheFilePath);
         }
       });

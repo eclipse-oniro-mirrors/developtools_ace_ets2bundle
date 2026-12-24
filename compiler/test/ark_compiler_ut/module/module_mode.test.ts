@@ -2645,6 +2645,26 @@ mocha.describe('test module_mode file api', function () {
     stub.restore();
   });
 
+  mocha.it('19-3: skip empty and missing paths when removing the ES2ABC cache', function () {
+    this.rollup.build();
+    const moduleMode = new ModuleMode(this.rollup);
+    moduleMode.projectConfig.pandaMode = ES2ABC;
+    const sandbox = sinon.createSandbox();
+    try {
+      const exists = sandbox.stub(fs, 'existsSync').returns(true);
+      sandbox.stub(fs, 'readFileSync').withArgs(moduleMode.cacheFilePath).returns(
+        'empty.ts;\r\nmissing.ts\nindex.ts;index.protoBin\n');
+      const unlink = sandbox.stub(fs, 'unlinkSync');
+
+      moduleMode.removeCompilationCache();
+
+      expect(exists.getCalls().map(call => call.args[0])).to.deep.equal([moduleMode.cacheFilePath, 'index.protoBin']);
+      expect(unlink.getCalls().map(call => call.args[0])).to.deep.equal(['index.protoBin', moduleMode.cacheFilePath]);
+    } finally {
+      sandbox.restore();
+    }
+  });
+
   mocha.it('20-1: test collectDeclarationFilesEntry build', function () {
     this.rollup.build();
     SourceMapGenerator.initInstance(this.rollup);
