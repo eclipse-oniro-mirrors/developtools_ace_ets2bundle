@@ -1698,6 +1698,349 @@ mocha.describe('test addEntriesFromInteropConfig api', function () {
     expect(mainProjectConfig.entryObj['sharedSourceDepModule/SharedSourceDepDyn']).to.be.undefined;
   });
 
+  mocha.it('9-10-1: should not compile hsp dependency dynamic entries when current module is feature hap', function () {
+    const featureHapRoot = path.join(tempDir, 'featureHap');
+    const sharedDepRoot = path.join(tempDir, 'sharedHspDep');
+    fs.mkdirSync(featureHapRoot, { recursive: true });
+    fs.mkdirSync(sharedDepRoot, { recursive: true });
+
+    const sharedDepDynamicEntry = path.join(sharedDepRoot, 'src/main/ets/SharedHspDepDyn.ets');
+    const dependentModuleMap: Map<string, ArkTSEvolutionModule> = new Map();
+    dependentModuleMap.set('featureHap', {
+      language: ARKTS_HYBRID,
+      packageName: 'featureHap',
+      moduleName: 'featureHapModule',
+      modulePath: featureHapRoot,
+      interopConfigPath: path.join(featureHapRoot, 'interopConfig.json5'),
+      dynamicFiles: [],
+      staticFiles: [],
+      cachePath: path.join(featureHapRoot, 'build/cache'),
+      byteCodeHarInfo: {},
+      moduleType: 'feature'
+    });
+    dependentModuleMap.set('sharedHspDep', {
+      language: ARKTS_HYBRID,
+      packageName: 'sharedHspDep',
+      moduleName: 'sharedHspDepModule',
+      modulePath: sharedDepRoot,
+      dynamicFiles: [sharedDepDynamicEntry],
+      staticFiles: [],
+      cachePath: path.join(sharedDepRoot, 'build/cache'),
+      byteCodeHarInfo: {},
+      moduleType: 'shared'
+    });
+
+    fs.writeFileSync(path.join(featureHapRoot, 'interopConfig.json5'), `{
+      interopEntries: {
+        dependency: {
+          package: ['sharedHspDep']
+        }
+      }
+    }`, 'utf-8');
+
+    FileManager.initForTest(dependentModuleMap, undefined, undefined, undefined, undefined, tempDir);
+    FileManager.getInstance().setInteropConfig({
+      interopModuleInfo: new Map(),
+      projectConfig: {
+        dependentModuleMap,
+        entryPackageName: 'featureHap',
+        pkgContextInfo: {
+          featureHap: {},
+          sharedHspDep: {}
+        }
+      }
+    });
+
+    addEntriesFromInteropConfig();
+
+    expect(mainProjectConfig.entryObj['sharedHspDepModule/SharedHspDepDyn']).to.be.undefined;
+  });
+
+  mocha.it('9-10-2: should compile har dependency dynamic entries when current module is feature hap', function () {
+    const featureHapRoot = path.join(tempDir, 'featureHapHar');
+    const harDepRoot = path.join(tempDir, 'featureHapHarDep');
+    fs.mkdirSync(featureHapRoot, { recursive: true });
+    fs.mkdirSync(harDepRoot, { recursive: true });
+
+    const harDepDynamicEntry = path.join(harDepRoot, 'src/main/ets/FeatureHapHarDepDyn.ets');
+    const dependentModuleMap: Map<string, ArkTSEvolutionModule> = new Map();
+    dependentModuleMap.set('featureHapHar', {
+      language: ARKTS_HYBRID,
+      packageName: 'featureHapHar',
+      moduleName: 'featureHapHarModule',
+      modulePath: featureHapRoot,
+      interopConfigPath: path.join(featureHapRoot, 'interopConfig.json5'),
+      dynamicFiles: [],
+      staticFiles: [],
+      cachePath: path.join(featureHapRoot, 'build/cache'),
+      byteCodeHarInfo: {},
+      moduleType: 'feature'
+    });
+    dependentModuleMap.set('featureHapHarDep', {
+      language: ARKTS_HYBRID,
+      packageName: 'featureHapHarDep',
+      moduleName: 'featureHapHarDepModule',
+      modulePath: harDepRoot,
+      dynamicFiles: [harDepDynamicEntry],
+      staticFiles: [],
+      cachePath: path.join(harDepRoot, 'build/cache'),
+      byteCodeHarInfo: {},
+      moduleType: 'har'
+    });
+
+    fs.writeFileSync(path.join(featureHapRoot, 'interopConfig.json5'), `{
+      interopEntries: {
+        dependency: {
+          package: ['featureHapHarDep']
+        }
+      }
+    }`, 'utf-8');
+
+    FileManager.initForTest(dependentModuleMap, undefined, undefined, undefined, undefined, tempDir);
+    FileManager.getInstance().setInteropConfig({
+      interopModuleInfo: new Map(),
+      projectConfig: {
+        dependentModuleMap,
+        entryPackageName: 'featureHapHar',
+        pkgContextInfo: {
+          featureHapHar: {},
+          featureHapHarDep: {}
+        }
+      }
+    });
+
+    addEntriesFromInteropConfig();
+
+    expect(mainProjectConfig.entryObj['featureHapHarDepModule/FeatureHapHarDepDyn']).to.equal(path.resolve(harDepDynamicEntry));
+  });
+
+  mocha.it('9-10-3: should not compile hsp dependency source dynamic entries when current module is feature hap', function () {
+    const featureHapRoot = path.join(tempDir, 'featureHapSource');
+    const sharedDepRoot = path.join(tempDir, 'featureHapSharedSourceDep');
+    fs.mkdirSync(featureHapRoot, { recursive: true });
+    fs.mkdirSync(sharedDepRoot, { recursive: true });
+
+    const sharedDepDynamicEntry = path.join(sharedDepRoot, 'src/main/ets/FeatureHapSharedSourceDepDyn.ets');
+    const dependentModuleMap: Map<string, ArkTSEvolutionModule> = new Map();
+    dependentModuleMap.set('featureHapSource', {
+      language: ARKTS_HYBRID,
+      packageName: 'featureHapSource',
+      moduleName: 'featureHapSourceModule',
+      modulePath: featureHapRoot,
+      interopConfigPath: path.join(featureHapRoot, 'interopConfig.json5'),
+      dynamicFiles: [],
+      staticFiles: [],
+      cachePath: path.join(featureHapRoot, 'build/cache'),
+      byteCodeHarInfo: {},
+      moduleType: 'feature'
+    });
+    dependentModuleMap.set('featureHapSharedSourceDep', {
+      language: ARKTS_HYBRID,
+      packageName: 'featureHapSharedSourceDep',
+      moduleName: 'featureHapSharedSourceDepModule',
+      modulePath: sharedDepRoot,
+      dynamicFiles: [sharedDepDynamicEntry],
+      staticFiles: [],
+      cachePath: path.join(sharedDepRoot, 'build/cache'),
+      byteCodeHarInfo: {},
+      moduleType: 'shared'
+    });
+
+    fs.writeFileSync(path.join(featureHapRoot, 'interopConfig.json5'), `{
+      interopEntries: {
+        dependency: {
+          source: {
+            featureHapSharedSourceDep: {
+              dynamic: ['src/main/ets/FeatureHapSharedSourceDepDyn.ets']
+            }
+          }
+        }
+      }
+    }`, 'utf-8');
+
+    FileManager.initForTest(dependentModuleMap, undefined, undefined, undefined, undefined, tempDir);
+    FileManager.getInstance().setInteropConfig({
+      interopModuleInfo: new Map(),
+      projectConfig: {
+        dependentModuleMap,
+        entryPackageName: 'featureHapSource',
+        pkgContextInfo: {
+          featureHapSource: {},
+          featureHapSharedSourceDep: {}
+        }
+      }
+    });
+
+    addEntriesFromInteropConfig();
+
+    expect(mainProjectConfig.entryObj['featureHapSharedSourceDepModule/FeatureHapSharedSourceDepDyn']).to.be.undefined;
+  });
+
+  mocha.it('9-10-4: should compile har dependency of a har dependency when target is hap', function () {
+    // entry -> har1 -> har2: both har1 and har2 participate in the entry compilation.
+    const entryRoot = path.join(tempDir, 'chainEntry');
+    const har1Root = path.join(tempDir, 'chainHar1');
+    const har2Root = path.join(tempDir, 'chainHar2');
+    fs.mkdirSync(entryRoot, { recursive: true });
+    fs.mkdirSync(har1Root, { recursive: true });
+    fs.mkdirSync(har2Root, { recursive: true });
+
+    const har1DynamicEntry = path.join(har1Root, 'src/main/ets/ChainHar1Dyn.ets');
+    const har2DynamicEntry = path.join(har2Root, 'src/main/ets/ChainHar2Dyn.ets');
+    const dependentModuleMap: Map<string, ArkTSEvolutionModule> = new Map();
+    dependentModuleMap.set('chainEntry', {
+      language: ARKTS_HYBRID,
+      packageName: 'chainEntry',
+      moduleName: 'chainEntryModule',
+      modulePath: entryRoot,
+      interopConfigPath: path.join(entryRoot, 'interopConfig.json5'),
+      dynamicFiles: [],
+      staticFiles: [],
+      cachePath: path.join(entryRoot, 'build/cache'),
+      byteCodeHarInfo: {},
+      moduleType: 'entry'
+    });
+    dependentModuleMap.set('chainHar1', {
+      language: ARKTS_HYBRID,
+      packageName: 'chainHar1',
+      moduleName: 'chainHar1Module',
+      modulePath: har1Root,
+      interopConfigPath: path.join(har1Root, 'interopConfig.json5'),
+      dynamicFiles: [har1DynamicEntry],
+      staticFiles: [],
+      cachePath: path.join(har1Root, 'build/cache'),
+      byteCodeHarInfo: {},
+      moduleType: 'har'
+    });
+    dependentModuleMap.set('chainHar2', {
+      language: ARKTS_HYBRID,
+      packageName: 'chainHar2',
+      moduleName: 'chainHar2Module',
+      modulePath: har2Root,
+      dynamicFiles: [har2DynamicEntry],
+      staticFiles: [],
+      cachePath: path.join(har2Root, 'build/cache'),
+      byteCodeHarInfo: {},
+      moduleType: 'har'
+    });
+
+    fs.writeFileSync(path.join(entryRoot, 'interopConfig.json5'), `{
+      interopEntries: {
+        dependency: {
+          package: ['chainHar1']
+        }
+      }
+    }`, 'utf-8');
+    fs.writeFileSync(path.join(har1Root, 'interopConfig.json5'), `{
+      interopEntries: {
+        dependency: {
+          package: ['chainHar2']
+        }
+      }
+    }`, 'utf-8');
+
+    FileManager.initForTest(dependentModuleMap, undefined, undefined, undefined, undefined, tempDir);
+    FileManager.getInstance().setInteropConfig({
+      interopModuleInfo: new Map(),
+      projectConfig: {
+        dependentModuleMap,
+        entryPackageName: 'chainEntry',
+        pkgContextInfo: {
+          chainEntry: {},
+          chainHar1: {},
+          chainHar2: {}
+        }
+      }
+    });
+
+    addEntriesFromInteropConfig();
+
+    expect(mainProjectConfig.entryObj['chainHar1Module/ChainHar1Dyn']).to.equal(path.resolve(har1DynamicEntry));
+    expect(mainProjectConfig.entryObj['chainHar2Module/ChainHar2Dyn']).to.equal(path.resolve(har2DynamicEntry));
+  });
+
+  mocha.it('9-10-5: should not compile har dependency of an hsp when target is hap', function () {
+    // entry -> hsp -> har: the har only participates in the hsp compilation,
+    // never in the entry compilation.
+    const entryRoot = path.join(tempDir, 'leakEntry');
+    const hspRoot = path.join(tempDir, 'leakHsp');
+    const harRoot = path.join(tempDir, 'leakHar');
+    fs.mkdirSync(entryRoot, { recursive: true });
+    fs.mkdirSync(hspRoot, { recursive: true });
+    fs.mkdirSync(harRoot, { recursive: true });
+
+    const harDynamicEntry = path.join(harRoot, 'src/main/ets/LeakHarDyn.ets');
+    const dependentModuleMap: Map<string, ArkTSEvolutionModule> = new Map();
+    dependentModuleMap.set('leakEntry', {
+      language: ARKTS_HYBRID,
+      packageName: 'leakEntry',
+      moduleName: 'leakEntryModule',
+      modulePath: entryRoot,
+      interopConfigPath: path.join(entryRoot, 'interopConfig.json5'),
+      dynamicFiles: [],
+      staticFiles: [],
+      cachePath: path.join(entryRoot, 'build/cache'),
+      byteCodeHarInfo: {},
+      moduleType: 'entry'
+    });
+    dependentModuleMap.set('leakHsp', {
+      language: ARKTS_HYBRID,
+      packageName: 'leakHsp',
+      moduleName: 'leakHspModule',
+      modulePath: hspRoot,
+      interopConfigPath: path.join(hspRoot, 'interopConfig.json5'),
+      dynamicFiles: [],
+      staticFiles: [],
+      cachePath: path.join(hspRoot, 'build/cache'),
+      byteCodeHarInfo: {},
+      moduleType: 'shared'
+    });
+    dependentModuleMap.set('leakHar', {
+      language: ARKTS_HYBRID,
+      packageName: 'leakHar',
+      moduleName: 'leakHarModule',
+      modulePath: harRoot,
+      dynamicFiles: [harDynamicEntry],
+      staticFiles: [],
+      cachePath: path.join(harRoot, 'build/cache'),
+      byteCodeHarInfo: {},
+      moduleType: 'har'
+    });
+
+    fs.writeFileSync(path.join(entryRoot, 'interopConfig.json5'), `{
+      interopEntries: {
+        dependency: {
+          package: ['leakHsp']
+        }
+      }
+    }`, 'utf-8');
+    fs.writeFileSync(path.join(hspRoot, 'interopConfig.json5'), `{
+      interopEntries: {
+        dependency: {
+          package: ['leakHar']
+        }
+      }
+    }`, 'utf-8');
+
+    FileManager.initForTest(dependentModuleMap, undefined, undefined, undefined, undefined, tempDir);
+    FileManager.getInstance().setInteropConfig({
+      interopModuleInfo: new Map(),
+      projectConfig: {
+        dependentModuleMap,
+        entryPackageName: 'leakEntry',
+        pkgContextInfo: {
+          leakEntry: {},
+          leakHsp: {},
+          leakHar: {}
+        }
+      }
+    });
+
+    addEntriesFromInteropConfig();
+
+    expect(mainProjectConfig.entryObj['leakHarModule/LeakHarDyn']).to.be.undefined;
+  });
+
   mocha.it('9-10: should use dependency packageVersion when adding byteCodeHar declaration entries', function () {
     // Scenario: a byteCodeHar dependency declares a version. The declaration entry
     // must follow the dependency's real packageVersion instead of the legacy "1.0.0".

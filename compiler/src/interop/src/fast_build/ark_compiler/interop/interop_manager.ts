@@ -914,20 +914,56 @@ function isHarModule(moduleInfo: ArkTSEvolutionModule | undefined): boolean {
 }
 
 /**
- * Whether a dependency module participates in the compilation of the current module.
- * - A HAR never compiles its dependency modules because they are already pre-built.
- * - An HSP (moduleType 'shared') compiles only its HAR dependencies; other HSP modules
- *   are compiled separately.
+ * Whether a dependency module participates in the compilation of the module that is
+ * currently being built (the compile target, projectConfig.entryPackageName).
+ * - The compile target itself always participates in its own compilation.
+ * - A HAP or HSP compile target compiles its own HAR dependencies, and every
+ *   participating HAR also contributes its own HAR dependencies
+ *   (entry -> har1 -> har2: both har1 and har2 participate in the entry compilation).
+ * - Dependencies of an HSP never leak into another module's compilation
+ *   (entry -> hsp -> har: the HAR only participates in the HSP compilation).
+ * - When the compile target is a HAR, its dependencies are already pre-built and
+ *   never participate.
+ * - When the compile target is unknown, the legacy module-type behavior is kept.
  */
 function shouldCompileDependencyPackage(currentModuleInfo: ArkTSEvolutionModule | undefined,
+  currentPackageName: string,
   dependencyModuleInfo: ArkTSEvolutionModule | undefined): boolean {
-  if (isHarModule(currentModuleInfo)) {
+  const interopProjectConfig = FileManager.getInstance().getInteropConfig()?.projectConfig;
+  const targetPackageName: string | undefined = interopProjectConfig?.entryPackageName;
+  const currentModuleType = currentModuleInfo?.moduleType;
+
+  if (!targetPackageName) {
+    if (currentModuleType === 'har') {
+      return false;
+    }
+    if (currentModuleType === 'shared') {
+      return isHarModule(dependencyModuleInfo);
+    }
+    return true;
+  }
+
+  if (dependencyModuleInfo?.packageName === targetPackageName) {
+    return true;
+  }
+
+  if (isSharedModule(dependencyModuleInfo)) {
     return false;
   }
-  if (currentModuleInfo?.moduleType === 'shared') {
-    return isHarModule(dependencyModuleInfo);
+
+  const dependencyModuleType = dependencyModuleInfo?.moduleType;
+  if (!dependencyModuleType) {
+    return currentModuleType !== 'har' && currentModuleType !== 'shared';
   }
-  return true;
+
+  if (dependencyModuleType !== 'har') {
+    return false;
+  }
+
+  if (currentPackageName === targetPackageName) {
+    return currentModuleType !== 'har';
+  }
+  return currentModuleType === 'har';
 }
 
 function addDynamicEntryFromModule(dependentModuleMap: Map<string, ArkTSEvolutionModule>, packageName: string,
@@ -992,7 +1028,7 @@ function addDependencySourceEntries(dependentModuleMap: Map<string, ArkTSEvoluti
       continue;
     }
     const dependencyModuleInfo = dependentModuleMap.get(dependencyPackageName);
-    if (!shouldCompileDependencyPackage(currentModuleInfo, dependencyModuleInfo)) {
+    if (!shouldCompileDependencyPackage(currentModuleInfo, currentPackageName, dependencyModuleInfo)) {
       logger.debug('skip dependency source because module type combination does not participate in compilation', {
         dependencyPackageName,
         currentPackageName,
@@ -1026,7 +1062,7 @@ function addDependencyPackageEntries(dependentModuleMap: Map<string, ArkTSEvolut
       });
       continue;
     }
-    if (!shouldCompileDependencyPackage(currentModuleInfo, dependencyModuleInfo)) {
+    if (!shouldCompileDependencyPackage(currentModuleInfo, currentPackageName, dependencyModuleInfo)) {
       logger.debug('skip dependency package because module type combination does not participate in compilation', {
         dependencyPackageName,
         currentPackageName,
