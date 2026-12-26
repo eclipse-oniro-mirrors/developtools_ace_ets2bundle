@@ -131,11 +131,14 @@ class Test {
     }
     @Memo() 
     public args_with_default_values(__memo_context: __memo_context_type, __memo_id: __memo_id_type, gensym%%_1?: int, gensym%%_2?: (()=> int), gensym%%_3?: int, arg4?: int): void {
-        let arg1: int = (((gensym%%_1) !== (undefined)) ? gensym%%_1 : 10);
-        let arg2: (()=> int) = (((gensym%%_2) !== (undefined)) ? gensym%%_2 : (() => {
+        let arg1: int = (((gensym%%_1) !== (undefined)) ? gensym%%_1 : ({let gensym%%_<some_random_number>: int = 10;
+        gensym%%_<some_random_number>}));
+        let arg2: (()=> int) = (((gensym%%_2) !== (undefined)) ? gensym%%_2 : ({let gensym%%_<some_random_number>: (()=> int) = (() => {
             return 20;
-        }));
-        let arg3: int = (((gensym%%_3) !== (undefined)) ? gensym%%_3 : arg1);
+        });
+        gensym%%_<some_random_number>}));
+        let arg3: int = (((gensym%%_3) !== (undefined)) ? gensym%%_3 : ({let gensym%%_<some_random_number>: int = arg1;
+        gensym%%_<some_random_number>}));
         const __memo_scope = __memo_context.scope<undefined>(((__memo_id) + (<some_random_number>)), 4);
         const __memo_parameter_arg1 = __memo_scope.param(0, arg1), __memo_parameter_arg2 = __memo_scope.param(1, arg2), __memo_parameter_arg3 = __memo_scope.param(2, arg3), __memo_parameter_arg4 = __memo_scope.param(3, arg4);
         if (__memo_scope.unchanged) {

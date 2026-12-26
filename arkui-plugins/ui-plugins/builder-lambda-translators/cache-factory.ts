@@ -743,6 +743,7 @@ export class CacheFactory {
     ): arkts.Property[] {
         const keyName: string = key.name;
         let newProperty: arkts.Property = prop;
+        let linkValueProperty: arkts.Property | undefined = undefined;
         const isBuilder = (
             propertyInfo.isBuilderParam || 
             NodeCacheFactory.getInstance().getCache(NodeCacheNames.MEMO).has(prop) ||
@@ -775,7 +776,7 @@ export class CacheFactory {
                 } else {
                     value = memberValue;
                 }
-                newProperty = arkts.factory.updateProperty(
+                linkValueProperty = arkts.factory.updateProperty(
                     prop,
                     prop.kind,
                     arkts.factory.createIdentifier(backingField(keyName)),
@@ -788,6 +789,7 @@ export class CacheFactory {
         return declInfo?.isFunctionCall
             ? [newProperty]
             : [
+                  ...(linkValueProperty ? [linkValueProperty] : []),
                   newProperty,
                   arkts.factory.createProperty(
                     arkts.Es2pandaPropertyKind.PROPERTY_KIND_INIT,

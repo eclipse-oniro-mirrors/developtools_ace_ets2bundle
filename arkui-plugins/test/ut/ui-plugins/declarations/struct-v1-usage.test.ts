@@ -132,6 +132,7 @@ function aBuilder(@MemoSkip() someState: number): void {
       ExportStructV1WithBody._invoke(undefined, (() => {
         return {
           __backing_someLink: (this.__backing_aNumber as IStateDecoratedVariable<number>),
+          someLink: this.aNumber,
           __options_has_someLink: true,
         };
       }), undefined, undefined, undefined);
@@ -420,6 +421,7 @@ function aBuilder(__memo_context: __memo_context_type, __memo_id: __memo_id_type
       ExportStructV1WithBody._invoke(__memo_context, ((__memo_id) + (213104625)), undefined, (() => {
         return {
           __backing_someLink: (this.__backing_aNumber as IStateDecoratedVariable<number>),
+          someLink: this.aNumber,
           __options_has_someLink: true,
         };
       }), undefined, undefined, undefined);

@@ -55,7 +55,8 @@ export function cb(callback?: (()=> void)): void {
 
 @memo_intrinsic() 
 export function impl<T>(__memo_context: __memo_context_type, __memo_id: __memo_id_type, @Memo() style: (((__memo_context: __memo_context_type, __memo_id: __memo_id_type, attributes: IA<T>)=> void) | undefined), arr: SimpleArray<T>, gensym%%_1?: string): void {
-  let err: string = (((gensym%%_1) !== (undefined)) ? gensym%%_1 : "error message");
+  let err: string = (((gensym%%_1) !== (undefined)) ? gensym%%_1 : ({let gensym%%_<some_random_number>: string = "error message";
+  gensym%%_<some_random_number>}));
   const s = factory(__memo_context, ((__memo_id) + (90010973)), (() => {
     return new A<T>();
   }));
