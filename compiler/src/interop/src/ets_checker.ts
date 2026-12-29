@@ -121,6 +121,7 @@ import { DIAGNOSTIC_SDK_CODE_MAP, SdkHvigorErrorInfo } from './fast_build/system
 import { concatenateEtsOptions, getExternalComponentPaths } from './external_component_map';
 import {
   getArkTSEvoDeclFilePath,
+  redirectToDeclFileForInterop,
   queryDeclFileForInterop,
   resolveRelativeModuleFromDecl,
   resolveRelativeModuleFromSource
@@ -2151,6 +2152,16 @@ export function isOhExport(packageName: string | undefined, resolvedFileName: st
 export const declFilesCache: Map<string, DeclFileItem> = new Map();
 
 export function resolveModuleName(moduleName: string, containingFile: string): ts.ResolvedModuleWithFailedLookupLocations {
+  if (/\.ets$/.test(moduleName) && !/\.d\.ets$/.test(moduleName)) {
+    const modulePath: string = path.resolve(path.dirname(containingFile), moduleName);
+    if (ts.sys.fileExists(modulePath)) {
+      return {
+        resolvedModule: getResolveModule(modulePath, '.ets'),
+        failedLookupLocations: [],
+        affectingLocations: []
+      };
+    }
+  }
   return ts.resolveModuleName(moduleName, containingFile, tscCompilerOptions, moduleResolutionHost,
     moduleResolutionCache);
 }
@@ -2255,7 +2266,18 @@ function resolveModuleNamesWithCaches(moduleNames: string[], containingFile: str
       } else if (/\.ets$/.test(moduleName) && !/\.d\.ets$/.test(moduleName)) {
         const modulePath: string = path.resolve(path.dirname(containingFile), moduleName);
         if (ts.sys.fileExists(modulePath)) {
-          resolvedModules.push(getResolveModule(modulePath, '.ets'));
+          if (FileManager.getInstance().getLanguageVersionByFilePath(modulePath)?.languageVersion === ARKTS_1_2) {
+            const declResult: ts.ResolvedModuleFull | undefined = redirectToDeclFileForInterop(modulePath);
+            const declFilePath: string | undefined = declResult?.resolvedFileName;
+            if (declFilePath && ts.sys.fileExists(declFilePath)) {
+              const evoExt = declFilePath.endsWith(EXTNAME_D_ETS) ? EXTNAME_D_ETS : '.ets';
+              resolvedModules.push(getResolveModule(declFilePath, evoExt));
+            } else {
+              resolvedModules.push(null);
+            }
+          } else {
+            resolvedModules.push(getResolveModule(modulePath, '.ets'));
+          }
         } else {
           resolvedModules.push(null);
         }

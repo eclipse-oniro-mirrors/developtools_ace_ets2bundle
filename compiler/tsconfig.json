@@ -986,7 +986,7 @@
  	          "name": "SelectionContainer",
  	          "type": "SelectionContainerAttribute",
  	          "instance": "SelectionContainerInstance"
- 	        },
+ 	        }
         ]
       },
       "styles": {
