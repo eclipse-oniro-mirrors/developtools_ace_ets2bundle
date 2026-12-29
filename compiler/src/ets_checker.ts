@@ -299,6 +299,9 @@ function updateTscCompilerOptions(): void {
   const paths: ts.CompilerOptions['paths'] = reusePaths ? previousPaths : createFrozenPaths(mergedPaths);
   const pathsChanged: boolean = hasSnapshot && (!reusePaths || tscCompilerOptions.baseUrl !== compilerOptions.baseUrl);
   tscCompilerOptions = { ...compilerOptions, paths };
+  if (tscCompilerOptions.needDoArkTsLinter) {
+    tscCompilerOptions.skipLibCheck = false;
+  }
   if (pathsChanged) {
     resolvedModulesCache.clear();
     moduleResolutionCache?.clear();
