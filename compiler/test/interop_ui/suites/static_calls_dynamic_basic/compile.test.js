@@ -17,6 +17,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { getStaticDriverPath, getStaticDriverTools } = require('../../../../../test/sdk_paths');
 const zlib = require('zlib');
 const {
   DIRECTION,
@@ -54,8 +55,7 @@ function resolveToolchain(env = process.env) {
     hvigor: env.INTEROP_UI_HVIGOR || '',
     sdkRoot,
     javaHome: env.INTEROP_UI_JAVA_HOME || env.JAVA_HOME || '',
-    staticDisassembler: env.INTEROP_UI_STATIC_ARK_DISASM || path.join(
-      openHarmonyRoot, 'ets/static/build-tools/ets2panda/bin/ark_disasm'),
+    staticDisassembler: env.INTEROP_UI_STATIC_ARK_DISASM || getStaticDriverTools(sdkRoot).disassembler,
     dynamicDisassembler: env.INTEROP_UI_DYNAMIC_ARK_DISASM || path.join(
       openHarmonyRoot, 'toolchains/ark_disasm')
   };
@@ -272,8 +272,7 @@ function prepareRepositoryProjection(workspace) {
 }
 
 function executeRepositoryStaticCompile(workspace, toolchain, paths, options = {}) {
-  const driver = path.join(toolchain.sdkRoot,
-    'default/openharmony/ets/static/build-tools/driver/build-system/dist/entry.js');
+  const driver = getStaticDriverPath(toolchain.sdkRoot);
   requireFile(driver, 'INTEROP_UI_SDK static driver');
   const result = runProcess(toolchain.node, [driver, paths.projectionPath], {
     cwd: workspace.root,

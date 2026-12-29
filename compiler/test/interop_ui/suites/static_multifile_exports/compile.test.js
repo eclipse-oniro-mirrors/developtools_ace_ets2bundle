@@ -17,6 +17,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { getStaticDriverPath } = require('../../../../../test/sdk_paths');
 const {
   COMPILER_ROOT, DIRECTION, StageFailure, assert, assertFragments, executeCase, fail,
   normalizeText, readJsonFile, readNonemptyFile, requireDirectory, requireExecutable,
@@ -56,8 +57,7 @@ function validateToolchain(toolchain) {
   requireFile(sdkPackage, 'INTEROP_UI_SDK ets package');
   requireExecutable(toolchain.staticDisassembler, 'INTEROP_UI_STATIC_ARK_DISASM');
   requireExecutable(toolchain.dynamicDisassembler, 'INTEROP_UI_DYNAMIC_ARK_DISASM');
-  const driver = path.join(toolchain.sdkRoot,
-    'default/openharmony/ets/static/build-tools/driver/build-system/dist/entry.js');
+  const driver = getStaticDriverPath(toolchain.sdkRoot);
   requireFile(driver, 'INTEROP_UI_SDK static driver');
   return { sdkPackage, driver };
 }

@@ -7,2536 +7,2536 @@
     ],
     "paths": {
       "std": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/build-tools/ets2panda/lib/stdlib/std"
+        "staticSdk/build-tools/ets2panda/lib/stdlib/std"
       ],
       "escompat": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/build-tools/ets2panda/lib/stdlib/escompat"
+        "staticSdk/build-tools/ets2panda/lib/stdlib/escompat"
       ],
       "@ohos.InputMethodExtensionAbility": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.InputMethodExtensionAbility"
+        "staticSdk/api/@ohos.InputMethodExtensionAbility"
       ],
       "@ohos.InputMethodExtensionContext": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.InputMethodExtensionContext"
+        "staticSdk/api/@ohos.InputMethodExtensionContext"
       ],
       "@ohos.InputMethodSubtype": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.InputMethodSubtype"
+        "staticSdk/api/@ohos.InputMethodSubtype"
       ],
       "@ohos.PiPWindow": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.PiPWindow"
+        "staticSdk/api/@ohos.PiPWindow"
       ],
       "@ohos.UiTest": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.UiTest"
+        "staticSdk/api/@ohos.UiTest"
       ],
       "@ohos.WallpaperExtensionAbility": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.WallpaperExtensionAbility"
+        "staticSdk/api/@ohos.WallpaperExtensionAbility"
       ],
       "@ohos.WorkSchedulerExtensionAbility": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.WorkSchedulerExtensionAbility"
+        "staticSdk/api/@ohos.WorkSchedulerExtensionAbility"
       ],
       "@ohos.ability.ability": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.ability.ability"
+        "staticSdk/api/@ohos.ability.ability"
       ],
       "@ohos.ability.dataUriUtils": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.ability.dataUriUtils"
+        "staticSdk/api/@ohos.ability.dataUriUtils"
       ],
       "@ohos.ability.errorCode": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.ability.errorCode"
+        "staticSdk/api/@ohos.ability.errorCode"
       ],
       "@ohos.ability.featureAbility": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.ability.featureAbility"
+        "staticSdk/api/@ohos.ability.featureAbility"
       ],
       "@ohos.ability.particleAbility": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.ability.particleAbility"
+        "staticSdk/api/@ohos.ability.particleAbility"
       ],
       "@ohos.ability.screenLockFileManager": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.ability.screenLockFileManager"
+        "staticSdk/api/@ohos.ability.screenLockFileManager"
       ],
       "@ohos.ability.wantConstant": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.ability.wantConstant"
+        "staticSdk/api/@ohos.ability.wantConstant"
       ],
       "@ohos.abilityAccessCtrl": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.abilityAccessCtrl"
+        "staticSdk/api/@ohos.abilityAccessCtrl"
       ],
       "@ohos.accessibility.GesturePath": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.accessibility.GesturePath"
+        "staticSdk/api/@ohos.accessibility.GesturePath"
       ],
       "@ohos.accessibility.GesturePoint": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.accessibility.GesturePoint"
+        "staticSdk/api/@ohos.accessibility.GesturePoint"
       ],
       "@ohos.accessibility.config": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.accessibility.config"
+        "staticSdk/api/@ohos.accessibility.config"
       ],
       "@ohos.accessibility": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.accessibility"
+        "staticSdk/api/@ohos.accessibility"
       ],
       "@ohos.account.appAccount": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.account.appAccount"
+        "staticSdk/api/@ohos.account.appAccount"
       ],
       "@ohos.account.distributedAccount": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.account.distributedAccount"
+        "staticSdk/api/@ohos.account.distributedAccount"
       ],
       "@ohos.account.osAccount": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.account.osAccount"
+        "staticSdk/api/@ohos.account.osAccount"
       ],
       "@ohos.advertising.AdComponent": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.advertising.AdComponent"
+        "staticSdk/api/@ohos.advertising.AdComponent"
       ],
       "@ohos.advertising.AdsServiceExtensionAbility": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.advertising.AdsServiceExtensionAbility"
+        "staticSdk/api/@ohos.advertising.AdsServiceExtensionAbility"
       ],
       "@ohos.advertising.AutoAdComponent": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.advertising.AutoAdComponent"
+        "staticSdk/api/@ohos.advertising.AutoAdComponent"
       ],
       "@ohos.advertising": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.advertising"
+        "staticSdk/api/@ohos.advertising"
       ],
       "@ohos.ai.intelligentVoice": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.ai.intelligentVoice"
+        "staticSdk/api/@ohos.ai.intelligentVoice"
       ],
       "@ohos.ai.mindSporeLite": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.ai.mindSporeLite"
+        "staticSdk/api/@ohos.ai.mindSporeLite"
       ],
       "@ohos.animation.windowAnimationManager": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.animation.windowAnimationManager"
+        "staticSdk/api/@ohos.animation.windowAnimationManager"
       ],
       "@ohos.animator": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.animator"
+        "staticSdk/api/@ohos.animator"
       ],
       "@ohos.app.ability.Ability": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.app.ability.Ability"
+        "staticSdk/api/@ohos.app.ability.Ability"
       ],
       "@ohos.app.ability.AbilityConstant": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.app.ability.AbilityConstant"
+        "staticSdk/api/@ohos.app.ability.AbilityConstant"
       ],
       "@ohos.app.ability.AbilityLifecycleCallback": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.app.ability.AbilityLifecycleCallback"
+        "staticSdk/api/@ohos.app.ability.AbilityLifecycleCallback"
       ],
       "@ohos.app.ability.AbilityStage": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.app.ability.AbilityStage"
+        "staticSdk/api/@ohos.app.ability.AbilityStage"
       ],
       "@ohos.app.ability.ActionExtensionAbility": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.app.ability.ActionExtensionAbility"
+        "staticSdk/api/@ohos.app.ability.ActionExtensionAbility"
       ],
       "@ohos.app.ability.ApplicationStateChangeCallback": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.app.ability.ApplicationStateChangeCallback"
+        "staticSdk/api/@ohos.app.ability.ApplicationStateChangeCallback"
       ],
       "@ohos.app.ability.AtomicServiceOptions": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.app.ability.AtomicServiceOptions"
+        "staticSdk/api/@ohos.app.ability.AtomicServiceOptions"
       ],
       "@ohos.app.ability.AutoFillExtensionAbility": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.app.ability.AutoFillExtensionAbility"
+        "staticSdk/api/@ohos.app.ability.AutoFillExtensionAbility"
       ],
       "@ohos.app.ability.ChildProcess": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.app.ability.ChildProcess"
+        "staticSdk/api/@ohos.app.ability.ChildProcess"
       ],
       "@ohos.app.ability.ChildProcessArgs": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.app.ability.ChildProcessArgs"
+        "staticSdk/api/@ohos.app.ability.ChildProcessArgs"
       ],
       "@ohos.app.ability.ChildProcessOptions": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.app.ability.ChildProcessOptions"
+        "staticSdk/api/@ohos.app.ability.ChildProcessOptions"
       ],
       "@ohos.app.ability.Configuration": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.app.ability.Configuration"
+        "staticSdk/api/@ohos.app.ability.Configuration"
       ],
       "@ohos.app.ability.ConfigurationConstant": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.app.ability.ConfigurationConstant"
+        "staticSdk/api/@ohos.app.ability.ConfigurationConstant"
       ],
       "@ohos.app.ability.DriverExtensionAbility": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.app.ability.DriverExtensionAbility"
+        "staticSdk/api/@ohos.app.ability.DriverExtensionAbility"
       ],
       "@ohos.app.ability.EmbeddableUIAbility": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.app.ability.EmbeddableUIAbility"
+        "staticSdk/api/@ohos.app.ability.EmbeddableUIAbility"
       ],
       "@ohos.app.ability.EmbeddedUIExtensionAbility": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.app.ability.EmbeddedUIExtensionAbility"
+        "staticSdk/api/@ohos.app.ability.EmbeddedUIExtensionAbility"
       ],
       "@ohos.app.ability.EnvironmentCallback": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.app.ability.EnvironmentCallback"
+        "staticSdk/api/@ohos.app.ability.EnvironmentCallback"
       ],
       "@ohos.app.ability.ExtensionAbility": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.app.ability.ExtensionAbility"
+        "staticSdk/api/@ohos.app.ability.ExtensionAbility"
       ],
       "@ohos.app.ability.FenceExtensionAbility": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.app.ability.FenceExtensionAbility"
+        "staticSdk/api/@ohos.app.ability.FenceExtensionAbility"
       ],
       "@ohos.app.ability.FenceExtensionContext": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.app.ability.FenceExtensionContext"
+        "staticSdk/api/@ohos.app.ability.FenceExtensionContext"
       ],
       "@ohos.app.ability.InsightIntentContext": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.app.ability.InsightIntentContext"
+        "staticSdk/api/@ohos.app.ability.InsightIntentContext"
       ],
       "@ohos.app.ability.InsightIntentExecutor": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.app.ability.InsightIntentExecutor"
+        "staticSdk/api/@ohos.app.ability.InsightIntentExecutor"
       ],
       "@ohos.app.ability.MediaControlExtensionAbility": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.app.ability.MediaControlExtensionAbility"
+        "staticSdk/api/@ohos.app.ability.MediaControlExtensionAbility"
       ],
       "@ohos.app.ability.OpenLinkOptions": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.app.ability.OpenLinkOptions"
+        "staticSdk/api/@ohos.app.ability.OpenLinkOptions"
       ],
       "@ohos.app.ability.PhotoEditorExtensionAbility": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.app.ability.PhotoEditorExtensionAbility"
+        "staticSdk/api/@ohos.app.ability.PhotoEditorExtensionAbility"
       ],
       "@ohos.app.ability.PrintExtensionAbility": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.app.ability.PrintExtensionAbility"
+        "staticSdk/api/@ohos.app.ability.PrintExtensionAbility"
       ],
       "@ohos.app.ability.ServiceExtensionAbility": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.app.ability.ServiceExtensionAbility"
+        "staticSdk/api/@ohos.app.ability.ServiceExtensionAbility"
       ],
       "@ohos.app.ability.ShareExtensionAbility": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.app.ability.ShareExtensionAbility"
+        "staticSdk/api/@ohos.app.ability.ShareExtensionAbility"
       ],
       "@ohos.app.ability.StartOptions": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.app.ability.StartOptions"
+        "staticSdk/api/@ohos.app.ability.StartOptions"
       ],
       "@ohos.app.ability.UIAbility": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.app.ability.UIAbility"
+        "staticSdk/api/@ohos.app.ability.UIAbility"
       ],
       "@ohos.app.ability.UIExtensionAbility": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.app.ability.UIExtensionAbility"
+        "staticSdk/api/@ohos.app.ability.UIExtensionAbility"
       ],
       "@ohos.app.ability.UIExtensionContentSession": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.app.ability.UIExtensionContentSession"
+        "staticSdk/api/@ohos.app.ability.UIExtensionContentSession"
       ],
       "@ohos.app.ability.UIServiceExtensionAbility": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.app.ability.UIServiceExtensionAbility"
+        "staticSdk/api/@ohos.app.ability.UIServiceExtensionAbility"
       ],
       "@ohos.app.ability.UserAuthExtensionAbility": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.app.ability.UserAuthExtensionAbility"
+        "staticSdk/api/@ohos.app.ability.UserAuthExtensionAbility"
       ],
       "@ohos.app.ability.VpnExtensionAbility": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.app.ability.VpnExtensionAbility"
+        "staticSdk/api/@ohos.app.ability.VpnExtensionAbility"
       ],
       "@ohos.app.ability.Want": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.app.ability.Want"
+        "staticSdk/api/@ohos.app.ability.Want"
       ],
       "@ohos.app.ability.abilityDelegatorRegistry": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.app.ability.abilityDelegatorRegistry"
+        "staticSdk/api/@ohos.app.ability.abilityDelegatorRegistry"
       ],
       "@ohos.app.ability.abilityManager": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.app.ability.abilityManager"
+        "staticSdk/api/@ohos.app.ability.abilityManager"
       ],
       "@ohos.app.ability.appManager": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.app.ability.appManager"
+        "staticSdk/api/@ohos.app.ability.appManager"
       ],
       "@ohos.app.ability.appRecovery": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.app.ability.appRecovery"
+        "staticSdk/api/@ohos.app.ability.appRecovery"
       ],
       "@ohos.app.ability.application": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.app.ability.application"
+        "staticSdk/api/@ohos.app.ability.application"
       ],
       "@ohos.app.ability.autoFillManager": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.app.ability.autoFillManager"
+        "staticSdk/api/@ohos.app.ability.autoFillManager"
       ],
       "@ohos.app.ability.autoStartupManager": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.app.ability.autoStartupManager"
+        "staticSdk/api/@ohos.app.ability.autoStartupManager"
       ],
       "@ohos.app.ability.childProcessManager": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.app.ability.childProcessManager"
+        "staticSdk/api/@ohos.app.ability.childProcessManager"
       ],
       "@ohos.app.ability.common": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.app.ability.common"
+        "staticSdk/api/@ohos.app.ability.common"
       ],
       "@ohos.app.ability.contextConstant": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.app.ability.contextConstant"
+        "staticSdk/api/@ohos.app.ability.contextConstant"
       ],
       "@ohos.app.ability.dataUriUtils": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.app.ability.dataUriUtils"
+        "staticSdk/api/@ohos.app.ability.dataUriUtils"
       ],
       "@ohos.app.ability.dialogRequest": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.app.ability.dialogRequest"
+        "staticSdk/api/@ohos.app.ability.dialogRequest"
       ],
       "@ohos.app.ability.dialogSession": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.app.ability.dialogSession"
+        "staticSdk/api/@ohos.app.ability.dialogSession"
       ],
       "@ohos.app.ability.errorManager": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.app.ability.errorManager"
+        "staticSdk/api/@ohos.app.ability.errorManager"
       ],
       "@ohos.app.ability.insightIntent": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.app.ability.insightIntent"
+        "staticSdk/api/@ohos.app.ability.insightIntent"
       ],
       "@ohos.app.ability.insightIntentDriver": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.app.ability.insightIntentDriver"
+        "staticSdk/api/@ohos.app.ability.insightIntentDriver"
       ],
       "@ohos.app.ability.missionManager": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.app.ability.missionManager"
+        "staticSdk/api/@ohos.app.ability.missionManager"
       ],
       "@ohos.app.ability.quickFixManager": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.app.ability.quickFixManager"
+        "staticSdk/api/@ohos.app.ability.quickFixManager"
       ],
       "@ohos.app.ability.sendableContextManager": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.app.ability.sendableContextManager"
+        "staticSdk/api/@ohos.app.ability.sendableContextManager"
       ],
       "@ohos.app.ability.wantAgent": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.app.ability.wantAgent"
+        "staticSdk/api/@ohos.app.ability.wantAgent"
       ],
       "@ohos.app.ability.wantConstant": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.app.ability.wantConstant"
+        "staticSdk/api/@ohos.app.ability.wantConstant"
       ],
       "@ohos.app.appstartup.StartupConfig": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.app.appstartup.StartupConfig"
+        "staticSdk/api/@ohos.app.appstartup.StartupConfig"
       ],
       "@ohos.app.appstartup.StartupConfigEntry": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.app.appstartup.StartupConfigEntry"
+        "staticSdk/api/@ohos.app.appstartup.StartupConfigEntry"
       ],
       "@ohos.app.appstartup.StartupListener": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.app.appstartup.StartupListener"
+        "staticSdk/api/@ohos.app.appstartup.StartupListener"
       ],
       "@ohos.app.appstartup.StartupTask": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.app.appstartup.StartupTask"
+        "staticSdk/api/@ohos.app.appstartup.StartupTask"
       ],
       "@ohos.app.appstartup.startupManager": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.app.appstartup.startupManager"
+        "staticSdk/api/@ohos.app.appstartup.startupManager"
       ],
       "@ohos.app.businessAbilityRouter": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.app.businessAbilityRouter"
+        "staticSdk/api/@ohos.app.businessAbilityRouter"
       ],
       "@ohos.app.form.FormExtensionAbility": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.app.form.FormExtensionAbility"
+        "staticSdk/api/@ohos.app.form.FormExtensionAbility"
       ],
       "@ohos.app.form.formAgent": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.app.form.formAgent"
+        "staticSdk/api/@ohos.app.form.formAgent"
       ],
       "@ohos.app.form.formBindingData": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.app.form.formBindingData"
+        "staticSdk/api/@ohos.app.form.formBindingData"
       ],
       "@ohos.app.form.formHost": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.app.form.formHost"
+        "staticSdk/api/@ohos.app.form.formHost"
       ],
       "@ohos.app.form.formInfo": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.app.form.formInfo"
+        "staticSdk/api/@ohos.app.form.formInfo"
       ],
       "@ohos.app.form.formObserver": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.app.form.formObserver"
+        "staticSdk/api/@ohos.app.form.formObserver"
       ],
       "@ohos.app.form.formProvider": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.app.form.formProvider"
+        "staticSdk/api/@ohos.app.form.formProvider"
       ],
       "@ohos.application.AccessibilityExtensionAbility": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.application.AccessibilityExtensionAbility"
+        "staticSdk/api/@ohos.application.AccessibilityExtensionAbility"
       ],
       "@ohos.application.BackupExtensionAbility": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.application.BackupExtensionAbility"
+        "staticSdk/api/@ohos.application.BackupExtensionAbility"
       ],
       "@ohos.application.Configuration": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.application.Configuration"
+        "staticSdk/api/@ohos.application.Configuration"
       ],
       "@ohos.application.ConfigurationConstant": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.application.ConfigurationConstant"
+        "staticSdk/api/@ohos.application.ConfigurationConstant"
       ],
       "@ohos.application.DataShareExtensionAbility": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.application.DataShareExtensionAbility"
+        "staticSdk/api/@ohos.application.DataShareExtensionAbility"
       ],
       "@ohos.application.StaticSubscriberExtensionAbility": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.application.StaticSubscriberExtensionAbility"
+        "staticSdk/api/@ohos.application.StaticSubscriberExtensionAbility"
       ],
       "@ohos.application.StaticSubscriberExtensionContext": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.application.StaticSubscriberExtensionContext"
+        "staticSdk/api/@ohos.application.StaticSubscriberExtensionContext"
       ],
       "@ohos.application.Want": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.application.Want"
+        "staticSdk/api/@ohos.application.Want"
       ],
       "@ohos.application.WindowExtensionAbility": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.application.WindowExtensionAbility"
+        "staticSdk/api/@ohos.application.WindowExtensionAbility"
       ],
       "@ohos.application.abilityDelegatorRegistry": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.application.abilityDelegatorRegistry"
+        "staticSdk/api/@ohos.application.abilityDelegatorRegistry"
       ],
       "@ohos.application.abilityManager": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.application.abilityManager"
+        "staticSdk/api/@ohos.application.abilityManager"
       ],
       "@ohos.application.appManager": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.application.appManager"
+        "staticSdk/api/@ohos.application.appManager"
       ],
       "@ohos.application.formBindingData": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.application.formBindingData"
+        "staticSdk/api/@ohos.application.formBindingData"
       ],
       "@ohos.application.formError": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.application.formError"
+        "staticSdk/api/@ohos.application.formError"
       ],
       "@ohos.application.formHost": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.application.formHost"
+        "staticSdk/api/@ohos.application.formHost"
       ],
       "@ohos.application.formInfo": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.application.formInfo"
+        "staticSdk/api/@ohos.application.formInfo"
       ],
       "@ohos.application.formProvider": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.application.formProvider"
+        "staticSdk/api/@ohos.application.formProvider"
       ],
       "@ohos.application.missionManager": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.application.missionManager"
+        "staticSdk/api/@ohos.application.missionManager"
       ],
       "@ohos.application.testRunner": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.application.testRunner"
+        "staticSdk/api/@ohos.application.testRunner"
       ],
       "@ohos.application.uriPermissionManager": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.application.uriPermissionManager"
+        "staticSdk/api/@ohos.application.uriPermissionManager"
       ],
       "@ohos.arkui.Prefetcher": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.Prefetcher"
+        "staticSdk/api/@ohos.arkui.Prefetcher"
       ],
       "@ohos.arkui.StateManagement": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.StateManagement"
+        "staticSdk/api/@ohos.arkui.StateManagement"
       ],
       "@ohos.arkui.StateManagement.runtime": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.StateManagement.runtime"
+        "staticSdk/api/@ohos.arkui.StateManagement.runtime"
       ],
       "@ohos.arkui.UIContext": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.UIContext"
+        "staticSdk/api/@ohos.arkui.UIContext"
       ],
       "@ohos.arkui.advanced.Chip": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.advanced.Chip"
+        "staticSdk/api/@ohos.arkui.advanced.Chip"
       ],
       "@ohos.arkui.advanced.ChipGroup": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.advanced.ChipGroup"
+        "staticSdk/api/@ohos.arkui.advanced.ChipGroup"
       ],
       "@ohos.arkui.advanced.ComposeListItem": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.advanced.ComposeListItem"
+        "staticSdk/api/@ohos.arkui.advanced.ComposeListItem"
       ],
       "@ohos.arkui.advanced.ComposeTitleBar": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.advanced.ComposeTitleBar"
+        "staticSdk/api/@ohos.arkui.advanced.ComposeTitleBar"
       ],
       "@ohos.arkui.advanced.Counter": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.advanced.Counter"
+        "staticSdk/api/@ohos.arkui.advanced.Counter"
       ],
       "@ohos.arkui.advanced.DatePickerComponent": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.advanced.DatePickerComponent"
+        "staticSdk/api/@ohos.arkui.advanced.DatePickerComponent"
       ],
       "@ohos.arkui.advanced.Dialog": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.advanced.Dialog"
+        "staticSdk/api/@ohos.arkui.advanced.Dialog"
       ],
       "@ohos.arkui.advanced.DownloadFileButton": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.advanced.DownloadFileButton"
+        "staticSdk/api/@ohos.arkui.advanced.DownloadFileButton"
       ],
       "@ohos.arkui.advanced.EditableTitleBar": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.advanced.EditableTitleBar"
+        "staticSdk/api/@ohos.arkui.advanced.EditableTitleBar"
       ],
       "@ohos.arkui.advanced.ExceptionPrompt": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.advanced.ExceptionPrompt"
+        "staticSdk/api/@ohos.arkui.advanced.ExceptionPrompt"
       ],
       "@ohos.arkui.advanced.Filter": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.advanced.Filter"
+        "staticSdk/api/@ohos.arkui.advanced.Filter"
       ],
       "@ohos.arkui.advanced.FoldSplitContainer": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.advanced.FoldSplitContainer"
+        "staticSdk/api/@ohos.arkui.advanced.FoldSplitContainer"
       ],
       "@ohos.arkui.advanced.FormMenu": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.advanced.FormMenu"
+        "staticSdk/api/@ohos.arkui.advanced.FormMenu"
       ],
       "@ohos.arkui.advanced.FullScreenLaunchComponent": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.advanced.FullScreenLaunchComponent"
+        "staticSdk/api/@ohos.arkui.advanced.FullScreenLaunchComponent"
       ],
       "@ohos.arkui.advanced.GridObjectSortComponent": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.advanced.GridObjectSortComponent"
+        "staticSdk/api/@ohos.arkui.advanced.GridObjectSortComponent"
       ],
       "@ohos.arkui.advanced.InnerFullScreenLaunchComponent": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.advanced.InnerFullScreenLaunchComponent"
+        "staticSdk/api/@ohos.arkui.advanced.InnerFullScreenLaunchComponent"
       ],
       "@ohos.arkui.advanced.Popup": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.advanced.Popup"
+        "staticSdk/api/@ohos.arkui.advanced.Popup"
       ],
       "@ohos.arkui.advanced.ProgressButton": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.advanced.ProgressButton"
+        "staticSdk/api/@ohos.arkui.advanced.ProgressButton"
       ],
       "@ohos.arkui.advanced.SegmentButton": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.advanced.SegmentButton"
+        "staticSdk/api/@ohos.arkui.advanced.SegmentButton"
       ],
       "@ohos.arkui.advanced.SelectTitleBar": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.advanced.SelectTitleBar"
+        "staticSdk/api/@ohos.arkui.advanced.SelectTitleBar"
       ],
       "@ohos.arkui.advanced.SelectionMenu": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.advanced.SelectionMenu"
+        "staticSdk/api/@ohos.arkui.advanced.SelectionMenu"
       ],
       "@ohos.arkui.advanced.SplitLayout": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.advanced.SplitLayout"
+        "staticSdk/api/@ohos.arkui.advanced.SplitLayout"
       ],
       "@ohos.arkui.advanced.SubHeader": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.advanced.SubHeader"
+        "staticSdk/api/@ohos.arkui.advanced.SubHeader"
       ],
       "@ohos.arkui.advanced.SwipeRefresher": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.advanced.SwipeRefresher"
+        "staticSdk/api/@ohos.arkui.advanced.SwipeRefresher"
       ],
       "@ohos.arkui.advanced.TabTitleBar": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.advanced.TabTitleBar"
+        "staticSdk/api/@ohos.arkui.advanced.TabTitleBar"
       ],
       "@ohos.arkui.advanced.ToolBar": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.advanced.ToolBar"
+        "staticSdk/api/@ohos.arkui.advanced.ToolBar"
       ],
       "@ohos.arkui.advanced.TreeView": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.advanced.TreeView"
+        "staticSdk/api/@ohos.arkui.advanced.TreeView"
       ],
       "@ohos.arkui.component.AbilityComponent": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.AbilityComponent"
+        "staticSdk/api/@ohos.arkui.component.AbilityComponent"
       ],
       "@ohos.arkui.component.ActionSheet": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.ActionSheet"
+        "staticSdk/api/@ohos.arkui.component.ActionSheet"
       ],
       "@ohos.arkui.component.AlertDialog": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.AlertDialog"
+        "staticSdk/api/@ohos.arkui.component.AlertDialog"
       ],
       "@ohos.arkui.component.AlphabetIndexer": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.AlphabetIndexer"
+        "staticSdk/api/@ohos.arkui.component.AlphabetIndexer"
       ],
       "@ohos.arkui.component.Animator": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.Animator"
+        "staticSdk/api/@ohos.arkui.component.Animator"
       ],
       "@ohos.arkui.component.Badge": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.Badge"
+        "staticSdk/api/@ohos.arkui.component.Badge"
       ],
       "@ohos.arkui.component.Blank": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.Blank"
+        "staticSdk/api/@ohos.arkui.component.Blank"
       ],
       "@ohos.arkui.component.Button": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.Button"
+        "staticSdk/api/@ohos.arkui.component.Button"
       ],
       "@ohos.arkui.component.Calendar": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.Calendar"
+        "staticSdk/api/@ohos.arkui.component.Calendar"
       ],
       "@ohos.arkui.component.CalendarPicker": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.CalendarPicker"
+        "staticSdk/api/@ohos.arkui.component.CalendarPicker"
       ],
       "@ohos.arkui.component.Canvas": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.Canvas"
+        "staticSdk/api/@ohos.arkui.component.Canvas"
       ],
       "@ohos.arkui.component.Checkbox": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.Checkbox"
+        "staticSdk/api/@ohos.arkui.component.Checkbox"
       ],
       "@ohos.arkui.component.CheckboxGroup": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.CheckboxGroup"
+        "staticSdk/api/@ohos.arkui.component.CheckboxGroup"
       ],
       "@ohos.arkui.component.Circle": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.Circle"
+        "staticSdk/api/@ohos.arkui.component.Circle"
       ],
       "@ohos.arkui.component.Column": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.Column"
+        "staticSdk/api/@ohos.arkui.component.Column"
       ],
       "@ohos.arkui.component.ColumnSplit": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.ColumnSplit"
+        "staticSdk/api/@ohos.arkui.component.ColumnSplit"
       ],
       "@ohos.arkui.component.Common": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.Common"
+        "staticSdk/api/@ohos.arkui.component.Common"
       ],
       "@ohos.arkui.component.CommonTsEtsApi": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.CommonTsEtsApi"
+        "staticSdk/api/@ohos.arkui.component.CommonTsEtsApi"
       ],
       "@ohos.arkui.component.Component3d": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.Component3d"
+        "staticSdk/api/@ohos.arkui.component.Component3d"
       ],
       "@ohos.arkui.component.ContainerSpan": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.ContainerSpan"
+        "staticSdk/api/@ohos.arkui.component.ContainerSpan"
       ],
       "@ohos.arkui.component.ContentSlot": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.ContentSlot"
+        "staticSdk/api/@ohos.arkui.component.ContentSlot"
       ],
       "@ohos.arkui.component.ContextMenu": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.ContextMenu"
+        "staticSdk/api/@ohos.arkui.component.ContextMenu"
       ],
       "@ohos.arkui.component.Counter": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.Counter"
+        "staticSdk/api/@ohos.arkui.component.Counter"
       ],
       "@ohos.arkui.component.CustomDialogController": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.CustomDialogController"
+        "staticSdk/api/@ohos.arkui.component.CustomDialogController"
       ],
       "@ohos.arkui.component.DataPanel": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.DataPanel"
+        "staticSdk/api/@ohos.arkui.component.DataPanel"
       ],
       "@ohos.arkui.component.DatePicker": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.DatePicker"
+        "staticSdk/api/@ohos.arkui.component.DatePicker"
       ],
       "@ohos.arkui.component.Divider": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.Divider"
+        "staticSdk/api/@ohos.arkui.component.Divider"
       ],
       "@ohos.arkui.component.EffectComponent": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.EffectComponent"
+        "staticSdk/api/@ohos.arkui.component.EffectComponent"
       ],
       "@ohos.arkui.component.Ellipse": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.Ellipse"
+        "staticSdk/api/@ohos.arkui.component.Ellipse"
       ],
       "@ohos.arkui.component.EmbeddedComponent": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.EmbeddedComponent"
+        "staticSdk/api/@ohos.arkui.component.EmbeddedComponent"
       ],
       "@ohos.arkui.component.Enums": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.Enums"
+        "staticSdk/api/@ohos.arkui.component.Enums"
       ],
       "@ohos.arkui.component.Flex": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.Flex"
+        "staticSdk/api/@ohos.arkui.component.Flex"
       ],
       "@ohos.arkui.component.FlowItem": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.FlowItem"
+        "staticSdk/api/@ohos.arkui.component.FlowItem"
       ],
       "@ohos.arkui.component.Focus": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.Focus"
+        "staticSdk/api/@ohos.arkui.component.Focus"
       ],
       "@ohos.arkui.component.FolderStack": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.FolderStack"
+        "staticSdk/api/@ohos.arkui.component.FolderStack"
       ],
       "@ohos.arkui.component.ForEach": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.ForEach"
+        "staticSdk/api/@ohos.arkui.component.ForEach"
       ],
       "@ohos.arkui.component.FormComponent": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.FormComponent"
+        "staticSdk/api/@ohos.arkui.component.FormComponent"
       ],
       "@ohos.arkui.component.FormLink": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.FormLink"
+        "staticSdk/api/@ohos.arkui.component.FormLink"
       ],
       "@ohos.arkui.component.Gauge": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.Gauge"
+        "staticSdk/api/@ohos.arkui.component.Gauge"
       ],
       "@ohos.arkui.component.Gesture": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.Gesture"
+        "staticSdk/api/@ohos.arkui.component.Gesture"
       ],
       "@ohos.arkui.component.Grid": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.Grid"
+        "staticSdk/api/@ohos.arkui.component.Grid"
       ],
       "@ohos.arkui.component.GridCol": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.GridCol"
+        "staticSdk/api/@ohos.arkui.component.GridCol"
       ],
       "@ohos.arkui.component.GridContainer": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.GridContainer"
+        "staticSdk/api/@ohos.arkui.component.GridContainer"
       ],
       "@ohos.arkui.component.GridItem": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.GridItem"
+        "staticSdk/api/@ohos.arkui.component.GridItem"
       ],
       "@ohos.arkui.component.GridRow": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.GridRow"
+        "staticSdk/api/@ohos.arkui.component.GridRow"
       ],
       "@ohos.arkui.component.Hyperlink": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.Hyperlink"
+        "staticSdk/api/@ohos.arkui.component.Hyperlink"
       ],
       "@ohos.arkui.component.Image": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.Image"
+        "staticSdk/api/@ohos.arkui.component.Image"
       ],
       "@ohos.arkui.component.ImageAnimator": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.ImageAnimator"
+        "staticSdk/api/@ohos.arkui.component.ImageAnimator"
       ],
       "@ohos.arkui.component.ImageCommon": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.ImageCommon"
+        "staticSdk/api/@ohos.arkui.component.ImageCommon"
       ],
       "@ohos.arkui.component.ImageSpan": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.ImageSpan"
+        "staticSdk/api/@ohos.arkui.component.ImageSpan"
       ],
       "@ohos.arkui.component.IndicatorComponent": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.IndicatorComponent"
+        "staticSdk/api/@ohos.arkui.component.IndicatorComponent"
       ],
       "@ohos.arkui.component.Inspector": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.Inspector"
+        "staticSdk/api/@ohos.arkui.component.Inspector"
       ],
       "@ohos.arkui.component.IsolatedComponent": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.IsolatedComponent"
+        "staticSdk/api/@ohos.arkui.component.IsolatedComponent"
       ],
       "@ohos.arkui.component.LazyForEach": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.LazyForEach"
+        "staticSdk/api/@ohos.arkui.component.LazyForEach"
       ],
       "@ohos.arkui.component.Line": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.Line"
+        "staticSdk/api/@ohos.arkui.component.Line"
       ],
       "@ohos.arkui.component.Linearindicator": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.Linearindicator"
+        "staticSdk/api/@ohos.arkui.component.Linearindicator"
       ],
       "@ohos.arkui.component.List": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.List"
+        "staticSdk/api/@ohos.arkui.component.List"
       ],
       "@ohos.arkui.component.ListItem": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.ListItem"
+        "staticSdk/api/@ohos.arkui.component.ListItem"
       ],
       "@ohos.arkui.component.ListItemGroup": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.ListItemGroup"
+        "staticSdk/api/@ohos.arkui.component.ListItemGroup"
       ],
       "@ohos.arkui.component.LoadingProgress": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.LoadingProgress"
+        "staticSdk/api/@ohos.arkui.component.LoadingProgress"
       ],
       "@ohos.arkui.component.Marquee": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.Marquee"
+        "staticSdk/api/@ohos.arkui.component.Marquee"
       ],
       "@ohos.arkui.component.Matrix2d": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.Matrix2d"
+        "staticSdk/api/@ohos.arkui.component.Matrix2d"
       ],
       "@ohos.arkui.component.MediaCachedImage": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.MediaCachedImage"
+        "staticSdk/api/@ohos.arkui.component.MediaCachedImage"
       ],
       "@ohos.arkui.component.Menu": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.Menu"
+        "staticSdk/api/@ohos.arkui.component.Menu"
       ],
       "@ohos.arkui.component.MenuItem": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.MenuItem"
+        "staticSdk/api/@ohos.arkui.component.MenuItem"
       ],
       "@ohos.arkui.component.MenuItemGroup": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.MenuItemGroup"
+        "staticSdk/api/@ohos.arkui.component.MenuItemGroup"
       ],
       "@ohos.arkui.component.NavDestination": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.NavDestination"
+        "staticSdk/api/@ohos.arkui.component.NavDestination"
       ],
       "@ohos.arkui.component.NavRouter": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.NavRouter"
+        "staticSdk/api/@ohos.arkui.component.NavRouter"
       ],
       "@ohos.arkui.component.Navigation": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.Navigation"
+        "staticSdk/api/@ohos.arkui.component.Navigation"
       ],
       "@ohos.arkui.component.Navigator": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.Navigator"
+        "staticSdk/api/@ohos.arkui.component.Navigator"
       ],
       "@ohos.arkui.component.NodeContainer": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.NodeContainer"
+        "staticSdk/api/@ohos.arkui.component.NodeContainer"
       ],
       "@ohos.arkui.component.PageTransition": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.PageTransition"
+        "staticSdk/api/@ohos.arkui.component.PageTransition"
       ],
       "@ohos.arkui.component.Panel": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.Panel"
+        "staticSdk/api/@ohos.arkui.component.Panel"
       ],
       "@ohos.arkui.component.Particle": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.Particle"
+        "staticSdk/api/@ohos.arkui.component.Particle"
       ],
       "@ohos.arkui.component.Path": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.Path"
+        "staticSdk/api/@ohos.arkui.component.Path"
       ],
       "@ohos.arkui.component.PatternLock": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.PatternLock"
+        "staticSdk/api/@ohos.arkui.component.PatternLock"
       ],
       "@ohos.arkui.component.Polygon": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.Polygon"
+        "staticSdk/api/@ohos.arkui.component.Polygon"
       ],
       "@ohos.arkui.component.Polyline": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.Polyline"
+        "staticSdk/api/@ohos.arkui.component.Polyline"
       ],
       "@ohos.arkui.component.Progress": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.Progress"
+        "staticSdk/api/@ohos.arkui.component.Progress"
       ],
       "@ohos.arkui.component.QRCode": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.QRCode"
+        "staticSdk/api/@ohos.arkui.component.QRCode"
       ],
       "@ohos.arkui.component.Radio": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.Radio"
+        "staticSdk/api/@ohos.arkui.component.Radio"
       ],
       "@ohos.arkui.component.Rating": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.Rating"
+        "staticSdk/api/@ohos.arkui.component.Rating"
       ],
       "@ohos.arkui.component.Rect": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.Rect"
+        "staticSdk/api/@ohos.arkui.component.Rect"
       ],
       "@ohos.arkui.component.Refresh": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.Refresh"
+        "staticSdk/api/@ohos.arkui.component.Refresh"
       ],
       "@ohos.arkui.component.RelativeContainer": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.RelativeContainer"
+        "staticSdk/api/@ohos.arkui.component.RelativeContainer"
       ],
       "@ohos.arkui.component.RichEditor": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.RichEditor"
+        "staticSdk/api/@ohos.arkui.component.RichEditor"
       ],
       "@ohos.arkui.component.RichText": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.RichText"
+        "staticSdk/api/@ohos.arkui.component.RichText"
       ],
       "@ohos.arkui.component.Row": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.Row"
+        "staticSdk/api/@ohos.arkui.component.Row"
       ],
       "@ohos.arkui.component.RowSplit": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.RowSplit"
+        "staticSdk/api/@ohos.arkui.component.RowSplit"
       ],
       "@ohos.arkui.component.Scroll": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.Scroll"
+        "staticSdk/api/@ohos.arkui.component.Scroll"
       ],
       "@ohos.arkui.component.ScrollBar": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.ScrollBar"
+        "staticSdk/api/@ohos.arkui.component.ScrollBar"
       ],
       "@ohos.arkui.component.Search": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.Search"
+        "staticSdk/api/@ohos.arkui.component.Search"
       ],
       "@ohos.arkui.component.Select": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.Select"
+        "staticSdk/api/@ohos.arkui.component.Select"
       ],
       "@ohos.arkui.component.Shape": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.Shape"
+        "staticSdk/api/@ohos.arkui.component.Shape"
       ],
       "@ohos.arkui.component.Sidebar": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.Sidebar"
+        "staticSdk/api/@ohos.arkui.component.Sidebar"
       ],
       "@ohos.arkui.component.Slider": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.Slider"
+        "staticSdk/api/@ohos.arkui.component.Slider"
       ],
       "@ohos.arkui.component.Span": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.Span"
+        "staticSdk/api/@ohos.arkui.component.Span"
       ],
       "@ohos.arkui.component.Stack": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.Stack"
+        "staticSdk/api/@ohos.arkui.component.Stack"
       ],
       "@ohos.arkui.component.StateManagement": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.StateManagement"
+        "staticSdk/api/@ohos.arkui.component.StateManagement"
       ],
       "@ohos.arkui.component.StepperItem": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.StepperItem"
+        "staticSdk/api/@ohos.arkui.component.StepperItem"
       ],
       "@ohos.arkui.component.StyledString": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.StyledString"
+        "staticSdk/api/@ohos.arkui.component.StyledString"
       ],
       "@ohos.arkui.component.Swiper": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.Swiper"
+        "staticSdk/api/@ohos.arkui.component.Swiper"
       ],
       "@ohos.arkui.component.SymbolGlyph": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.SymbolGlyph"
+        "staticSdk/api/@ohos.arkui.component.SymbolGlyph"
       ],
       "@ohos.arkui.component.SymbolSpan": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.SymbolSpan"
+        "staticSdk/api/@ohos.arkui.component.SymbolSpan"
       ],
       "@ohos.arkui.component.TabContent": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.TabContent"
+        "staticSdk/api/@ohos.arkui.component.TabContent"
       ],
       "@ohos.arkui.component.Tabs": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.Tabs"
+        "staticSdk/api/@ohos.arkui.component.Tabs"
       ],
       "@ohos.arkui.component.Text": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.Text"
+        "staticSdk/api/@ohos.arkui.component.Text"
       ],
       "@ohos.arkui.component.TextArea": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.TextArea"
+        "staticSdk/api/@ohos.arkui.component.TextArea"
       ],
       "@ohos.arkui.component.TextClock": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.TextClock"
+        "staticSdk/api/@ohos.arkui.component.TextClock"
       ],
       "@ohos.arkui.component.TextCommon": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.TextCommon"
+        "staticSdk/api/@ohos.arkui.component.TextCommon"
       ],
       "@ohos.arkui.component.TextInput": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.TextInput"
+        "staticSdk/api/@ohos.arkui.component.TextInput"
       ],
       "@ohos.arkui.component.TextPicker": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.TextPicker"
+        "staticSdk/api/@ohos.arkui.component.TextPicker"
       ],
       "@ohos.arkui.component.TextTimer": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.TextTimer"
+        "staticSdk/api/@ohos.arkui.component.TextTimer"
       ],
       "@ohos.arkui.component.TimePicker": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.TimePicker"
+        "staticSdk/api/@ohos.arkui.component.TimePicker"
       ],
       "@ohos.arkui.component.Toggle": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.Toggle"
+        "staticSdk/api/@ohos.arkui.component.Toggle"
       ],
       "@ohos.arkui.component.Units": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.Units"
+        "staticSdk/api/@ohos.arkui.component.Units"
       ],
       "@ohos.arkui.component.Video": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.Video"
+        "staticSdk/api/@ohos.arkui.component.Video"
       ],
       "@ohos.arkui.component.WaterFlow": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.WaterFlow"
+        "staticSdk/api/@ohos.arkui.component.WaterFlow"
       ],
       "@ohos.arkui.component.WithTheme": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.WithTheme"
+        "staticSdk/api/@ohos.arkui.component.WithTheme"
       ],
       "@ohos.arkui.component.XComponent": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component.XComponent"
+        "staticSdk/api/@ohos.arkui.component.XComponent"
       ],
       "@ohos.arkui.component": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.component"
+        "staticSdk/api/@ohos.arkui.component"
       ],
       "@ohos.arkui.componentSnapshot": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.componentSnapshot"
+        "staticSdk/api/@ohos.arkui.componentSnapshot"
       ],
       "@ohos.arkui.componentUtils": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.componentUtils"
+        "staticSdk/api/@ohos.arkui.componentUtils"
       ],
       "@ohos.arkui.dragController": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.dragController"
+        "staticSdk/api/@ohos.arkui.dragController"
       ],
       "@ohos.arkui.drawableDescriptor": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.drawableDescriptor"
+        "staticSdk/api/@ohos.arkui.drawableDescriptor"
       ],
       "@ohos.arkui.inspector": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.inspector"
+        "staticSdk/api/@ohos.arkui.inspector"
       ],
       "@ohos.arkui.modifier": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.modifier"
+        "staticSdk/api/@ohos.arkui.modifier"
       ],
       "@ohos.arkui.node": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.node"
+        "staticSdk/api/@ohos.arkui.node"
       ],
       "@ohos.arkui.observer": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.observer"
+        "staticSdk/api/@ohos.arkui.observer"
       ],
       "@ohos.arkui.performanceMonitor": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.performanceMonitor"
+        "staticSdk/api/@ohos.arkui.performanceMonitor"
       ],
       "@ohos.arkui.shape": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.shape"
+        "staticSdk/api/@ohos.arkui.shape"
       ],
       "@ohos.arkui.stateManagement": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.stateManagement"
+        "staticSdk/api/@ohos.arkui.stateManagement"
       ],
       "@ohos.arkui.theme": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.theme"
+        "staticSdk/api/@ohos.arkui.theme"
       ],
       "@ohos.arkui.uiExtension": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.arkui.uiExtension"
+        "staticSdk/api/@ohos.arkui.uiExtension"
       ],
       "@ohos.atomicservice.AtomicServiceNavigation": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.atomicservice.AtomicServiceNavigation"
+        "staticSdk/api/@ohos.atomicservice.AtomicServiceNavigation"
       ],
       "@ohos.atomicservice.AtomicServiceTabs": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.atomicservice.AtomicServiceTabs"
+        "staticSdk/api/@ohos.atomicservice.AtomicServiceTabs"
       ],
       "@ohos.atomicservice.AtomicServiceWeb": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.atomicservice.AtomicServiceWeb"
+        "staticSdk/api/@ohos.atomicservice.AtomicServiceWeb"
       ],
       "@ohos.atomicservice.InterstitialDialogAction": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.atomicservice.InterstitialDialogAction"
+        "staticSdk/api/@ohos.atomicservice.InterstitialDialogAction"
       ],
       "@ohos.atomicservice.NavPushPathHelper": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.atomicservice.NavPushPathHelper"
+        "staticSdk/api/@ohos.atomicservice.NavPushPathHelper"
       ],
       "@ohos.backgroundTaskManager": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.backgroundTaskManager"
+        "staticSdk/api/@ohos.backgroundTaskManager"
       ],
       "@ohos.base": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.base"
+        "staticSdk/api/@ohos.base"
       ],
       "@ohos.batteryInfo": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.batteryInfo"
+        "staticSdk/api/@ohos.batteryInfo"
       ],
       "@ohos.batteryStatistics": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.batteryStatistics"
+        "staticSdk/api/@ohos.batteryStatistics"
       ],
       "@ohos.bluetooth.a2dp": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.bluetooth.a2dp"
+        "staticSdk/api/@ohos.bluetooth.a2dp"
       ],
       "@ohos.bluetooth.access": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.bluetooth.access"
+        "staticSdk/api/@ohos.bluetooth.access"
       ],
       "@ohos.bluetooth.baseProfile": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.bluetooth.baseProfile"
+        "staticSdk/api/@ohos.bluetooth.baseProfile"
       ],
       "@ohos.bluetooth.ble": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.bluetooth.ble"
+        "staticSdk/api/@ohos.bluetooth.ble"
       ],
       "@ohos.bluetooth.connection": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.bluetooth.connection"
+        "staticSdk/api/@ohos.bluetooth.connection"
       ],
       "@ohos.bluetooth.constant": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.bluetooth.constant"
+        "staticSdk/api/@ohos.bluetooth.constant"
       ],
       "@ohos.bluetooth": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.bluetooth"
+        "staticSdk/api/@ohos.bluetooth"
       ],
       "@ohos.bluetooth.hfp": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.bluetooth.hfp"
+        "staticSdk/api/@ohos.bluetooth.hfp"
       ],
       "@ohos.bluetooth.hid": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.bluetooth.hid"
+        "staticSdk/api/@ohos.bluetooth.hid"
       ],
       "@ohos.bluetooth.map": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.bluetooth.map"
+        "staticSdk/api/@ohos.bluetooth.map"
       ],
       "@ohos.bluetooth.pan": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.bluetooth.pan"
+        "staticSdk/api/@ohos.bluetooth.pan"
       ],
       "@ohos.bluetooth.pbap": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.bluetooth.pbap"
+        "staticSdk/api/@ohos.bluetooth.pbap"
       ],
       "@ohos.bluetooth.socket": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.bluetooth.socket"
+        "staticSdk/api/@ohos.bluetooth.socket"
       ],
       "@ohos.bluetooth.wearDetection": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.bluetooth.wearDetection"
+        "staticSdk/api/@ohos.bluetooth.wearDetection"
       ],
       "@ohos.bluetoothManager": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.bluetoothManager"
+        "staticSdk/api/@ohos.bluetoothManager"
       ],
       "@ohos.brightness": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.brightness"
+        "staticSdk/api/@ohos.brightness"
       ],
       "@ohos.buffer": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.buffer"
+        "staticSdk/api/@ohos.buffer"
       ],
       "@ohos.bundle.appControl": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.bundle.appControl"
+        "staticSdk/api/@ohos.bundle.appControl"
       ],
       "@ohos.bundle.appDomainVerify": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.bundle.appDomainVerify"
+        "staticSdk/api/@ohos.bundle.appDomainVerify"
       ],
       "@ohos.bundle.bundleManager": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.bundle.bundleManager"
+        "staticSdk/api/@ohos.bundle.bundleManager"
       ],
       "@ohos.bundle.bundleMonitor": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.bundle.bundleMonitor"
+        "staticSdk/api/@ohos.bundle.bundleMonitor"
       ],
       "@ohos.bundle.bundleResourceManager": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.bundle.bundleResourceManager"
+        "staticSdk/api/@ohos.bundle.bundleResourceManager"
       ],
       "@ohos.bundle": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.bundle"
+        "staticSdk/api/@ohos.bundle"
       ],
       "@ohos.bundle.defaultAppManager": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.bundle.defaultAppManager"
+        "staticSdk/api/@ohos.bundle.defaultAppManager"
       ],
       "@ohos.bundle.distributedBundleManager": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.bundle.distributedBundleManager"
+        "staticSdk/api/@ohos.bundle.distributedBundleManager"
       ],
       "@ohos.bundle.freeInstall": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.bundle.freeInstall"
+        "staticSdk/api/@ohos.bundle.freeInstall"
       ],
       "@ohos.bundle.innerBundleManager": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.bundle.innerBundleManager"
+        "staticSdk/api/@ohos.bundle.innerBundleManager"
       ],
       "@ohos.bundle.installer": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.bundle.installer"
+        "staticSdk/api/@ohos.bundle.installer"
       ],
       "@ohos.bundle.launcherBundleManager": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.bundle.launcherBundleManager"
+        "staticSdk/api/@ohos.bundle.launcherBundleManager"
       ],
       "@ohos.bundle.overlay": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.bundle.overlay"
+        "staticSdk/api/@ohos.bundle.overlay"
       ],
       "@ohos.bundle.shortcutManager": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.bundle.shortcutManager"
+        "staticSdk/api/@ohos.bundle.shortcutManager"
       ],
       "@ohos.bundleState": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.bundleState"
+        "staticSdk/api/@ohos.bundleState"
       ],
       "@ohos.bytrace": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.bytrace"
+        "staticSdk/api/@ohos.bytrace"
       ],
       "@ohos.calendarManager": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.calendarManager"
+        "staticSdk/api/@ohos.calendarManager"
       ],
       "@ohos.charger": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.charger"
+        "staticSdk/api/@ohos.charger"
       ],
       "@ohos.commonEvent": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.commonEvent"
+        "staticSdk/api/@ohos.commonEvent"
       ],
       "@ohos.commonEventManager": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.commonEventManager"
+        "staticSdk/api/@ohos.commonEventManager"
       ],
       "@ohos.configPolicy": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.configPolicy"
+        "staticSdk/api/@ohos.configPolicy"
       ],
       "@ohos.connectedTag": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.connectedTag"
+        "staticSdk/api/@ohos.connectedTag"
       ],
       "@ohos.contact": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.contact"
+        "staticSdk/api/@ohos.contact"
       ],
       "@ohos.continuation.continuationManager": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.continuation.continuationManager"
+        "staticSdk/api/@ohos.continuation.continuationManager"
       ],
       "@ohos.cooperate": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.cooperate"
+        "staticSdk/api/@ohos.cooperate"
       ],
       "@ohos.curves": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.curves"
+        "staticSdk/api/@ohos.curves"
       ],
       "@ohos.customization.customConfig": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.customization.customConfig"
+        "staticSdk/api/@ohos.customization.customConfig"
       ],
       "@ohos.data.DataShareResultSet": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.data.DataShareResultSet"
+        "staticSdk/api/@ohos.data.DataShareResultSet"
       ],
       "@ohos.data.ValuesBucket": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.data.ValuesBucket"
+        "staticSdk/api/@ohos.data.ValuesBucket"
       ],
       "@ohos.data.cloudData": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.data.cloudData"
+        "staticSdk/api/@ohos.data.cloudData"
       ],
       "@ohos.data.cloudExtension": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.data.cloudExtension"
+        "staticSdk/api/@ohos.data.cloudExtension"
       ],
       "@ohos.data.commonType": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.data.commonType"
+        "staticSdk/api/@ohos.data.commonType"
       ],
       "@ohos.data.dataAbility": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.data.dataAbility"
+        "staticSdk/api/@ohos.data.dataAbility"
       ],
       "@ohos.data.dataShare": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.data.dataShare"
+        "staticSdk/api/@ohos.data.dataShare"
       ],
       "@ohos.data.dataSharePredicates": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.data.dataSharePredicates"
+        "staticSdk/api/@ohos.data.dataSharePredicates"
       ],
       "@ohos.data.distributedData": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.data.distributedData"
+        "staticSdk/api/@ohos.data.distributedData"
       ],
       "@ohos.data.distributedDataObject": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.data.distributedDataObject"
+        "staticSdk/api/@ohos.data.distributedDataObject"
       ],
       "@ohos.data.distributedKVStore": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.data.distributedKVStore"
+        "staticSdk/api/@ohos.data.distributedKVStore"
       ],
       "@ohos.data.preferences": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.data.preferences"
+        "staticSdk/api/@ohos.data.preferences"
       ],
       "@ohos.data.rdb": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.data.rdb"
+        "staticSdk/api/@ohos.data.rdb"
       ],
       "@ohos.data.relationalStore": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.data.relationalStore"
+        "staticSdk/api/@ohos.data.relationalStore"
       ],
       "@ohos.data.sendablePreferences": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.data.sendablePreferences"
+        "staticSdk/api/@ohos.data.sendablePreferences"
       ],
       "@ohos.data.sendableRelationalStore": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.data.sendableRelationalStore"
+        "staticSdk/api/@ohos.data.sendableRelationalStore"
       ],
       "@ohos.data.storage": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.data.storage"
+        "staticSdk/api/@ohos.data.storage"
       ],
       "@ohos.data.unifiedDataChannel": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.data.unifiedDataChannel"
+        "staticSdk/api/@ohos.data.unifiedDataChannel"
       ],
       "@ohos.data.uniformDataStruct": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.data.uniformDataStruct"
+        "staticSdk/api/@ohos.data.uniformDataStruct"
       ],
       "@ohos.data.uniformTypeDescriptor": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.data.uniformTypeDescriptor"
+        "staticSdk/api/@ohos.data.uniformTypeDescriptor"
       ],
       "@ohos.deviceAttest": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.deviceAttest"
+        "staticSdk/api/@ohos.deviceAttest"
       ],
       "@ohos.deviceInfo": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.deviceInfo"
+        "staticSdk/api/@ohos.deviceInfo"
       ],
       "@ohos.deviceStatus.dragInteraction": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.deviceStatus.dragInteraction"
+        "staticSdk/api/@ohos.deviceStatus.dragInteraction"
       ],
       "@ohos.display": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.display"
+        "staticSdk/api/@ohos.display"
       ],
       "@ohos.distributedBundle": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.distributedBundle"
+        "staticSdk/api/@ohos.distributedBundle"
       ],
       "@ohos.distributedDeviceManager": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.distributedDeviceManager"
+        "staticSdk/api/@ohos.distributedDeviceManager"
       ],
       "@ohos.distributedHardware.deviceManager": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.distributedHardware.deviceManager"
+        "staticSdk/api/@ohos.distributedHardware.deviceManager"
       ],
       "@ohos.distributedHardware.hardwareManager": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.distributedHardware.hardwareManager"
+        "staticSdk/api/@ohos.distributedHardware.hardwareManager"
       ],
       "@ohos.distributedMissionManager": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.distributedMissionManager"
+        "staticSdk/api/@ohos.distributedMissionManager"
       ],
       "@ohos.dlpPermission": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.dlpPermission"
+        "staticSdk/api/@ohos.dlpPermission"
       ],
       "@ohos.document": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.document"
+        "staticSdk/api/@ohos.document"
       ],
       "@ohos.driver.deviceManager": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.driver.deviceManager"
+        "staticSdk/api/@ohos.driver.deviceManager"
       ],
       "@ohos.effectKit": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.effectKit"
+        "staticSdk/api/@ohos.effectKit"
       ],
       "@ohos.enterprise.EnterpriseAdminExtensionAbility": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.enterprise.EnterpriseAdminExtensionAbility"
+        "staticSdk/api/@ohos.enterprise.EnterpriseAdminExtensionAbility"
       ],
       "@ohos.enterprise.accountManager": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.enterprise.accountManager"
+        "staticSdk/api/@ohos.enterprise.accountManager"
       ],
       "@ohos.enterprise.adminManager": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.enterprise.adminManager"
+        "staticSdk/api/@ohos.enterprise.adminManager"
       ],
       "@ohos.enterprise.applicationManager": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.enterprise.applicationManager"
+        "staticSdk/api/@ohos.enterprise.applicationManager"
       ],
       "@ohos.enterprise.bluetoothManager": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.enterprise.bluetoothManager"
+        "staticSdk/api/@ohos.enterprise.bluetoothManager"
       ],
       "@ohos.enterprise.browser": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.enterprise.browser"
+        "staticSdk/api/@ohos.enterprise.browser"
       ],
       "@ohos.enterprise.bundleManager": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.enterprise.bundleManager"
+        "staticSdk/api/@ohos.enterprise.bundleManager"
       ],
       "@ohos.enterprise.dateTimeManager": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.enterprise.dateTimeManager"
+        "staticSdk/api/@ohos.enterprise.dateTimeManager"
       ],
       "@ohos.enterprise.deviceControl": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.enterprise.deviceControl"
+        "staticSdk/api/@ohos.enterprise.deviceControl"
       ],
       "@ohos.enterprise.deviceInfo": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.enterprise.deviceInfo"
+        "staticSdk/api/@ohos.enterprise.deviceInfo"
       ],
       "@ohos.enterprise.deviceSettings": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.enterprise.deviceSettings"
+        "staticSdk/api/@ohos.enterprise.deviceSettings"
       ],
       "@ohos.enterprise.locationManager": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.enterprise.locationManager"
+        "staticSdk/api/@ohos.enterprise.locationManager"
       ],
       "@ohos.enterprise.networkManager": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.enterprise.networkManager"
+        "staticSdk/api/@ohos.enterprise.networkManager"
       ],
       "@ohos.enterprise.restrictions": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.enterprise.restrictions"
+        "staticSdk/api/@ohos.enterprise.restrictions"
       ],
       "@ohos.enterprise.securityManager": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.enterprise.securityManager"
+        "staticSdk/api/@ohos.enterprise.securityManager"
       ],
       "@ohos.enterprise.systemManager": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.enterprise.systemManager"
+        "staticSdk/api/@ohos.enterprise.systemManager"
       ],
       "@ohos.enterprise.usbManager": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.enterprise.usbManager"
+        "staticSdk/api/@ohos.enterprise.usbManager"
       ],
       "@ohos.enterprise.wifiManager": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.enterprise.wifiManager"
+        "staticSdk/api/@ohos.enterprise.wifiManager"
       ],
       "@ohos.events.emitter": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.events.emitter"
+        "staticSdk/api/@ohos.events.emitter"
       ],
       "@ohos.faultLogger": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.faultLogger"
+        "staticSdk/api/@ohos.faultLogger"
       ],
       "@ohos.file.AlbumPickerComponent": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.file.AlbumPickerComponent"
+        "staticSdk/api/@ohos.file.AlbumPickerComponent"
       ],
       "@ohos.file.BackupExtensionContext": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.file.BackupExtensionContext"
+        "staticSdk/api/@ohos.file.BackupExtensionContext"
       ],
       "@ohos.file.PhotoPickerComponent": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.file.PhotoPickerComponent"
+        "staticSdk/api/@ohos.file.PhotoPickerComponent"
       ],
       "@ohos.file.RecentPhotoComponent": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.file.RecentPhotoComponent"
+        "staticSdk/api/@ohos.file.RecentPhotoComponent"
       ],
       "@ohos.file.backup": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.file.backup"
+        "staticSdk/api/@ohos.file.backup"
       ],
       "@ohos.file.cloudSync": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.file.cloudSync"
+        "staticSdk/api/@ohos.file.cloudSync"
       ],
       "@ohos.file.cloudSyncManager": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.file.cloudSyncManager"
+        "staticSdk/api/@ohos.file.cloudSyncManager"
       ],
       "@ohos.file.environment": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.file.environment"
+        "staticSdk/api/@ohos.file.environment"
       ],
       "@ohos.file.fileAccess": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.file.fileAccess"
+        "staticSdk/api/@ohos.file.fileAccess"
       ],
       "@ohos.file.fileExtensionInfo": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.file.fileExtensionInfo"
+        "staticSdk/api/@ohos.file.fileExtensionInfo"
       ],
       "@ohos.file.fileuri": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.file.fileuri"
+        "staticSdk/api/@ohos.file.fileuri"
       ],
       "@ohos.file.fs": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.file.fs"
+        "staticSdk/api/@ohos.file.fs"
       ],
       "@ohos.file.hash": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.file.hash"
+        "staticSdk/api/@ohos.file.hash"
       ],
       "@ohos.file.photoAccessHelper": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.file.photoAccessHelper"
+        "staticSdk/api/@ohos.file.photoAccessHelper"
       ],
       "@ohos.file.picker": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.file.picker"
+        "staticSdk/api/@ohos.file.picker"
       ],
       "@ohos.file.recent": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.file.recent"
+        "staticSdk/api/@ohos.file.recent"
       ],
       "@ohos.file.securityLabel": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.file.securityLabel"
+        "staticSdk/api/@ohos.file.securityLabel"
       ],
       "@ohos.file.sendablePhotoAccessHelper": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.file.sendablePhotoAccessHelper"
+        "staticSdk/api/@ohos.file.sendablePhotoAccessHelper"
       ],
       "@ohos.file.statvfs": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.file.statvfs"
+        "staticSdk/api/@ohos.file.statvfs"
       ],
       "@ohos.file.storageStatistics": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.file.storageStatistics"
+        "staticSdk/api/@ohos.file.storageStatistics"
       ],
       "@ohos.file.trash": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.file.trash"
+        "staticSdk/api/@ohos.file.trash"
       ],
       "@ohos.file.volumeManager": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.file.volumeManager"
+        "staticSdk/api/@ohos.file.volumeManager"
       ],
       "@ohos.fileio": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.fileio"
+        "staticSdk/api/@ohos.fileio"
       ],
       "@ohos.filemanagement.userFileManager": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.filemanagement.userFileManager"
+        "staticSdk/api/@ohos.filemanagement.userFileManager"
       ],
       "@ohos.fileshare": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.fileshare"
+        "staticSdk/api/@ohos.fileshare"
       ],
       "@ohos.font": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.font"
+        "staticSdk/api/@ohos.font"
       ],
       "@ohos.geoLocationManager": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.geoLocationManager"
+        "staticSdk/api/@ohos.geoLocationManager"
       ],
       "@ohos.geolocation": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.geolocation"
+        "staticSdk/api/@ohos.geolocation"
       ],
       "@ohos.graphics.colorSpaceManager": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.graphics.colorSpaceManager"
+        "staticSdk/api/@ohos.graphics.colorSpaceManager"
       ],
       "@ohos.graphics.common2D": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.graphics.common2D"
+        "staticSdk/api/@ohos.graphics.common2D"
       ],
       "@ohos.graphics.displaySync": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.graphics.displaySync"
+        "staticSdk/api/@ohos.graphics.displaySync"
       ],
       "@ohos.graphics.drawing": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.graphics.drawing"
+        "staticSdk/api/@ohos.graphics.drawing"
       ],
       "@ohos.graphics.hdrCapability": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.graphics.hdrCapability"
+        "staticSdk/api/@ohos.graphics.hdrCapability"
       ],
       "@ohos.graphics.scene": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.graphics.scene"
+        "staticSdk/api/@ohos.graphics.scene"
       ],
       "@ohos.graphics.sendableColorSpaceManager": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.graphics.sendableColorSpaceManager"
+        "staticSdk/api/@ohos.graphics.sendableColorSpaceManager"
       ],
       "@ohos.graphics.text": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.graphics.text"
+        "staticSdk/api/@ohos.graphics.text"
       ],
       "@ohos.graphics.uiEffect": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.graphics.uiEffect"
+        "staticSdk/api/@ohos.graphics.uiEffect"
       ],
       "@ohos.hiAppEvent": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.hiAppEvent"
+        "staticSdk/api/@ohos.hiAppEvent"
       ],
       "@ohos.hiSysEvent": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.hiSysEvent"
+        "staticSdk/api/@ohos.hiSysEvent"
       ],
       "@ohos.hiTraceChain": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.hiTraceChain"
+        "staticSdk/api/@ohos.hiTraceChain"
       ],
       "@ohos.hiTraceMeter": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.hiTraceMeter"
+        "staticSdk/api/@ohos.hiTraceMeter"
       ],
       "@ohos.hichecker": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.hichecker"
+        "staticSdk/api/@ohos.hichecker"
       ],
       "@ohos.hidebug": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.hidebug"
+        "staticSdk/api/@ohos.hidebug"
       ],
       "@ohos.hilog": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.hilog"
+        "staticSdk/api/@ohos.hilog"
       ],
       "@ohos.hiviewdfx.hiAppEvent": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.hiviewdfx.hiAppEvent"
+        "staticSdk/api/@ohos.hiviewdfx.hiAppEvent"
       ],
       "@ohos.hiviewdfx.jsLeakWatcher": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.hiviewdfx.jsLeakWatcher"
+        "staticSdk/api/@ohos.hiviewdfx.jsLeakWatcher"
       ],
       "@ohos.i18n": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.i18n"
+        "staticSdk/api/@ohos.i18n"
       ],
       "@ohos.identifier.oaid": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.identifier.oaid"
+        "staticSdk/api/@ohos.identifier.oaid"
       ],
       "@ohos.inputMethod.Panel": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.inputMethod.Panel"
+        "staticSdk/api/@ohos.inputMethod.Panel"
       ],
       "@ohos.inputMethod": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.inputMethod"
+        "staticSdk/api/@ohos.inputMethod"
       ],
       "@ohos.inputMethodEngine": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.inputMethodEngine"
+        "staticSdk/api/@ohos.inputMethodEngine"
       ],
       "@ohos.inputMethodList": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.inputMethodList"
+        "staticSdk/api/@ohos.inputMethodList"
       ],
       "@ohos.intl": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.intl"
+        "staticSdk/api/@ohos.intl"
       ],
       "@ohos.logLibrary": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.logLibrary"
+        "staticSdk/api/@ohos.logLibrary"
       ],
       "@ohos.matrix4": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.matrix4"
+        "staticSdk/api/@ohos.matrix4"
       ],
       "@ohos.measure": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.measure"
+        "staticSdk/api/@ohos.measure"
       ],
       "@ohos.mediaquery": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.mediaquery"
+        "staticSdk/api/@ohos.mediaquery"
       ],
       "@ohos.multimedia.audio": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.multimedia.audio"
+        "staticSdk/api/@ohos.multimedia.audio"
       ],
       "@ohos.multimedia.audioHaptic": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.multimedia.audioHaptic"
+        "staticSdk/api/@ohos.multimedia.audioHaptic"
       ],
       "@ohos.multimedia.avCastPicker": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.multimedia.avCastPicker"
+        "staticSdk/api/@ohos.multimedia.avCastPicker"
       ],
       "@ohos.multimedia.avCastPickerParam": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.multimedia.avCastPickerParam"
+        "staticSdk/api/@ohos.multimedia.avCastPickerParam"
       ],
       "@ohos.multimedia.avVolumePanel": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.multimedia.avVolumePanel"
+        "staticSdk/api/@ohos.multimedia.avVolumePanel"
       ],
       "@ohos.multimedia.avsession": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.multimedia.avsession"
+        "staticSdk/api/@ohos.multimedia.avsession"
       ],
       "@ohos.multimedia.camera": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.multimedia.camera"
+        "staticSdk/api/@ohos.multimedia.camera"
       ],
       "@ohos.multimedia.cameraPicker": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.multimedia.cameraPicker"
+        "staticSdk/api/@ohos.multimedia.cameraPicker"
       ],
       "@ohos.multimedia.drm": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.multimedia.drm"
+        "staticSdk/api/@ohos.multimedia.drm"
       ],
       "@ohos.multimedia.image": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.multimedia.image"
+        "staticSdk/api/@ohos.multimedia.image"
       ],
       "@ohos.multimedia.media": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.multimedia.media"
+        "staticSdk/api/@ohos.multimedia.media"
       ],
       "@ohos.multimedia.movingphotoview": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.multimedia.movingphotoview"
+        "staticSdk/api/@ohos.multimedia.movingphotoview"
       ],
       "@ohos.multimedia.sendableImage": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.multimedia.sendableImage"
+        "staticSdk/api/@ohos.multimedia.sendableImage"
       ],
       "@ohos.multimedia.systemSoundManager": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.multimedia.systemSoundManager"
+        "staticSdk/api/@ohos.multimedia.systemSoundManager"
       ],
       "@ohos.multimodalInput.gestureEvent": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.multimodalInput.gestureEvent"
+        "staticSdk/api/@ohos.multimodalInput.gestureEvent"
       ],
       "@ohos.multimodalInput.infraredEmitter": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.multimodalInput.infraredEmitter"
+        "staticSdk/api/@ohos.multimodalInput.infraredEmitter"
       ],
       "@ohos.multimodalInput.inputConsumer": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.multimodalInput.inputConsumer"
+        "staticSdk/api/@ohos.multimodalInput.inputConsumer"
       ],
       "@ohos.multimodalInput.inputDevice": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.multimodalInput.inputDevice"
+        "staticSdk/api/@ohos.multimodalInput.inputDevice"
       ],
       "@ohos.multimodalInput.inputDeviceCooperate": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.multimodalInput.inputDeviceCooperate"
+        "staticSdk/api/@ohos.multimodalInput.inputDeviceCooperate"
       ],
       "@ohos.multimodalInput.inputEvent": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.multimodalInput.inputEvent"
+        "staticSdk/api/@ohos.multimodalInput.inputEvent"
       ],
       "@ohos.multimodalInput.inputEventClient": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.multimodalInput.inputEventClient"
+        "staticSdk/api/@ohos.multimodalInput.inputEventClient"
       ],
       "@ohos.multimodalInput.inputMonitor": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.multimodalInput.inputMonitor"
+        "staticSdk/api/@ohos.multimodalInput.inputMonitor"
       ],
       "@ohos.multimodalInput.intentionCode": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.multimodalInput.intentionCode"
+        "staticSdk/api/@ohos.multimodalInput.intentionCode"
       ],
       "@ohos.multimodalInput.keyCode": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.multimodalInput.keyCode"
+        "staticSdk/api/@ohos.multimodalInput.keyCode"
       ],
       "@ohos.multimodalInput.keyEvent": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.multimodalInput.keyEvent"
+        "staticSdk/api/@ohos.multimodalInput.keyEvent"
       ],
       "@ohos.multimodalInput.mouseEvent": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.multimodalInput.mouseEvent"
+        "staticSdk/api/@ohos.multimodalInput.mouseEvent"
       ],
       "@ohos.multimodalInput.pointer": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.multimodalInput.pointer"
+        "staticSdk/api/@ohos.multimodalInput.pointer"
       ],
       "@ohos.multimodalInput.shortKey": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.multimodalInput.shortKey"
+        "staticSdk/api/@ohos.multimodalInput.shortKey"
       ],
       "@ohos.multimodalInput.touchEvent": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.multimodalInput.touchEvent"
+        "staticSdk/api/@ohos.multimodalInput.touchEvent"
       ],
       "@ohos.net.connection": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.net.connection"
+        "staticSdk/api/@ohos.net.connection"
       ],
       "@ohos.net.ethernet": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.net.ethernet"
+        "staticSdk/api/@ohos.net.ethernet"
       ],
       "@ohos.net.http": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.net.http"
+        "staticSdk/api/@ohos.net.http"
       ],
       "@ohos.net.mdns": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.net.mdns"
+        "staticSdk/api/@ohos.net.mdns"
       ],
       "@ohos.net.netFirewall": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.net.netFirewall"
+        "staticSdk/api/@ohos.net.netFirewall"
       ],
       "@ohos.net.networkSecurity": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.net.networkSecurity"
+        "staticSdk/api/@ohos.net.networkSecurity"
       ],
       "@ohos.net.policy": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.net.policy"
+        "staticSdk/api/@ohos.net.policy"
       ],
       "@ohos.net.sharing": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.net.sharing"
+        "staticSdk/api/@ohos.net.sharing"
       ],
       "@ohos.net.socket": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.net.socket"
+        "staticSdk/api/@ohos.net.socket"
       ],
       "@ohos.net.statistics": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.net.statistics"
+        "staticSdk/api/@ohos.net.statistics"
       ],
       "@ohos.net.vpn": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.net.vpn"
+        "staticSdk/api/@ohos.net.vpn"
       ],
       "@ohos.net.vpnExtension": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.net.vpnExtension"
+        "staticSdk/api/@ohos.net.vpnExtension"
       ],
       "@ohos.net.webSocket": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.net.webSocket"
+        "staticSdk/api/@ohos.net.webSocket"
       ],
       "@ohos.nfc.cardEmulation": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.nfc.cardEmulation"
+        "staticSdk/api/@ohos.nfc.cardEmulation"
       ],
       "@ohos.nfc.controller": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.nfc.controller"
+        "staticSdk/api/@ohos.nfc.controller"
       ],
       "@ohos.nfc.tag": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.nfc.tag"
+        "staticSdk/api/@ohos.nfc.tag"
       ],
       "@ohos.notification": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.notification"
+        "staticSdk/api/@ohos.notification"
       ],
       "@ohos.notificationManager": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.notificationManager"
+        "staticSdk/api/@ohos.notificationManager"
       ],
       "@ohos.notificationSubscribe": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.notificationSubscribe"
+        "staticSdk/api/@ohos.notificationSubscribe"
       ],
       "@ohos.pasteboard": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.pasteboard"
+        "staticSdk/api/@ohos.pasteboard"
       ],
       "@ohos.pluginComponent": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.pluginComponent"
+        "staticSdk/api/@ohos.pluginComponent"
       ],
       "@ohos.power": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.power"
+        "staticSdk/api/@ohos.power"
       ],
       "@ohos.print": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.print"
+        "staticSdk/api/@ohos.print"
       ],
       "@ohos.privacyManager": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.privacyManager"
+        "staticSdk/api/@ohos.privacyManager"
       ],
       "@ohos.prompt": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.prompt"
+        "staticSdk/api/@ohos.prompt"
       ],
       "@ohos.promptAction": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.promptAction"
+        "staticSdk/api/@ohos.promptAction"
       ],
       "@ohos.reminderAgent": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.reminderAgent"
+        "staticSdk/api/@ohos.reminderAgent"
       ],
       "@ohos.reminderAgentManager": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.reminderAgentManager"
+        "staticSdk/api/@ohos.reminderAgentManager"
       ],
       "@ohos.request": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.request"
+        "staticSdk/api/@ohos.request"
       ],
       "@ohos.resourceManager": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.resourceManager"
+        "staticSdk/api/@ohos.resourceManager"
       ],
       "@ohos.resourceschedule.backgroundTaskManager": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.resourceschedule.backgroundTaskManager"
+        "staticSdk/api/@ohos.resourceschedule.backgroundTaskManager"
       ],
       "@ohos.resourceschedule.deviceStandby": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.resourceschedule.deviceStandby"
+        "staticSdk/api/@ohos.resourceschedule.deviceStandby"
       ],
       "@ohos.resourceschedule.systemload": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.resourceschedule.systemload"
+        "staticSdk/api/@ohos.resourceschedule.systemload"
       ],
       "@ohos.resourceschedule.usageStatistics": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.resourceschedule.usageStatistics"
+        "staticSdk/api/@ohos.resourceschedule.usageStatistics"
       ],
       "@ohos.resourceschedule.workScheduler": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.resourceschedule.workScheduler"
+        "staticSdk/api/@ohos.resourceschedule.workScheduler"
       ],
       "@ohos.router": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.router"
+        "staticSdk/api/@ohos.router"
       ],
       "@ohos.rpc": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.rpc"
+        "staticSdk/api/@ohos.rpc"
       ],
       "@ohos.runningLock": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.runningLock"
+        "staticSdk/api/@ohos.runningLock"
       ],
       "@ohos.screen": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.screen"
+        "staticSdk/api/@ohos.screen"
       ],
       "@ohos.screenLock": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.screenLock"
+        "staticSdk/api/@ohos.screenLock"
       ],
       "@ohos.screenshot": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.screenshot"
+        "staticSdk/api/@ohos.screenshot"
       ],
       "@ohos.secureElement": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.secureElement"
+        "staticSdk/api/@ohos.secureElement"
       ],
       "@ohos.security.asset": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.security.asset"
+        "staticSdk/api/@ohos.security.asset"
       ],
       "@ohos.security.cert": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.security.cert"
+        "staticSdk/api/@ohos.security.cert"
       ],
       "@ohos.security.certManager": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.security.certManager"
+        "staticSdk/api/@ohos.security.certManager"
       ],
       "@ohos.security.certManagerDialog": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.security.certManagerDialog"
+        "staticSdk/api/@ohos.security.certManagerDialog"
       ],
       "@ohos.security.cryptoFramework": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.security.cryptoFramework"
+        "staticSdk/api/@ohos.security.cryptoFramework"
       ],
       "@ohos.security.huks": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.security.huks"
+        "staticSdk/api/@ohos.security.huks"
       ],
       "@ohos.security.securityGuard": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.security.securityGuard"
+        "staticSdk/api/@ohos.security.securityGuard"
       ],
       "@ohos.sendableResourceManager": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.sendableResourceManager"
+        "staticSdk/api/@ohos.sendableResourceManager"
       ],
       "@ohos.sensor": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.sensor"
+        "staticSdk/api/@ohos.sensor"
       ],
       "@ohos.settings": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.settings"
+        "staticSdk/api/@ohos.settings"
       ],
       "@ohos.statfs": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.statfs"
+        "staticSdk/api/@ohos.statfs"
       ],
       "@ohos.stationary": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.stationary"
+        "staticSdk/api/@ohos.stationary"
       ],
       "@ohos.systemCapability": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.systemCapability"
+        "staticSdk/api/@ohos.systemCapability"
       ],
       "@ohos.systemDateTime": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.systemDateTime"
+        "staticSdk/api/@ohos.systemDateTime"
       ],
       "@ohos.systemParameterEnhance": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.systemParameterEnhance"
+        "staticSdk/api/@ohos.systemParameterEnhance"
       ],
       "@ohos.systemTime": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.systemTime"
+        "staticSdk/api/@ohos.systemTime"
       ],
       "@ohos.systemTimer": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.systemTimer"
+        "staticSdk/api/@ohos.systemTimer"
       ],
       "@ohos.systemparameter": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.systemparameter"
+        "staticSdk/api/@ohos.systemparameter"
       ],
       "@ohos.telephony.call": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.telephony.call"
+        "staticSdk/api/@ohos.telephony.call"
       ],
       "@ohos.telephony.data": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.telephony.data"
+        "staticSdk/api/@ohos.telephony.data"
       ],
       "@ohos.telephony.observer": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.telephony.observer"
+        "staticSdk/api/@ohos.telephony.observer"
       ],
       "@ohos.telephony.radio": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.telephony.radio"
+        "staticSdk/api/@ohos.telephony.radio"
       ],
       "@ohos.telephony.sim": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.telephony.sim"
+        "staticSdk/api/@ohos.telephony.sim"
       ],
       "@ohos.telephony.sms": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.telephony.sms"
+        "staticSdk/api/@ohos.telephony.sms"
       ],
       "@ohos.telephony.vcard": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.telephony.vcard"
+        "staticSdk/api/@ohos.telephony.vcard"
       ],
       "@ohos.thermal": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.thermal"
+        "staticSdk/api/@ohos.thermal"
       ],
       "@ohos.uiAppearance": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.uiAppearance"
+        "staticSdk/api/@ohos.uiAppearance"
       ],
       "@ohos.uiExtensionHost": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.uiExtensionHost"
+        "staticSdk/api/@ohos.uiExtensionHost"
       ],
       "@ohos.update": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.update"
+        "staticSdk/api/@ohos.update"
       ],
       "@ohos.uri": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.uri"
+        "staticSdk/api/@ohos.uri"
       ],
       "@ohos.url": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.url"
+        "staticSdk/api/@ohos.url"
       ],
       "@ohos.usb": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.usb"
+        "staticSdk/api/@ohos.usb"
       ],
       "@ohos.usbManager": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.usbManager"
+        "staticSdk/api/@ohos.usbManager"
       ],
       "@ohos.userIAM.faceAuth": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.userIAM.faceAuth"
+        "staticSdk/api/@ohos.userIAM.faceAuth"
       ],
       "@ohos.userIAM.userAuth": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.userIAM.userAuth"
+        "staticSdk/api/@ohos.userIAM.userAuth"
       ],
       "@ohos.userIAM.userAuthIcon": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.userIAM.userAuthIcon"
+        "staticSdk/api/@ohos.userIAM.userAuthIcon"
       ],
       "@ohos.util.ArrayList": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.util.ArrayList"
+        "staticSdk/api/@ohos.util.ArrayList"
       ],
       "@ohos.util.Deque": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.util.Deque"
+        "staticSdk/api/@ohos.util.Deque"
       ],
       "@ohos.util.HashMap": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.util.HashMap"
+        "staticSdk/api/@ohos.util.HashMap"
       ],
       "@ohos.util.HashSet": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.util.HashSet"
+        "staticSdk/api/@ohos.util.HashSet"
       ],
       "@ohos.util.LightWeightMap": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.util.LightWeightMap"
+        "staticSdk/api/@ohos.util.LightWeightMap"
       ],
       "@ohos.util.LightWeightSet": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.util.LightWeightSet"
+        "staticSdk/api/@ohos.util.LightWeightSet"
       ],
       "@ohos.util.LinkedList": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.util.LinkedList"
+        "staticSdk/api/@ohos.util.LinkedList"
       ],
       "@ohos.util.List": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.util.List"
+        "staticSdk/api/@ohos.util.List"
       ],
       "@ohos.util.PlainArray": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.util.PlainArray"
+        "staticSdk/api/@ohos.util.PlainArray"
       ],
       "@ohos.util.Queue": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.util.Queue"
+        "staticSdk/api/@ohos.util.Queue"
       ],
       "@ohos.util.Stack": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.util.Stack"
+        "staticSdk/api/@ohos.util.Stack"
       ],
       "@ohos.util.TreeMap": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.util.TreeMap"
+        "staticSdk/api/@ohos.util.TreeMap"
       ],
       "@ohos.util.TreeSet": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.util.TreeSet"
+        "staticSdk/api/@ohos.util.TreeSet"
       ],
       "@ohos.util": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.util"
+        "staticSdk/api/@ohos.util"
       ],
       "@ohos.util.json": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.util.json"
+        "staticSdk/api/@ohos.util.json"
       ],
       "@ohos.util.stream": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.util.stream"
+        "staticSdk/api/@ohos.util.stream"
       ],
       "@ohos.vibrator": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.vibrator"
+        "staticSdk/api/@ohos.vibrator"
       ],
       "@ohos.wallpaper": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.wallpaper"
+        "staticSdk/api/@ohos.wallpaper"
       ],
       "@ohos.wantAgent": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.wantAgent"
+        "staticSdk/api/@ohos.wantAgent"
       ],
       "@ohos.web.netErrorList": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.web.netErrorList"
+        "staticSdk/api/@ohos.web.netErrorList"
       ],
       "@ohos.web.webview": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.web.webview"
+        "staticSdk/api/@ohos.web.webview"
       ],
       "@ohos.wifi": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.wifi"
+        "staticSdk/api/@ohos.wifi"
       ],
       "@ohos.wifiManager": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.wifiManager"
+        "staticSdk/api/@ohos.wifiManager"
       ],
       "@ohos.wifiManagerExt": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.wifiManagerExt"
+        "staticSdk/api/@ohos.wifiManagerExt"
       ],
       "@ohos.wifiext": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.wifiext"
+        "staticSdk/api/@ohos.wifiext"
       ],
       "@ohos.window": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.window"
+        "staticSdk/api/@ohos.window"
       ],
       "@ohos.worker": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.worker"
+        "staticSdk/api/@ohos.worker"
       ],
       "@ohos.zlib": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@ohos.zlib"
+        "staticSdk/api/@ohos.zlib"
       ],
       "@ohos.@system.app": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@system.app"
+        "staticSdk/api/@system.app"
       ],
       "@ohos.@system.battery": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@system.battery"
+        "staticSdk/api/@system.battery"
       ],
       "@ohos.@system.bluetooth": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@system.bluetooth"
+        "staticSdk/api/@system.bluetooth"
       ],
       "@ohos.@system.brightness": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@system.brightness"
+        "staticSdk/api/@system.brightness"
       ],
       "@ohos.@system.cipher": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@system.cipher"
+        "staticSdk/api/@system.cipher"
       ],
       "@ohos.@system.configuration": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@system.configuration"
+        "staticSdk/api/@system.configuration"
       ],
       "@ohos.@system.device": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@system.device"
+        "staticSdk/api/@system.device"
       ],
       "@ohos.@system.fetch": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@system.fetch"
+        "staticSdk/api/@system.fetch"
       ],
       "@ohos.@system.file": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@system.file"
+        "staticSdk/api/@system.file"
       ],
       "@ohos.@system.geolocation": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@system.geolocation"
+        "staticSdk/api/@system.geolocation"
       ],
       "@ohos.@system.mediaquery": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@system.mediaquery"
+        "staticSdk/api/@system.mediaquery"
       ],
       "@ohos.@system.network": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@system.network"
+        "staticSdk/api/@system.network"
       ],
       "@ohos.@system.notification": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@system.notification"
+        "staticSdk/api/@system.notification"
       ],
       "@ohos.@system.package": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@system.package"
+        "staticSdk/api/@system.package"
       ],
       "@ohos.@system.prompt": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@system.prompt"
+        "staticSdk/api/@system.prompt"
       ],
       "@ohos.@system.request": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@system.request"
+        "staticSdk/api/@system.request"
       ],
       "@ohos.@system.router": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@system.router"
+        "staticSdk/api/@system.router"
       ],
       "@ohos.@system.sensor": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@system.sensor"
+        "staticSdk/api/@system.sensor"
       ],
       "@ohos.@system.storage": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@system.storage"
+        "staticSdk/api/@system.storage"
       ],
       "@ohos.@system.vibrator": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/@system.vibrator"
+        "staticSdk/api/@system.vibrator"
       ],
       "@ohos.ability.abilityResult": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/ability/abilityResult"
+        "staticSdk/api/ability/abilityResult"
       ],
       "@ohos.ability.connectOptions": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/ability/connectOptions"
+        "staticSdk/api/ability/connectOptions"
       ],
       "@ohos.ability.dataAbilityHelper": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/ability/dataAbilityHelper"
+        "staticSdk/api/ability/dataAbilityHelper"
       ],
       "@ohos.ability.dataAbilityOperation": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/ability/dataAbilityOperation"
+        "staticSdk/api/ability/dataAbilityOperation"
       ],
       "@ohos.ability.dataAbilityResult": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/ability/dataAbilityResult"
+        "staticSdk/api/ability/dataAbilityResult"
       ],
       "@ohos.ability.startAbilityParameter": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/ability/startAbilityParameter"
+        "staticSdk/api/ability/startAbilityParameter"
       ],
       "@ohos.ability.want": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/ability/want"
+        "staticSdk/api/ability/want"
       ],
       "@ohos.advertising.advertisement": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/advertising/advertisement"
+        "staticSdk/api/advertising/advertisement"
       ],
       "@ohos.app.appVersionInfo": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/app/appVersionInfo"
+        "staticSdk/api/app/appVersionInfo"
       ],
       "@ohos.app.context": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/app/context"
+        "staticSdk/api/app/context"
       ],
       "@ohos.app.processInfo": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/app/processInfo"
+        "staticSdk/api/app/processInfo"
       ],
       "@ohos.application.AbilityDelegator": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/application/AbilityDelegator"
+        "staticSdk/api/application/AbilityDelegator"
       ],
       "@ohos.application.AbilityFirstFrameStateData": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/application/AbilityFirstFrameStateData"
+        "staticSdk/api/application/AbilityFirstFrameStateData"
       ],
       "@ohos.application.AbilityFirstFrameStateObserver": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/application/AbilityFirstFrameStateObserver"
+        "staticSdk/api/application/AbilityFirstFrameStateObserver"
       ],
       "@ohos.application.AbilityForegroundStateObserver": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/application/AbilityForegroundStateObserver"
+        "staticSdk/api/application/AbilityForegroundStateObserver"
       ],
       "@ohos.application.AbilityMonitor": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/application/AbilityMonitor"
+        "staticSdk/api/application/AbilityMonitor"
       ],
       "@ohos.application.AbilityRunningInfo": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/application/AbilityRunningInfo"
+        "staticSdk/api/application/AbilityRunningInfo"
       ],
       "@ohos.application.AbilityStageContext": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/application/AbilityStageContext"
+        "staticSdk/api/application/AbilityStageContext"
       ],
       "@ohos.application.AbilityStageMonitor": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/application/AbilityStageMonitor"
+        "staticSdk/api/application/AbilityStageMonitor"
       ],
       "@ohos.application.AbilityStartCallback": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/application/AbilityStartCallback"
+        "staticSdk/api/application/AbilityStartCallback"
       ],
       "@ohos.application.AbilityStateData": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/application/AbilityStateData"
+        "staticSdk/api/application/AbilityStateData"
       ],
       "@ohos.application.AccessibilityExtensionContext": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/application/AccessibilityExtensionContext"
+        "staticSdk/api/application/AccessibilityExtensionContext"
       ],
       "@ohos.application.AppForegroundStateObserver": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/application/AppForegroundStateObserver"
+        "staticSdk/api/application/AppForegroundStateObserver"
       ],
       "@ohos.application.AppStateData": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/application/AppStateData"
+        "staticSdk/api/application/AppStateData"
       ],
       "@ohos.application.ApplicationContext": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/application/ApplicationContext"
+        "staticSdk/api/application/ApplicationContext"
       ],
       "@ohos.application.ApplicationStateObserver": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/application/ApplicationStateObserver"
+        "staticSdk/api/application/ApplicationStateObserver"
       ],
       "@ohos.application.AutoFillExtensionContext": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/application/AutoFillExtensionContext"
+        "staticSdk/api/application/AutoFillExtensionContext"
       ],
       "@ohos.application.AutoFillPopupConfig": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/application/AutoFillPopupConfig"
+        "staticSdk/api/application/AutoFillPopupConfig"
       ],
       "@ohos.application.AutoFillRect": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/application/AutoFillRect"
+        "staticSdk/api/application/AutoFillRect"
       ],
       "@ohos.application.AutoFillRequest": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/application/AutoFillRequest"
+        "staticSdk/api/application/AutoFillRequest"
       ],
       "@ohos.application.AutoFillType": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/application/AutoFillType"
+        "staticSdk/api/application/AutoFillType"
       ],
       "@ohos.application.AutoStartupCallback": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/application/AutoStartupCallback"
+        "staticSdk/api/application/AutoStartupCallback"
       ],
       "@ohos.application.AutoStartupInfo": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/application/AutoStartupInfo"
+        "staticSdk/api/application/AutoStartupInfo"
       ],
       "@ohos.application.BaseContext": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/application/BaseContext"
+        "staticSdk/api/application/BaseContext"
       ],
       "@ohos.application.BusinessAbilityInfo": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/application/BusinessAbilityInfo"
+        "staticSdk/api/application/BusinessAbilityInfo"
       ],
       "@ohos.application.Context": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/application/Context"
+        "staticSdk/api/application/Context"
       ],
       "@ohos.application.ContinuableInfo": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/application/ContinuableInfo"
+        "staticSdk/api/application/ContinuableInfo"
       ],
       "@ohos.application.ContinueCallback": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/application/ContinueCallback"
+        "staticSdk/api/application/ContinueCallback"
       ],
       "@ohos.application.ContinueDeviceInfo": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/application/ContinueDeviceInfo"
+        "staticSdk/api/application/ContinueDeviceInfo"
       ],
       "@ohos.application.ContinueMissionInfo": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/application/ContinueMissionInfo"
+        "staticSdk/api/application/ContinueMissionInfo"
       ],
       "@ohos.application.CustomData": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/application/CustomData"
+        "staticSdk/api/application/CustomData"
       ],
       "@ohos.application.DriverExtensionContext": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/application/DriverExtensionContext"
+        "staticSdk/api/application/DriverExtensionContext"
       ],
       "@ohos.application.EmbeddableUIAbilityContext": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/application/EmbeddableUIAbilityContext"
+        "staticSdk/api/application/EmbeddableUIAbilityContext"
       ],
       "@ohos.application.ErrorObserver": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/application/ErrorObserver"
+        "staticSdk/api/application/ErrorObserver"
       ],
       "@ohos.application.EventHub": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/application/EventHub"
+        "staticSdk/api/application/EventHub"
       ],
       "@ohos.application.ExtensionContext": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/application/ExtensionContext"
+        "staticSdk/api/application/ExtensionContext"
       ],
       "@ohos.application.ExtensionRunningInfo": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/application/ExtensionRunningInfo"
+        "staticSdk/api/application/ExtensionRunningInfo"
       ],
       "@ohos.application.FormExtensionContext": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/application/FormExtensionContext"
+        "staticSdk/api/application/FormExtensionContext"
       ],
       "@ohos.application.LoopObserver": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/application/LoopObserver"
+        "staticSdk/api/application/LoopObserver"
       ],
       "@ohos.application.MediaControlExtensionContext": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/application/MediaControlExtensionContext"
+        "staticSdk/api/application/MediaControlExtensionContext"
       ],
       "@ohos.application.MissionCallbacks": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/application/MissionCallbacks"
+        "staticSdk/api/application/MissionCallbacks"
       ],
       "@ohos.application.MissionDeviceInfo": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/application/MissionDeviceInfo"
+        "staticSdk/api/application/MissionDeviceInfo"
       ],
       "@ohos.application.MissionInfo": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/application/MissionInfo"
+        "staticSdk/api/application/MissionInfo"
       ],
       "@ohos.application.MissionListener": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/application/MissionListener"
+        "staticSdk/api/application/MissionListener"
       ],
       "@ohos.application.MissionParameter": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/application/MissionParameter"
+        "staticSdk/api/application/MissionParameter"
       ],
       "@ohos.application.MissionSnapshot": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/application/MissionSnapshot"
+        "staticSdk/api/application/MissionSnapshot"
       ],
       "@ohos.application.MultiAppMode": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/application/MultiAppMode"
+        "staticSdk/api/application/MultiAppMode"
       ],
       "@ohos.application.PageNodeInfo": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/application/PageNodeInfo"
+        "staticSdk/api/application/PageNodeInfo"
       ],
       "@ohos.application.PhotoEditorExtensionContext": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/application/PhotoEditorExtensionContext"
+        "staticSdk/api/application/PhotoEditorExtensionContext"
       ],
       "@ohos.application.ProcessData": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/application/ProcessData"
+        "staticSdk/api/application/ProcessData"
       ],
       "@ohos.application.ProcessInformation": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/application/ProcessInformation"
+        "staticSdk/api/application/ProcessInformation"
       ],
       "@ohos.application.ProcessRunningInfo": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/application/ProcessRunningInfo"
+        "staticSdk/api/application/ProcessRunningInfo"
       ],
       "@ohos.application.RunningAppClone": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/application/RunningAppClone"
+        "staticSdk/api/application/RunningAppClone"
       ],
       "@ohos.application.RunningMultiAppInfo": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/application/RunningMultiAppInfo"
+        "staticSdk/api/application/RunningMultiAppInfo"
       ],
       "@ohos.application.RunningMultiInstanceInfo": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/application/RunningMultiInstanceInfo"
+        "staticSdk/api/application/RunningMultiInstanceInfo"
       ],
       "@ohos.application.SendableContext": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/application/SendableContext"
+        "staticSdk/api/application/SendableContext"
       ],
       "@ohos.application.ServiceExtensionContext": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/application/ServiceExtensionContext"
+        "staticSdk/api/application/ServiceExtensionContext"
       ],
       "@ohos.application.UIAbilityContext": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/application/UIAbilityContext"
+        "staticSdk/api/application/UIAbilityContext"
       ],
       "@ohos.application.UIExtensionContext": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/application/UIExtensionContext"
+        "staticSdk/api/application/UIExtensionContext"
       ],
       "@ohos.application.UIServiceExtensionConnectCallback": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/application/UIServiceExtensionConnectCallback"
+        "staticSdk/api/application/UIServiceExtensionConnectCallback"
       ],
       "@ohos.application.UIServiceExtensionContext": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/application/UIServiceExtensionContext"
+        "staticSdk/api/application/UIServiceExtensionContext"
       ],
       "@ohos.application.UIServiceHostProxy": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/application/UIServiceHostProxy"
+        "staticSdk/api/application/UIServiceHostProxy"
       ],
       "@ohos.application.UIServiceProxy": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/application/UIServiceProxy"
+        "staticSdk/api/application/UIServiceProxy"
       ],
       "@ohos.application.ViewData": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/application/ViewData"
+        "staticSdk/api/application/ViewData"
       ],
       "@ohos.application.VpnExtensionContext": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/application/VpnExtensionContext"
+        "staticSdk/api/application/VpnExtensionContext"
       ],
       "@ohos.application.WindowExtensionContext": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/application/WindowExtensionContext"
+        "staticSdk/api/application/WindowExtensionContext"
       ],
       "@ohos.application.WorkSchedulerExtensionContext": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/application/WorkSchedulerExtensionContext"
+        "staticSdk/api/application/WorkSchedulerExtensionContext"
       ],
       "@ohos.application.abilityDelegatorArgs": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/application/abilityDelegatorArgs"
+        "staticSdk/api/application/abilityDelegatorArgs"
       ],
       "@ohos.application.shellCmdResult": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/application/shellCmdResult"
+        "staticSdk/api/application/shellCmdResult"
       ],
       "@ohos.arkui.AlphabetIndexerModifier": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/AlphabetIndexerModifier"
+        "staticSdk/api/arkui/AlphabetIndexerModifier"
       ],
       "@ohos.arkui.AttributeUpdater": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/AttributeUpdater"
+        "staticSdk/api/arkui/AttributeUpdater"
       ],
       "@ohos.arkui.BlankModifier": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/BlankModifier"
+        "staticSdk/api/arkui/BlankModifier"
       ],
       "@ohos.arkui.BuilderNode": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/BuilderNode"
+        "staticSdk/api/arkui/BuilderNode"
       ],
       "@ohos.arkui.ButtonModifier": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/ButtonModifier"
+        "staticSdk/api/arkui/ButtonModifier"
       ],
       "@ohos.arkui.CalendarPickerModifier": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/CalendarPickerModifier"
+        "staticSdk/api/arkui/CalendarPickerModifier"
       ],
       "@ohos.arkui.CheckboxGroupModifier": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/CheckboxGroupModifier"
+        "staticSdk/api/arkui/CheckboxGroupModifier"
       ],
       "@ohos.arkui.CheckboxModifier": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/CheckboxModifier"
+        "staticSdk/api/arkui/CheckboxModifier"
       ],
       "@ohos.arkui.ColumnModifier": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/ColumnModifier"
+        "staticSdk/api/arkui/ColumnModifier"
       ],
       "@ohos.arkui.ColumnSplitModifier": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/ColumnSplitModifier"
+        "staticSdk/api/arkui/ColumnSplitModifier"
       ],
       "@ohos.arkui.CommonModifier": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/CommonModifier"
+        "staticSdk/api/arkui/CommonModifier"
       ],
       "@ohos.arkui.ComponentContent": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/ComponentContent"
+        "staticSdk/api/arkui/ComponentContent"
       ],
       "@ohos.arkui.ContainerSpanModifier": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/ContainerSpanModifier"
+        "staticSdk/api/arkui/ContainerSpanModifier"
       ],
       "@ohos.arkui.Content": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/Content"
+        "staticSdk/api/arkui/Content"
       ],
       "@ohos.arkui.CounterModifier": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/CounterModifier"
+        "staticSdk/api/arkui/CounterModifier"
       ],
       "@ohos.arkui.DataPanelModifier": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/DataPanelModifier"
+        "staticSdk/api/arkui/DataPanelModifier"
       ],
       "@ohos.arkui.DatePickerModifier": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/DatePickerModifier"
+        "staticSdk/api/arkui/DatePickerModifier"
       ],
       "@ohos.arkui.DividerModifier": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/DividerModifier"
+        "staticSdk/api/arkui/DividerModifier"
       ],
       "@ohos.arkui.FormComponentModifier": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/FormComponentModifier"
+        "staticSdk/api/arkui/FormComponentModifier"
       ],
       "@ohos.arkui.FrameNode": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/FrameNode"
+        "staticSdk/api/arkui/FrameNode"
       ],
       "@ohos.arkui.GaugeModifier": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/GaugeModifier"
+        "staticSdk/api/arkui/GaugeModifier"
       ],
       "@ohos.arkui.Graphics": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/Graphics"
+        "staticSdk/api/arkui/Graphics"
       ],
       "@ohos.arkui.GridColModifier": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/GridColModifier"
+        "staticSdk/api/arkui/GridColModifier"
       ],
       "@ohos.arkui.GridItemModifier": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/GridItemModifier"
+        "staticSdk/api/arkui/GridItemModifier"
       ],
       "@ohos.arkui.GridModifier": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/GridModifier"
+        "staticSdk/api/arkui/GridModifier"
       ],
       "@ohos.arkui.GridRowModifier": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/GridRowModifier"
+        "staticSdk/api/arkui/GridRowModifier"
       ],
       "@ohos.arkui.HyperlinkModifier": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/HyperlinkModifier"
+        "staticSdk/api/arkui/HyperlinkModifier"
       ],
       "@ohos.arkui.ImageAnimatorModifier": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/ImageAnimatorModifier"
+        "staticSdk/api/arkui/ImageAnimatorModifier"
       ],
       "@ohos.arkui.ImageModifier": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/ImageModifier"
+        "staticSdk/api/arkui/ImageModifier"
       ],
       "@ohos.arkui.ImageSpanModifier": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/ImageSpanModifier"
+        "staticSdk/api/arkui/ImageSpanModifier"
       ],
       "@ohos.arkui.LineModifier": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/LineModifier"
+        "staticSdk/api/arkui/LineModifier"
       ],
       "@ohos.arkui.ListItemGroupModifier": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/ListItemGroupModifier"
+        "staticSdk/api/arkui/ListItemGroupModifier"
       ],
       "@ohos.arkui.ListItemModifier": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/ListItemModifier"
+        "staticSdk/api/arkui/ListItemModifier"
       ],
       "@ohos.arkui.ListModifier": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/ListModifier"
+        "staticSdk/api/arkui/ListModifier"
       ],
       "@ohos.arkui.LoadingProgressModifier": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/LoadingProgressModifier"
+        "staticSdk/api/arkui/LoadingProgressModifier"
       ],
       "@ohos.arkui.MarqueeModifier": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/MarqueeModifier"
+        "staticSdk/api/arkui/MarqueeModifier"
       ],
       "@ohos.arkui.MenuItemModifier": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/MenuItemModifier"
+        "staticSdk/api/arkui/MenuItemModifier"
       ],
       "@ohos.arkui.MenuModifier": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/MenuModifier"
+        "staticSdk/api/arkui/MenuModifier"
       ],
       "@ohos.arkui.NavDestinationModifier": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/NavDestinationModifier"
+        "staticSdk/api/arkui/NavDestinationModifier"
       ],
       "@ohos.arkui.NavRouterModifier": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/NavRouterModifier"
+        "staticSdk/api/arkui/NavRouterModifier"
       ],
       "@ohos.arkui.NavigationModifier": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/NavigationModifier"
+        "staticSdk/api/arkui/NavigationModifier"
       ],
       "@ohos.arkui.NavigatorModifier": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/NavigatorModifier"
+        "staticSdk/api/arkui/NavigatorModifier"
       ],
       "@ohos.arkui.NodeContent": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/NodeContent"
+        "staticSdk/api/arkui/NodeContent"
       ],
       "@ohos.arkui.NodeController": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/NodeController"
+        "staticSdk/api/arkui/NodeController"
       ],
       "@ohos.arkui.PanelModifier": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/PanelModifier"
+        "staticSdk/api/arkui/PanelModifier"
       ],
       "@ohos.arkui.ParticleModifier": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/ParticleModifier"
+        "staticSdk/api/arkui/ParticleModifier"
       ],
       "@ohos.arkui.PathModifier": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/PathModifier"
+        "staticSdk/api/arkui/PathModifier"
       ],
       "@ohos.arkui.PatternLockModifier": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/PatternLockModifier"
+        "staticSdk/api/arkui/PatternLockModifier"
       ],
       "@ohos.arkui.PolygonModifier": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/PolygonModifier"
+        "staticSdk/api/arkui/PolygonModifier"
       ],
       "@ohos.arkui.PolylineModifier": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/PolylineModifier"
+        "staticSdk/api/arkui/PolylineModifier"
       ],
       "@ohos.arkui.ProgressModifier": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/ProgressModifier"
+        "staticSdk/api/arkui/ProgressModifier"
       ],
       "@ohos.arkui.QRCodeModifier": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/QRCodeModifier"
+        "staticSdk/api/arkui/QRCodeModifier"
       ],
       "@ohos.arkui.RadioModifier": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/RadioModifier"
+        "staticSdk/api/arkui/RadioModifier"
       ],
       "@ohos.arkui.RatingModifier": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/RatingModifier"
+        "staticSdk/api/arkui/RatingModifier"
       ],
       "@ohos.arkui.RectModifier": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/RectModifier"
+        "staticSdk/api/arkui/RectModifier"
       ],
       "@ohos.arkui.RefreshModifier": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/RefreshModifier"
+        "staticSdk/api/arkui/RefreshModifier"
       ],
       "@ohos.arkui.RenderNode": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/RenderNode"
+        "staticSdk/api/arkui/RenderNode"
       ],
       "@ohos.arkui.RichEditorModifier": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/RichEditorModifier"
+        "staticSdk/api/arkui/RichEditorModifier"
       ],
       "@ohos.arkui.RowModifier": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/RowModifier"
+        "staticSdk/api/arkui/RowModifier"
       ],
       "@ohos.arkui.RowSplitModifier": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/RowSplitModifier"
+        "staticSdk/api/arkui/RowSplitModifier"
       ],
       "@ohos.arkui.ScrollModifier": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/ScrollModifier"
+        "staticSdk/api/arkui/ScrollModifier"
       ],
       "@ohos.arkui.SearchModifier": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/SearchModifier"
+        "staticSdk/api/arkui/SearchModifier"
       ],
       "@ohos.arkui.SelectModifier": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/SelectModifier"
+        "staticSdk/api/arkui/SelectModifier"
       ],
       "@ohos.arkui.ShapeModifier": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/ShapeModifier"
+        "staticSdk/api/arkui/ShapeModifier"
       ],
       "@ohos.arkui.SideBarContainerModifier": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/SideBarContainerModifier"
+        "staticSdk/api/arkui/SideBarContainerModifier"
       ],
       "@ohos.arkui.SliderModifier": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/SliderModifier"
+        "staticSdk/api/arkui/SliderModifier"
       ],
       "@ohos.arkui.SpanModifier": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/SpanModifier"
+        "staticSdk/api/arkui/SpanModifier"
       ],
       "@ohos.arkui.StackModifier": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/StackModifier"
+        "staticSdk/api/arkui/StackModifier"
       ],
       "@ohos.arkui.StepperItemModifier": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/StepperItemModifier"
+        "staticSdk/api/arkui/StepperItemModifier"
       ],
       "@ohos.arkui.SwiperModifier": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/SwiperModifier"
+        "staticSdk/api/arkui/SwiperModifier"
       ],
       "@ohos.arkui.SymbolGlyphModifier": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/SymbolGlyphModifier"
+        "staticSdk/api/arkui/SymbolGlyphModifier"
       ],
       "@ohos.arkui.SymbolSpanModifier": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/SymbolSpanModifier"
+        "staticSdk/api/arkui/SymbolSpanModifier"
       ],
       "@ohos.arkui.TabsModifier": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/TabsModifier"
+        "staticSdk/api/arkui/TabsModifier"
       ],
       "@ohos.arkui.TextAreaModifier": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/TextAreaModifier"
+        "staticSdk/api/arkui/TextAreaModifier"
       ],
       "@ohos.arkui.TextClockModifier": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/TextClockModifier"
+        "staticSdk/api/arkui/TextClockModifier"
       ],
       "@ohos.arkui.TextInputModifier": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/TextInputModifier"
+        "staticSdk/api/arkui/TextInputModifier"
       ],
       "@ohos.arkui.TextModifier": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/TextModifier"
+        "staticSdk/api/arkui/TextModifier"
       ],
       "@ohos.arkui.TextPickerModifier": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/TextPickerModifier"
+        "staticSdk/api/arkui/TextPickerModifier"
       ],
       "@ohos.arkui.TextTimerModifier": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/TextTimerModifier"
+        "staticSdk/api/arkui/TextTimerModifier"
       ],
       "@ohos.arkui.TimePickerModifier": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/TimePickerModifier"
+        "staticSdk/api/arkui/TimePickerModifier"
       ],
       "@ohos.arkui.ToggleModifier": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/ToggleModifier"
+        "staticSdk/api/arkui/ToggleModifier"
       ],
       "@ohos.arkui.VideoModifier": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/VideoModifier"
+        "staticSdk/api/arkui/VideoModifier"
       ],
       "@ohos.arkui.WaterFlowModifier": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/WaterFlowModifier"
+        "staticSdk/api/arkui/WaterFlowModifier"
       ],
       "@ohos.arkui.XComponentNode": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/XComponentNode"
+        "staticSdk/api/arkui/XComponentNode"
       ],
       "@ohos.arkui.component.column": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/component/column"
+        "staticSdk/api/arkui/component/column"
       ],
       "@ohos.arkui.component.common": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/component/common"
+        "staticSdk/api/arkui/component/common"
       ],
       "@ohos.arkui.component.customComponent": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/component/customComponent"
+        "staticSdk/api/arkui/component/customComponent"
       ],
       "@ohos.arkui.component.enums": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/component/enums"
+        "staticSdk/api/arkui/component/enums"
       ],
       "@ohos.arkui.component.styledString": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/component/styledString"
+        "staticSdk/api/arkui/component/styledString"
       ],
       "@ohos.arkui.component.text": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/component/text"
+        "staticSdk/api/arkui/component/text"
       ],
       "@ohos.arkui.component.units": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/component/units"
+        "staticSdk/api/arkui/component/units"
       ],
       "@ohos.arkui.external.resource": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/external/resource"
+        "staticSdk/api/arkui/external/resource"
       ],
       "@koalaui.arkts-arkui.Button": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/runtime-api/@koalaui.arkts-arkui.Button"
+        "staticSdk/api/arkui/runtime-api/@koalaui.arkts-arkui.Button"
       ],
       "@koalaui.arkts-arkui.Column": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/runtime-api/@koalaui.arkts-arkui.Column"
+        "staticSdk/api/arkui/runtime-api/@koalaui.arkts-arkui.Column"
       ],
       "@koalaui.arkts-arkui.Common": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/runtime-api/@koalaui.arkts-arkui.Common"
+        "staticSdk/api/arkui/runtime-api/@koalaui.arkts-arkui.Common"
       ],
       "@koalaui.arkts-arkui.StructBase": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/runtime-api/@koalaui.arkts-arkui.StructBase"
+        "staticSdk/api/arkui/runtime-api/@koalaui.arkts-arkui.StructBase"
       ],
       "@koalaui.arkts-arkui.Text": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/runtime-api/@koalaui.arkts-arkui.Text"
+        "staticSdk/api/arkui/runtime-api/@koalaui.arkts-arkui.Text"
       ],
       "@koalaui.arkts-arkui.UserView": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/runtime-api/@koalaui.arkts-arkui.UserView"
+        "staticSdk/api/arkui/runtime-api/@koalaui.arkts-arkui.UserView"
       ],
       "@koalaui.runtime.annotations": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/runtime-api/@koalaui.runtime.annotations"
+        "staticSdk/api/arkui/runtime-api/@koalaui.runtime.annotations"
       ],
       "@koalaui.runtime.common": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/runtime-api/@koalaui.runtime.common"
+        "staticSdk/api/arkui/runtime-api/@koalaui.runtime.common"
       ],
       "@koalaui.runtime.internals": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/runtime-api/@koalaui.runtime.internals"
+        "staticSdk/api/arkui/runtime-api/@koalaui.runtime.internals"
       ],
       "@koalaui.runtime.memo.bind": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/runtime-api/@koalaui.runtime.memo.bind"
+        "staticSdk/api/arkui/runtime-api/@koalaui.runtime.memo.bind"
       ],
       "@koalaui.runtime.memo.changeListener": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/runtime-api/@koalaui.runtime.memo.changeListener"
+        "staticSdk/api/arkui/runtime-api/@koalaui.runtime.memo.changeListener"
       ],
       "@koalaui.runtime.memo.contextLocal": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/runtime-api/@koalaui.runtime.memo.contextLocal"
+        "staticSdk/api/arkui/runtime-api/@koalaui.runtime.memo.contextLocal"
       ],
       "@koalaui.runtime.memo.entry": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/runtime-api/@koalaui.runtime.memo.entry"
+        "staticSdk/api/arkui/runtime-api/@koalaui.runtime.memo.entry"
       ],
       "@koalaui.runtime.memo.node": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/runtime-api/@koalaui.runtime.memo.node"
+        "staticSdk/api/arkui/runtime-api/@koalaui.runtime.memo.node"
       ],
       "@koalaui.runtime.memo.remember": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/runtime-api/@koalaui.runtime.memo.remember"
+        "staticSdk/api/arkui/runtime-api/@koalaui.runtime.memo.remember"
       ],
       "@koalaui.runtime.memo.repeat": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/runtime-api/@koalaui.runtime.memo.repeat"
+        "staticSdk/api/arkui/runtime-api/@koalaui.runtime.memo.repeat"
       ],
       "@koalaui.runtime.memo.testing": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/runtime-api/@koalaui.runtime.memo.testing"
+        "staticSdk/api/arkui/runtime-api/@koalaui.runtime.memo.testing"
       ],
       "@koalaui.runtime.states.Disposable": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/runtime-api/@koalaui.runtime.states.Disposable"
+        "staticSdk/api/arkui/runtime-api/@koalaui.runtime.states.Disposable"
       ],
       "@koalaui.runtime.states.GlobalStateManager": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/runtime-api/@koalaui.runtime.states.GlobalStateManager"
+        "staticSdk/api/arkui/runtime-api/@koalaui.runtime.states.GlobalStateManager"
       ],
       "@koalaui.runtime.states.State": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/runtime-api/@koalaui.runtime.states.State"
+        "staticSdk/api/arkui/runtime-api/@koalaui.runtime.states.State"
       ],
       "@koalaui.runtime.tree.IncrementalNode": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/runtime-api/@koalaui.runtime.tree.IncrementalNode"
+        "staticSdk/api/arkui/runtime-api/@koalaui.runtime.tree.IncrementalNode"
       ],
       "@koalaui.runtime.tree.PrimeNumbers": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/runtime-api/@koalaui.runtime.tree.PrimeNumbers"
+        "staticSdk/api/arkui/runtime-api/@koalaui.runtime.tree.PrimeNumbers"
       ],
       "@koalaui.runtime.tree.ReadonlyTreeNode": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/runtime-api/@koalaui.runtime.tree.ReadonlyTreeNode"
+        "staticSdk/api/arkui/runtime-api/@koalaui.runtime.tree.ReadonlyTreeNode"
       ],
       "@koalaui.runtime.tree.TreeNode": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/runtime-api/@koalaui.runtime.tree.TreeNode"
+        "staticSdk/api/arkui/runtime-api/@koalaui.runtime.tree.TreeNode"
       ],
       "@koalaui.runtime.tree.TreePath": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/runtime-api/@koalaui.runtime.tree.TreePath"
+        "staticSdk/api/arkui/runtime-api/@koalaui.runtime.tree.TreePath"
       ],
       "@ohos.arkui.stateManagement.common": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/stateManagement/common"
+        "staticSdk/api/arkui/stateManagement/common"
       ],
       "@ohos.arkui.stateManagement.runtime": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/stateManagement/runtime"
+        "staticSdk/api/arkui/stateManagement/runtime"
       ],
       "@ohos.arkui.stateManagement.storage": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/arkui/stateManagement/storage"
+        "staticSdk/api/arkui/stateManagement/storage"
       ],
       "@ohos.bundle.PermissionDef": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/bundle/PermissionDef"
+        "staticSdk/api/bundle/PermissionDef"
       ],
       "@ohos.bundle.abilityInfo": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/bundle/abilityInfo"
+        "staticSdk/api/bundle/abilityInfo"
       ],
       "@ohos.bundle.applicationInfo": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/bundle/applicationInfo"
+        "staticSdk/api/bundle/applicationInfo"
       ],
       "@ohos.bundle.bundleInfo": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/bundle/bundleInfo"
+        "staticSdk/api/bundle/bundleInfo"
       ],
       "@ohos.bundle.bundleInstaller": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/bundle/bundleInstaller"
+        "staticSdk/api/bundle/bundleInstaller"
       ],
       "@ohos.bundle.bundleStatusCallback": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/bundle/bundleStatusCallback"
+        "staticSdk/api/bundle/bundleStatusCallback"
       ],
       "@ohos.bundle.customizeData": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/bundle/customizeData"
+        "staticSdk/api/bundle/customizeData"
       ],
       "@ohos.bundle.elementName": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/bundle/elementName"
+        "staticSdk/api/bundle/elementName"
       ],
       "@ohos.bundle.hapModuleInfo": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/bundle/hapModuleInfo"
+        "staticSdk/api/bundle/hapModuleInfo"
       ],
       "@ohos.bundle.launcherAbilityInfo": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/bundle/launcherAbilityInfo"
+        "staticSdk/api/bundle/launcherAbilityInfo"
       ],
       "@ohos.bundle.moduleInfo": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/bundle/moduleInfo"
+        "staticSdk/api/bundle/moduleInfo"
       ],
       "@ohos.bundle.remoteAbilityInfo": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/bundle/remoteAbilityInfo"
+        "staticSdk/api/bundle/remoteAbilityInfo"
       ],
       "@ohos.bundle.shortcutInfo": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/bundle/shortcutInfo"
+        "staticSdk/api/bundle/shortcutInfo"
       ],
       "@ohos.bundleManager.AbilityInfo": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/bundleManager/AbilityInfo"
+        "staticSdk/api/bundleManager/AbilityInfo"
       ],
       "@ohos.bundleManager.AppProvisionInfo": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/bundleManager/AppProvisionInfo"
+        "staticSdk/api/bundleManager/AppProvisionInfo"
       ],
       "@ohos.bundleManager.ApplicationInfo": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/bundleManager/ApplicationInfo"
+        "staticSdk/api/bundleManager/ApplicationInfo"
       ],
       "@ohos.bundleManager.BundleInfo": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/bundleManager/BundleInfo"
+        "staticSdk/api/bundleManager/BundleInfo"
       ],
       "@ohos.bundleManager.BundlePackInfo": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/bundleManager/BundlePackInfo"
+        "staticSdk/api/bundleManager/BundlePackInfo"
       ],
       "@ohos.bundleManager.BundleResourceInfo": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/bundleManager/BundleResourceInfo"
+        "staticSdk/api/bundleManager/BundleResourceInfo"
       ],
       "@ohos.bundleManager.DispatchInfo": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/bundleManager/DispatchInfo"
+        "staticSdk/api/bundleManager/DispatchInfo"
       ],
       "@ohos.bundleManager.ElementName": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/bundleManager/ElementName"
+        "staticSdk/api/bundleManager/ElementName"
       ],
       "@ohos.bundleManager.ExtensionAbilityInfo": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/bundleManager/ExtensionAbilityInfo"
+        "staticSdk/api/bundleManager/ExtensionAbilityInfo"
       ],
       "@ohos.bundleManager.HapModuleInfo": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/bundleManager/HapModuleInfo"
+        "staticSdk/api/bundleManager/HapModuleInfo"
       ],
       "@ohos.bundleManager.LauncherAbilityInfo": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/bundleManager/LauncherAbilityInfo"
+        "staticSdk/api/bundleManager/LauncherAbilityInfo"
       ],
       "@ohos.bundleManager.LauncherAbilityResourceInfo": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/bundleManager/LauncherAbilityResourceInfo"
+        "staticSdk/api/bundleManager/LauncherAbilityResourceInfo"
       ],
       "@ohos.bundleManager.Metadata": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/bundleManager/Metadata"
+        "staticSdk/api/bundleManager/Metadata"
       ],
       "@ohos.bundleManager.OverlayModuleInfo": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/bundleManager/OverlayModuleInfo"
+        "staticSdk/api/bundleManager/OverlayModuleInfo"
       ],
       "@ohos.bundleManager.PermissionDef": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/bundleManager/PermissionDef"
+        "staticSdk/api/bundleManager/PermissionDef"
       ],
       "@ohos.bundleManager.RecoverableApplicationInfo": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/bundleManager/RecoverableApplicationInfo"
+        "staticSdk/api/bundleManager/RecoverableApplicationInfo"
       ],
       "@ohos.bundleManager.RemoteAbilityInfo": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/bundleManager/RemoteAbilityInfo"
+        "staticSdk/api/bundleManager/RemoteAbilityInfo"
       ],
       "@ohos.bundleManager.SharedBundleInfo": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/bundleManager/SharedBundleInfo"
+        "staticSdk/api/bundleManager/SharedBundleInfo"
       ],
       "@ohos.bundleManager.ShortcutInfo": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/bundleManager/ShortcutInfo"
+        "staticSdk/api/bundleManager/ShortcutInfo"
       ],
       "@ohos.bundleManager.Skill": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/bundleManager/Skill"
+        "staticSdk/api/bundleManager/Skill"
       ],
       "@ohos.commonEvent.commonEventData": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/commonEvent/commonEventData"
+        "staticSdk/api/commonEvent/commonEventData"
       ],
       "@ohos.commonEvent.commonEventPublishData": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/commonEvent/commonEventPublishData"
+        "staticSdk/api/commonEvent/commonEventPublishData"
       ],
       "@ohos.commonEvent.commonEventSubscribeInfo": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/commonEvent/commonEventSubscribeInfo"
+        "staticSdk/api/commonEvent/commonEventSubscribeInfo"
       ],
       "@ohos.commonEvent.commonEventSubscriber": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/commonEvent/commonEventSubscriber"
+        "staticSdk/api/commonEvent/commonEventSubscriber"
       ],
       "@ohos.continuation.continuationExtraParams": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/continuation/continuationExtraParams"
+        "staticSdk/api/continuation/continuationExtraParams"
       ],
       "@ohos.continuation.continuationResult": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/continuation/continuationResult"
+        "staticSdk/api/continuation/continuationResult"
       ],
       "@ohos.data.rdb.resultSet": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/data/rdb/resultSet"
+        "staticSdk/api/data/rdb/resultSet"
       ],
       "@ohos.device-define.default.json": [
         ""
@@ -2551,247 +2551,247 @@
         ""
       ],
       "@ohos.global.rawFileDescriptor": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/global/rawFileDescriptor"
+        "staticSdk/api/global/rawFileDescriptor"
       ],
       "@ohos.global.resource": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/global/resource"
+        "staticSdk/api/global/resource"
       ],
       "@ohos.global.sendableResource": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/global/sendableResource"
+        "staticSdk/api/global/sendableResource"
       ],
       "@ohos.graphics3d.Scene": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/graphics3d/Scene"
+        "staticSdk/api/graphics3d/Scene"
       ],
       "@ohos.graphics3d.SceneNodes": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/graphics3d/SceneNodes"
+        "staticSdk/api/graphics3d/SceneNodes"
       ],
       "@ohos.graphics3d.ScenePostProcessSettings": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/graphics3d/ScenePostProcessSettings"
+        "staticSdk/api/graphics3d/ScenePostProcessSettings"
       ],
       "@ohos.graphics3d.SceneResources": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/graphics3d/SceneResources"
+        "staticSdk/api/graphics3d/SceneResources"
       ],
       "@ohos.graphics3d.SceneTypes": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/graphics3d/SceneTypes"
+        "staticSdk/api/graphics3d/SceneTypes"
       ],
       "@ohos.multimedia.ringtonePlayer": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/multimedia/ringtonePlayer"
+        "staticSdk/api/multimedia/ringtonePlayer"
       ],
       "@ohos.multimedia.soundPool": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/multimedia/soundPool"
+        "staticSdk/api/multimedia/soundPool"
       ],
       "@ohos.multimedia.systemTonePlayer": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/multimedia/systemTonePlayer"
+        "staticSdk/api/multimedia/systemTonePlayer"
       ],
       "@ohos.notification.NotificationCommonDef": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/notification/NotificationCommonDef"
+        "staticSdk/api/notification/NotificationCommonDef"
       ],
       "@ohos.notification.notificationActionButton": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/notification/notificationActionButton"
+        "staticSdk/api/notification/notificationActionButton"
       ],
       "@ohos.notification.notificationContent": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/notification/notificationContent"
+        "staticSdk/api/notification/notificationContent"
       ],
       "@ohos.notification.notificationFlags": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/notification/notificationFlags"
+        "staticSdk/api/notification/notificationFlags"
       ],
       "@ohos.notification.notificationRequest": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/notification/notificationRequest"
+        "staticSdk/api/notification/notificationRequest"
       ],
       "@ohos.notification.notificationSlot": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/notification/notificationSlot"
+        "staticSdk/api/notification/notificationSlot"
       ],
       "@ohos.notification.notificationSorting": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/notification/notificationSorting"
+        "staticSdk/api/notification/notificationSorting"
       ],
       "@ohos.notification.notificationSortingMap": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/notification/notificationSortingMap"
+        "staticSdk/api/notification/notificationSortingMap"
       ],
       "@ohos.notification.notificationSubscribeInfo": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/notification/notificationSubscribeInfo"
+        "staticSdk/api/notification/notificationSubscribeInfo"
       ],
       "@ohos.notification.notificationSubscriber": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/notification/notificationSubscriber"
+        "staticSdk/api/notification/notificationSubscriber"
       ],
       "@ohos.notification.notificationTemplate": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/notification/notificationTemplate"
+        "staticSdk/api/notification/notificationTemplate"
       ],
       "@ohos.notification.notificationUserInput": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/notification/notificationUserInput"
+        "staticSdk/api/notification/notificationUserInput"
       ],
       "@ohos.permissions": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/permissions"
+        "staticSdk/api/permissions"
       ],
       "@ohos.security.PermissionRequestResult": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/security/PermissionRequestResult"
+        "staticSdk/api/security/PermissionRequestResult"
       ],
       "@ohos.tag.nfctech": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/tag/nfctech"
+        "staticSdk/api/tag/nfctech"
       ],
       "@ohos.tag.tagSession": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/tag/tagSession"
+        "staticSdk/api/tag/tagSession"
       ],
       "@ohos.wantAgent.triggerInfo": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/wantAgent/triggerInfo"
+        "staticSdk/api/wantAgent/triggerInfo"
       ],
       "@ohos.wantAgent.wantAgentInfo": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/api/wantAgent/wantAgentInfo"
+        "staticSdk/api/wantAgent/wantAgentInfo"
       ],
       "@ohos.@arkts.collections": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/arkts/@arkts.collections"
+        "staticSdk/arkts/@arkts.collections"
       ],
       "@ohos.@arkts.lang": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/arkts/@arkts.lang"
+        "staticSdk/arkts/@arkts.lang"
       ],
       "@ohos.@arkts.math.Decimal": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/arkts/@arkts.math.Decimal"
+        "staticSdk/arkts/@arkts.math.Decimal"
       ],
       "@ohos.@arkts.utils": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/arkts/@arkts.utils"
+        "staticSdk/arkts/@arkts.utils"
       ],
       "@ohos.@kit.AVSessionKit": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/kits/@kit.AVSessionKit"
+        "staticSdk/kits/@kit.AVSessionKit"
       ],
       "@ohos.@kit.AbilityKit": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/kits/@kit.AbilityKit"
+        "staticSdk/kits/@kit.AbilityKit"
       ],
       "@ohos.@kit.AccessibilityKit": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/kits/@kit.AccessibilityKit"
+        "staticSdk/kits/@kit.AccessibilityKit"
       ],
       "@ohos.@kit.AdsKit": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/kits/@kit.AdsKit"
+        "staticSdk/kits/@kit.AdsKit"
       ],
       "@ohos.@kit.ArkData": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/kits/@kit.ArkData"
+        "staticSdk/kits/@kit.ArkData"
       ],
       "@ohos.@kit.ArkGraphics2D": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/kits/@kit.ArkGraphics2D"
+        "staticSdk/kits/@kit.ArkGraphics2D"
       ],
       "@ohos.@kit.ArkGraphics3D": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/kits/@kit.ArkGraphics3D"
+        "staticSdk/kits/@kit.ArkGraphics3D"
       ],
       "@ohos.@kit.ArkTS": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/kits/@kit.ArkTS"
+        "staticSdk/kits/@kit.ArkTS"
       ],
       "@ohos.@kit.ArkUI": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/kits/@kit.ArkUI"
+        "staticSdk/kits/@kit.ArkUI"
       ],
       "@ohos.@kit.ArkWeb": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/kits/@kit.ArkWeb"
+        "staticSdk/kits/@kit.ArkWeb"
       ],
       "@ohos.@kit.AssetStoreKit": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/kits/@kit.AssetStoreKit"
+        "staticSdk/kits/@kit.AssetStoreKit"
       ],
       "@ohos.@kit.AudioKit": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/kits/@kit.AudioKit"
+        "staticSdk/kits/@kit.AudioKit"
       ],
       "@ohos.@kit.BackgroundTasksKit": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/kits/@kit.BackgroundTasksKit"
+        "staticSdk/kits/@kit.BackgroundTasksKit"
       ],
       "@ohos.@kit.BasicServicesKit": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/kits/@kit.BasicServicesKit"
+        "staticSdk/kits/@kit.BasicServicesKit"
       ],
       "@ohos.@kit.CalendarKit": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/kits/@kit.CalendarKit"
+        "staticSdk/kits/@kit.CalendarKit"
       ],
       "@ohos.@kit.CameraKit": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/kits/@kit.CameraKit"
+        "staticSdk/kits/@kit.CameraKit"
       ],
       "@ohos.@kit.ConnectivityKit": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/kits/@kit.ConnectivityKit"
+        "staticSdk/kits/@kit.ConnectivityKit"
       ],
       "@ohos.@kit.ContactsKit": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/kits/@kit.ContactsKit"
+        "staticSdk/kits/@kit.ContactsKit"
       ],
       "@ohos.@kit.CoreFileKit": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/kits/@kit.CoreFileKit"
+        "staticSdk/kits/@kit.CoreFileKit"
       ],
       "@ohos.@kit.CryptoArchitectureKit": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/kits/@kit.CryptoArchitectureKit"
+        "staticSdk/kits/@kit.CryptoArchitectureKit"
       ],
       "@ohos.@kit.DataLossPreventionKit": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/kits/@kit.DataLossPreventionKit"
+        "staticSdk/kits/@kit.DataLossPreventionKit"
       ],
       "@ohos.@kit.DataProtectionKit": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/kits/@kit.DataProtectionKit"
+        "staticSdk/kits/@kit.DataProtectionKit"
       ],
       "@ohos.@kit.DeviceCertificateKit": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/kits/@kit.DeviceCertificateKit"
+        "staticSdk/kits/@kit.DeviceCertificateKit"
       ],
       "@ohos.@kit.DistributedServiceKit": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/kits/@kit.DistributedServiceKit"
+        "staticSdk/kits/@kit.DistributedServiceKit"
       ],
       "@ohos.@kit.DriverDevelopmentKit": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/kits/@kit.DriverDevelopmentKit"
+        "staticSdk/kits/@kit.DriverDevelopmentKit"
       ],
       "@ohos.@kit.DrmKit": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/kits/@kit.DrmKit"
+        "staticSdk/kits/@kit.DrmKit"
       ],
       "@ohos.@kit.FormKit": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/kits/@kit.FormKit"
+        "staticSdk/kits/@kit.FormKit"
       ],
       "@ohos.@kit.IMEKit": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/kits/@kit.IMEKit"
+        "staticSdk/kits/@kit.IMEKit"
       ],
       "@ohos.@kit.IPCKit": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/kits/@kit.IPCKit"
+        "staticSdk/kits/@kit.IPCKit"
       ],
       "@ohos.@kit.ImageKit": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/kits/@kit.ImageKit"
+        "staticSdk/kits/@kit.ImageKit"
       ],
       "@ohos.@kit.InputKit": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/kits/@kit.InputKit"
+        "staticSdk/kits/@kit.InputKit"
       ],
       "@ohos.@kit.LocalizationKit": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/kits/@kit.LocalizationKit"
+        "staticSdk/kits/@kit.LocalizationKit"
       ],
       "@ohos.@kit.LocationKit": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/kits/@kit.LocationKit"
+        "staticSdk/kits/@kit.LocationKit"
       ],
       "@ohos.@kit.MDMKit": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/kits/@kit.MDMKit"
+        "staticSdk/kits/@kit.MDMKit"
       ],
       "@ohos.@kit.MediaKit": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/kits/@kit.MediaKit"
+        "staticSdk/kits/@kit.MediaKit"
       ],
       "@ohos.@kit.MediaLibraryKit": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/kits/@kit.MediaLibraryKit"
+        "staticSdk/kits/@kit.MediaLibraryKit"
       ],
       "@ohos.@kit.MindSporeLiteKit": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/kits/@kit.MindSporeLiteKit"
+        "staticSdk/kits/@kit.MindSporeLiteKit"
       ],
       "@ohos.@kit.MultimodalAwarenessKit": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/kits/@kit.MultimodalAwarenessKit"
+        "staticSdk/kits/@kit.MultimodalAwarenessKit"
       ],
       "@ohos.@kit.NetworkKit": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/kits/@kit.NetworkKit"
+        "staticSdk/kits/@kit.NetworkKit"
       ],
       "@ohos.@kit.NotificationKit": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/kits/@kit.NotificationKit"
+        "staticSdk/kits/@kit.NotificationKit"
       ],
       "@ohos.@kit.PerformanceAnalysisKit": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/kits/@kit.PerformanceAnalysisKit"
+        "staticSdk/kits/@kit.PerformanceAnalysisKit"
       ],
       "@ohos.@kit.SecurityGuardKit": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/kits/@kit.SecurityGuardKit"
+        "staticSdk/kits/@kit.SecurityGuardKit"
       ],
       "@ohos.@kit.SensorServiceKit": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/kits/@kit.SensorServiceKit"
+        "staticSdk/kits/@kit.SensorServiceKit"
       ],
       "@ohos.@kit.TelephonyKit": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/kits/@kit.TelephonyKit"
+        "staticSdk/kits/@kit.TelephonyKit"
       ],
       "@ohos.@kit.TestKit": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/kits/@kit.TestKit"
+        "staticSdk/kits/@kit.TestKit"
       ],
       "@ohos.@kit.UniversalKeystoreKit": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/kits/@kit.UniversalKeystoreKit"
+        "staticSdk/kits/@kit.UniversalKeystoreKit"
       ],
       "@ohos.@kit.UserAuthenticationKit": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/kits/@kit.UserAuthenticationKit"
+        "staticSdk/kits/@kit.UserAuthenticationKit"
       ],
       "@ohos.@kit.network": [
-        "workspace/out/sdk/ohos-sdk/linux/ets/static/kits/@kit.network"
+        "staticSdk/kits/@kit.network"
       ]
     },
     "entry": "",

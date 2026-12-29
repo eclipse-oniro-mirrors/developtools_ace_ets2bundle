@@ -15,21 +15,12 @@
 
 const fs = require('fs');
 const path = require('path');
+const { parseSdkConfig } = require('./sdk_config');
 
 function changePathToAbsPath(p) {
   return path.resolve(p);
 }
 
-function replaceWorkspace(p, workspace) {
-  return p.replace(/workspace/g, workspace);
-}
-
-// 获取当前目录
-const currentDirectory = process.cwd();
-let workspace = currentDirectory;
-for (let i = 0; i < 4; i++) {
-  workspace = path.dirname(workspace);
-}
 // JSON 文件路径
 const jsonFilePath = path.join(__dirname, 'demo/localtest/build_config_template.json');
 const outJsonFilePath = path.join(__dirname, 'demo/localtest/build_config.json');
@@ -37,23 +28,7 @@ const outJsonFilePath = path.join(__dirname, 'demo/localtest/build_config.json')
 try {
   // 读取 JSON 文件内容
   const data = fs.readFileSync(jsonFilePath, 'utf8');
-  const jsonData = JSON.parse(data);
-  console.log(jsonData)
-  // 处理 baseUrl 字段
-  if (jsonData.buildSdkPath) {
-    jsonData.buildSdkPath = replaceWorkspace(jsonData.buildSdkPath, workspace);
-  }
-
-  // 处理 plugins 字段
-  if (jsonData.plugins.ui_syntax_plugin) {
-    jsonData.plugins.ui_syntax_plugin = replaceWorkspace(jsonData.plugins.ui_syntax_plugin, workspace);
-  }
-  if (jsonData.plugins.ui_plugin) {
-    jsonData.plugins.ui_plugin = replaceWorkspace(jsonData.plugins.ui_plugin, workspace);
-  }
-  if (jsonData.plugins.memo_plugin) {
-    jsonData.plugins.memo_plugin = replaceWorkspace(jsonData.plugins.memo_plugin, workspace);
-  }
+  const jsonData = parseSdkConfig(data);
 
   // compileFiles
   if (jsonData.compileFiles) {
@@ -100,29 +75,9 @@ try {
     jsonData.buildLoaderJson = changePathToAbsPath(jsonData.buildLoaderJson);
   }
 
-  // externalApiPaths
-  if (jsonData.externalApiPaths) {
-    jsonData.externalApiPaths = jsonData.externalApiPaths.map((p) => replaceWorkspace(p, workspace));
-  }
-
-  // externalApiPaths
+  // codeRootPath
   if (jsonData.codeRootPath) {
     jsonData.codeRootPath = changePathToAbsPath(jsonData.codeRootPath);
-  }
-
-  // abcLinkerPath
-  if (jsonData.pandaSdkPath) {
-    jsonData.pandaSdkPath = replaceWorkspace(jsonData.pandaSdkPath, workspace);
-  }
-
-  // abcLinkerPath
-  if (jsonData.abcLinkerPath) {
-    jsonData.abcLinkerPath = replaceWorkspace(jsonData.abcLinkerPath, workspace);
-  }
-
-  // dependencyAnalyzerPath
-  if (jsonData.dependencyAnalyzerPath) {
-    jsonData.dependencyAnalyzerPath = replaceWorkspace(jsonData.dependencyAnalyzerPath, workspace);
   }
 
   // 将修改后的内容写回 JSON 文件

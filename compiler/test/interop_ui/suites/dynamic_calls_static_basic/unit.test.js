@@ -257,6 +257,80 @@ const cases = [
         /zero cases/);
       t.throws(() => parseArgs(['--unknown']), /Unknown argument/);
     }),
+  unitCase('sibling-ets-and-ats-toolchains',
+    'The loader and compiler prefer the split SDK and fall back to complete legacy directories', t => {
+      const sdkHome = path.join(t.workspace, 'sdk');
+      const sdkRoot = path.join(sdkHome, 'default', 'openharmony');
+      const javaHome = path.join(t.workspace, 'jdk');
+      const ext = process.platform === 'win32' ? '.exe' : '';
+      const staticTools = path.join(sdkRoot, 'ats', 'build-tools');
+      const dynamicPlugin = path.join(sdkRoot, 'ets', 'build-tools', 'ets-loader', 'compile_plugin.js');
+      const manager = path.join(path.dirname(dynamicPlugin), 'lib/fast_build/ark_compiler/interop/interop_manager.js');
+      const staticFiles = [
+        path.join(staticTools, 'ets2panda', 'bin', 'ark_disasm' + ext),
+        path.join(staticTools, 'ets2panda', 'bin', 'es2panda' + ext)
+      ];
+      for (const plugin of ['ui-plugins', 'ui-syntax-plugins', 'interop-plugins']) {
+        staticFiles.push(path.join(staticTools, 'ui-plugins', 'lib', plugin, 'index.js'));
+      }
+      function createFile(file) {
+        fs.mkdirSync(path.dirname(file), { recursive: true });
+        fs.writeFileSync(file, '');
+      }
+      createFile(dynamicPlugin);
+      createFile(path.join(javaHome, 'bin', 'java' + ext));
+      createFile(path.join(sdkRoot, 'toolchains', 'ark_disasm' + ext));
+      staticFiles.forEach(createFile);
+      const env = {
+        INTEROP_UI_SDK_HOME: sdkHome,
+        INTEROP_UI_JAVA_HOME: javaHome,
+        INTEROP_UI_HVIGOR: process.execPath,
+        INTEROP_UI_OHPM: process.execPath
+      };
+      // A dynamic-only SDK also ships compile_plugin.js.
+      const missingManager = t.throws(() => resolveToolchain(env), /Missing required compile tools/);
+      t.ok(missingManager.details.missing.some(item => item.path === manager));
+      createFile(manager);
+      const tools = resolveToolchain(env);
+      t.equal(tools.dynamicCompilePlugin, dynamicPlugin);
+      t.equal(tools.es2panda, path.join(staticTools, 'ets2panda', 'bin', 'es2panda' + ext));
+      t.equal(tools['ui-pluginsEntry'], path.join(staticTools, 'ui-plugins', 'lib', 'ui-plugins', 'index.js'));
+
+      const legacyStatic = path.join(sdkRoot, 'ets', 'static', 'build-tools');
+      const legacyDynamic = path.join(sdkRoot, 'ets', 'dynamic', 'build-tools');
+      fs.mkdirSync(path.dirname(legacyStatic), { recursive: true });
+      fs.mkdirSync(path.dirname(legacyDynamic), { recursive: true });
+      fs.renameSync(staticTools, legacyStatic);
+      fs.renameSync(path.join(sdkRoot, 'ets', 'build-tools'), legacyDynamic);
+      const legacy = resolveToolchain(env);
+      t.equal(legacy.dynamicCompilePlugin, path.join(legacyDynamic, 'ets-loader', 'compile_plugin.js'));
+      t.equal(legacy.es2panda, path.join(legacyStatic, 'ets2panda', 'bin', 'es2panda' + ext));
+
+      createFile(dynamicPlugin);
+      t.equal(resolveToolchain(env).dynamicCompilePlugin, legacy.dynamicCompilePlugin);
+
+      // A manager without compile_plugin.js is also an incomplete loader.
+      fs.unlinkSync(dynamicPlugin);
+      createFile(manager);
+      const fallback = resolveToolchain(env);
+      t.equal(fallback.dynamicCompilePlugin, legacy.dynamicCompilePlugin);
+      t.equal(fallback.dynamicInteropManager, legacy.dynamicInteropManager);
+
+      fs.mkdirSync(staticTools);
+      t.equal(resolveToolchain(env).es2panda, legacy.es2panda);
+      staticFiles.forEach(createFile);
+      fs.unlinkSync(tools['interop-pluginsEntry']);
+      const partial = resolveToolchain(env);
+      t.equal(partial.es2panda, legacy.es2panda);
+      t.equal(partial['interop-pluginsEntry'], legacy['interop-pluginsEntry']);
+
+      // Complementary partial installations must not be combined.
+      fs.unlinkSync(legacy.es2panda);
+      fs.unlinkSync(legacy.dynamicInteropManager);
+      const error = t.throws(() => resolveToolchain(env), /Missing required compile tools/);
+      t.ok(error.details.missing.some(item => item.path === tools['interop-pluginsEntry']));
+      t.ok(error.details.missing.some(item => item.path === dynamicPlugin));
+    }),
   unitCase('missing-compile-tools-are-explicit',
     'Compile preflight identifies missing SDK, Hvigor, Java and ohpm rather than skipping', t => {
       const error = t.throws(() => resolveToolchain({}), /Missing required compile tools/);

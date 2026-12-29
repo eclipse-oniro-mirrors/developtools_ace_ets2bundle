@@ -11,11 +11,11 @@
     "compile:plugins": "./node_modules/.bin/babel . --out-dir lib --extensions .ts",
     "compile:clean": "rm -rf lib",
     "clean:test": "rm -rf dist && rm -rf coverage",
-    "prepare:test": "cp -rf $INIT_CWD/../../../out/sdk/ohos-sdk/linux/ets/static/build-tools/libarkts/build/native/ ../ets1.2/libarkts/build/",
-    "test": "npm run clean:test && npm run prepare:test && LD_LIBRARY_PATH=$INIT_CWD/../../../out/sdk/ohos-sdk/linux/ets/static/build-tools/ets2panda/lib jest --coverage --logHeapUsage --config ./jest-test.config.js --maxWorkers=50% --silent",
-    "test:ci": "LD_LIBRARY_PATH=$INIT_CWD/../../../prebuilts/ohos-sdk/linux/*/ets/static/build-tools/ets2panda/lib jest --config ./jest-test.ci.config.js --maxWorkers=80% --silent",
-    "test:gdb": "LD_LIBRARY_PATH=$INIT_CWD/../../../out/sdk/ohos-sdk/linux/ets/static/build-tools/ets2panda/lib gdb --args node ./node_modules/.bin/jest --config ./jest-test.config.js",
-    "compile": "npm run compile:clean && npm run compile:plugins && cp -rf ./lib $INIT_CWD/../../../../out/sdk/ohos-sdk/linux/ets/static/build-tools/ui-plugins/"
+    "prepare:test": "tools=$(node test/sdk_config.js) && cp -rf \"$tools/libarkts/build/native/\" ../ets1.2/libarkts/build/",
+    "test": "tools=$(node test/sdk_config.js) && npm run clean:test && npm run prepare:test && LD_LIBRARY_PATH=\"$tools/ets2panda/lib\" jest --coverage --logHeapUsage --config ./jest-test.config.js --maxWorkers=50% --silent",
+    "test:ci": "LD_LIBRARY_PATH=$(node -p \"require('./jest-test.ci.config.js').globals.PANDA_SDK_PATH\")/lib jest --config ./jest-test.ci.config.js --maxWorkers=80% --silent",
+    "test:gdb": "tools=$(node test/sdk_config.js) && LD_LIBRARY_PATH=\"$tools/ets2panda/lib\" gdb --args node ./node_modules/.bin/jest --config ./jest-test.config.js",
+    "compile": "tools=$(node test/sdk_config.js) && npm run compile:clean && npm run compile:plugins && cp -rf ./lib \"$tools/ui-plugins/\""
   },
   "devDependencies": {
     "@babel/cli": "7.20.7",

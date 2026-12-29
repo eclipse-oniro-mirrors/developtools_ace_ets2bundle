@@ -16,6 +16,12 @@
 const { spawnSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
+const {
+  getCompilePluginPath,
+  getDynamicSdkDirectory,
+  getInteropManagerPath,
+  getStaticSdkDirectory
+} = require('../../../../../test/sdk_paths');
 const { TestFailure, writeJson } = require('./harness');
 const DEFAULT_TIMEOUT_MS = 300000;
 const MAX_OUTPUT_BYTES = 128 * 1024 * 1024;
@@ -51,6 +57,17 @@ function requireDirectory(map, key, directory, variable) {
 function resolveSdkHome(env) {
   return env.INTEROP_UI_SDK || env.INTEROP_UI_SDK_HOME || env.DEVECO_SDK_HOME || '';
 }
+// Use the same file list for whole-toolchain selection and missing-file diagnostics.
+const staticTools = {
+  staticDisassembler: path.join('build-tools/ets2panda/bin', executableName('ark_disasm')),
+  es2panda: path.join('build-tools/ets2panda/bin', executableName('es2panda'))
+};
+for (const plugin of ['ui-plugins', 'ui-syntax-plugins', 'interop-plugins']) {
+  staticTools[`${plugin}Entry`] = path.join('build-tools/ui-plugins/lib', plugin, 'index.js');
+}
+function hasStaticTools(root) {
+  return Object.values(staticTools).every(file => isFile(path.join(root, file)));
+}
 function resolveToolchain(env = process.env) {
   const sdkHome = resolveSdkHome(env);
   const javaHome = env.INTEROP_UI_JAVA_HOME || env.JAVA_HOME || '';
@@ -58,9 +75,8 @@ function resolveToolchain(env = process.env) {
   const hvigor = env.INTEROP_UI_HVIGOR || '';
   const ohpm = env.INTEROP_UI_OHPM || '';
   const openHarmony = sdkHome ? path.join(sdkHome, 'default/openharmony') : '';
-  const staticRoot = openHarmony ? path.join(openHarmony, 'ets/static') : '';
-  const dynamicRoot = openHarmony ? path.join(openHarmony, 'ets/dynamic') : '';
-  const staticBin = staticRoot ? path.join(staticRoot, 'build-tools/ets2panda/bin') : '';
+  const staticRoot = openHarmony ? getStaticSdkDirectory(openHarmony, hasStaticTools) : '';
+  const dynamicRoot = openHarmony ? getDynamicSdkDirectory(openHarmony) : '';
   const dynamicTools = openHarmony ? path.join(openHarmony, 'toolchains') : '';
   const result = {
     sdkHome,
@@ -80,20 +96,15 @@ function resolveToolchain(env = process.env) {
   requireFile(result, 'ohpm', ohpm, 'INTEROP_UI_OHPM');
   requireFile(result, 'java',
     javaHome ? path.join(javaHome, 'bin', executableName('java')) : '', 'INTEROP_UI_JAVA_HOME');
-  requireFile(result, 'staticDisassembler',
-    staticBin ? path.join(staticBin, executableName('ark_disasm')) : '', 'INTEROP_UI_SDK_HOME');
+  for (const [key, file] of Object.entries(staticTools)) {
+    requireFile(result, key, staticRoot ? path.join(staticRoot, file) : '', 'INTEROP_UI_SDK_HOME');
+  }
   requireFile(result, 'dynamicDisassembler',
     dynamicTools ? path.join(dynamicTools, executableName('ark_disasm')) : '', 'INTEROP_UI_SDK_HOME');
-  requireFile(result, 'es2panda',
-    staticBin ? path.join(staticBin, executableName('es2panda')) : '', 'INTEROP_UI_SDK_HOME');
   requireFile(result, 'dynamicCompilePlugin',
-    dynamicRoot ? path.join(dynamicRoot, 'build-tools/ets-loader/compile_plugin.js') : '',
-    'INTEROP_UI_SDK_HOME');
-  const pluginRoot = staticRoot ? path.join(staticRoot, 'build-tools/ui-plugins/lib') : '';
-  for (const plugin of ['ui-plugins', 'ui-syntax-plugins', 'interop-plugins']) {
-    requireFile(result, `${plugin}Entry`,
-      pluginRoot ? path.join(pluginRoot, plugin, 'index.js') : '', 'INTEROP_UI_SDK_HOME');
-  }
+    dynamicRoot ? getCompilePluginPath(dynamicRoot) : '', 'INTEROP_UI_SDK_HOME');
+  requireFile(result, 'dynamicInteropManager',
+    dynamicRoot ? getInteropManagerPath(dynamicRoot) : '', 'INTEROP_UI_SDK_HOME');
   if (!Number.isFinite(result.timeoutMs) || result.timeoutMs <= 0) {
     result.missing.push({
       key: 'timeoutMs',
