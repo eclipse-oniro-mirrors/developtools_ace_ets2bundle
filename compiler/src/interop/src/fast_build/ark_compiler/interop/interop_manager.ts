@@ -548,17 +548,19 @@ export class FileManager {
   }
 
   private static getHybridModuleLanguageVersion(path: string, moduleInfo: ArkTSEvolutionModule): string | undefined {
+    // Interop declarations of arkts-dyn source should end with .d.ats
     const isDynamic =
       moduleInfo.dynamicFiles.includes(path) ||
-      (moduleInfo.declgenV2OutPath && isSubPathOf(path, moduleInfo.declgenV2OutPath));
+      (moduleInfo.declgenV2OutPath && isSubPathOf(path, moduleInfo.declgenV2OutPath) && path.endsWith(EXTNAME_D_ATS));
 
     if (isDynamic) {
       return ARKTS_1_1;
     }
 
+    // Interop declarations of arkts-sta source should end with .d.ets
     const isStatic =
       moduleInfo.staticFiles.includes(path) ||
-      (moduleInfo.declgenV1OutPath && isSubPathOf(path, moduleInfo.declgenV1OutPath));
+      (moduleInfo.declgenV1OutPath && isSubPathOf(path, moduleInfo.declgenV1OutPath) && path.endsWith(EXTNAME_D_ETS));
 
     return isStatic ? ARKTS_1_2 : undefined;
   }
