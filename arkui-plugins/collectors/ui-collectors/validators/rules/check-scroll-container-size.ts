@@ -15,7 +15,7 @@
 
 import * as arkts from '@koalaui/libarkts';
 import { getPerfName, performanceLog } from '../../../../common/debug';
-import { LogType } from '../../../../common/predefines';
+import { ARKUI_COMPONENT_COMMON_SOURCE_NAME, LogType } from '../../../../common/predefines';
 import { ChainingCallDataSource } from '../../chaining-call-data-source';
 import { CallInfo } from '../../records';
 import { findRootCallee } from '../../utils';
@@ -75,7 +75,7 @@ function collectAttributes(chain: ChainingCallDataSource): Attributes {
         const call = chain.chainingCalls[i];
         const info = chain.chainingCallInfos[i];
         if (info.hasReceiver) {
-            collectReceiverAttributes(call, attrs);
+            collectReceiverAttributes(call, info, attrs);
         } else if (info.callName) {
             attrs.set(info.callName, call);
         }
@@ -83,29 +83,57 @@ function collectAttributes(chain: ChainingCallDataSource): Attributes {
     return attrs;
 }
 
-function collectReceiverAttributes(call: arkts.CallExpression, attrs: Attributes): void {
-    const callee = findRootCallee(call.callee);
+function unwrapAssertions(expr: arkts.Expression | undefined): arkts.Expression | undefined {
+    while (arkts.isTSAsExpression(expr)) {
+        expr = expr.expr;
+    }
+    return expr;
+}
+
+function resolveFunction(expr: arkts.Expression | undefined): arkts.ScriptFunction | undefined {
+    if (arkts.isArrowFunctionExpression(expr)) {
+        return expr.function;
+    }
+    const callee = findRootCallee(expr);
     const decl = callee && arkts.getPeerIdentifierDecl(callee.peer);
-    if (!decl || !arkts.isMethodDefinition(decl)) {
+    return arkts.isMethodDefinition(decl) ? decl.function : undefined;
+}
+
+function collectReceiverAttributes(call: arkts.CallExpression, info: CallInfo, attrs: Attributes): void {
+    const isApplyStyles = info.moduleName === ARKUI_COMPONENT_COMMON_SOURCE_NAME && info.declName === 'applyStyles';
+    // In the checked AST, applyStyles receives the component first and the style callback second.
+    const fn = resolveFunction(isApplyStyles ? unwrapAssertions(call.arguments[1]) : call.callee);
+    const body = fn?.body;
+    if (!fn || !arkts.isBlockStatement(body)) {
         return;
     }
-    const body = decl.function.body;
-    if (!body || !arkts.isBlockStatement(body)) {
+    const parameter = isApplyStyles ? fn.params[0] : undefined;
+    if (isApplyStyles && !arkts.isETSParameterExpression(parameter)) {
         return;
     }
-    // Only unconditional statements on this receiver contribute attributes.
-    // Do not descend into callbacks, branches or other extension functions.
+    // Only collect unconditional calls on the receiver or the style callback's parameter.
     for (const statement of body.statements) {
         if (arkts.isExpressionStatement(statement)) {
-            collectThisChain(statement.expression, attrs);
+            collectAttributeChain(statement.expression, attrs, parameter);
         } else if (arkts.isReturnStatement(statement)) {
-            collectThisChain(statement.argument, attrs);
+            collectAttributeChain(statement.argument, attrs, parameter);
             break;
         }
     }
 }
 
-function collectThisChain(expr: arkts.AstNode | undefined, attrs: Attributes): void {
+function isAttributeTarget(node: arkts.AstNode | undefined, parameter: arkts.Expression | undefined): boolean {
+    if (parameter) {
+        return arkts.isIdentifier(node) && arkts.getPeerIdentifierDecl(node.peer)?.peer === parameter.peer;
+    }
+    return arkts.isThisExpression(node) || (arkts.isIdentifier(node) && node.isReceiver);
+}
+
+function collectAttributeChain(
+    expr: arkts.AstNode | undefined,
+    attrs: Attributes,
+    parameter: arkts.Expression | undefined
+): void {
     const calls: [string, arkts.CallExpression][] = [];
     let current = expr;
     while (current && arkts.isCallExpression(current)) {
@@ -116,7 +144,7 @@ function collectThisChain(expr: arkts.AstNode | undefined, attrs: Attributes): v
         calls.push([member.property.name, current]);
         current = member.object;
     }
-    if (!current || (!arkts.isThisExpression(current) && !(arkts.isIdentifier(current) && current.isReceiver))) {
+    if (!isAttributeTarget(current, parameter)) {
         return;
     }
     for (const [name, call] of calls.reverse()) {
@@ -126,12 +154,12 @@ function collectThisChain(expr: arkts.AstNode | undefined, attrs: Attributes): v
 
 function resolveDirection(name: string, attrs: Attributes): Direction {
     const isList = name === 'List';
-    const arg = attrs.get(isList ? 'listDirection' : 'layoutDirection')?.arguments[0];
+    const arg = unwrapAssertions(attrs.get(isList ? 'listDirection' : 'layoutDirection')?.arguments[0]);
     if (!arg) {
         return Direction.Vertical;
     }
     if (arkts.isNumberLiteral(arg)) {
-        const value = Number(arg.value);
+        const value = arg.value();
         const horizontal = isList ? value === 1 : value === 0 || value === 2;
         return horizontal ? Direction.Horizontal : Direction.Vertical;
     }
@@ -157,7 +185,7 @@ function resolveDirection(name: string, attrs: Attributes): Direction {
 }
 
 function hasLiteralKey(call: arkts.CallExpression | undefined, key: string): boolean {
-    const arg = call?.arguments[0];
+    const arg = unwrapAssertions(call?.arguments[0]);
     return !!arg && arkts.isObjectExpression(arg) && !!arg.properties && arg.properties.some((prop) =>
         arkts.isProperty(prop) && !!prop.key && arkts.isIdentifier(prop.key) && prop.key.name === key
     );

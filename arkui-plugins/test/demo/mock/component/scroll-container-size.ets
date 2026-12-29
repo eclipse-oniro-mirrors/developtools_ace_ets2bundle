@@ -14,8 +14,8 @@
  */
 
 import {
-    Axis, Builder, Column, Component, ComponentV2, FlexDirection, Grid, GridDirection, List, ListAttribute,
-    ListItem, Row, SizeOptions, WaterFlow
+    applyStyles, Axis, Builder, Column, CommonMethod, Component, ComponentV2, ConstraintSizeOptions,
+    FlexDirection, Grid, GridDirection, List, ListAttribute, ListItem, Row, SizeOptions, WaterFlow
 } from '@ohos.arkui.component';
 import { Memo } from '@ohos.arkui.stateManagement';
 
@@ -48,9 +48,22 @@ function scrollBuilder() {
 
 @Component
 struct ScrollCases {
-    direction: Axis = Axis.Horizontal;
+    scrollAxis: Axis = Axis.Horizontal;
     options: SizeOptions = { height: 120 };
     other: number = Other.List();
+
+    commonStyle(instance: CommonMethod) {
+        instance.width(100)
+        instance.height(200)
+    }
+
+    partialStyle(instance: CommonMethod) {
+        instance.width(100)
+        this.height(200)
+        if (this.scrollAxis === Axis.Vertical) {
+            instance.height(200)
+        }
+    }
 
     build() {
         Column() {
@@ -85,6 +98,10 @@ struct ScrollCases {
             List().constraintSize({ minHeight: 100 }) // warn
             List().listDirection(Axis.Horizontal).constraintSize({ maxWidth: 100 })
             List().listDirection(Axis.Horizontal).constraintSize({ minWidth: 100 }) // warn
+            List().size({ height: 100 } as SizeOptions)
+            List().size({ width: 100 } as SizeOptions) // warn
+            Grid().constraintSize({ maxHeight: 100 } as ConstraintSizeOptions)
+            Grid().constraintSize({ minHeight: 100 } as ConstraintSizeOptions) // warn
 
             // 5. Weight and aspect ratio.
             List().layoutWeight(1)
@@ -93,10 +110,10 @@ struct ScrollCases {
             WaterFlow().layoutDirection(FlexDirection.Row).height(100).aspectRatio(2)
 
             // 6. Non-literal direction.
-            List().listDirection(this.direction).height(100) // warn
-            List().listDirection(this.direction).width(100) // warn
-            List().listDirection(this.direction).width(100).height(100)
-            List().listDirection(this.direction).width(100).aspectRatio(2)
+            List().listDirection(this.scrollAxis).height(100) // warn
+            List().listDirection(this.scrollAxis).width(100) // warn
+            List().listDirection(this.scrollAxis).width(100).height(100)
+            List().listDirection(this.scrollAxis).width(100).aspectRatio(2)
 
             // 7. Only the final value of each attribute counts.
             List().listDirection(Axis.Vertical).height(100).listDirection(Axis.Horizontal) // warn
@@ -117,11 +134,28 @@ struct ScrollCases {
                 }
             }.height(120)
             scrollBuilder()
+
+            // 10. Numeric directions.
+            List().listDirection(1 as Axis).width(100)
+            List().listDirection(1 as Axis).height(100) // warn
+            List().listDirection(0 as Axis).height(100)
+            Grid().layoutDirection(0 as GridDirection).width(100)
+            Grid().layoutDirection(1 as GridDirection).width(100) // warn
+            WaterFlow().layoutDirection(2 as FlexDirection).width(100)
+            WaterFlow().layoutDirection(2 as FlexDirection).height(100) // warn
+
+            // 11. Only styles applied to the callback parameter count.
+            List() {}.applyStyles(this.commonStyle)
+            Grid().applyStyles(this.commonStyle)
+            WaterFlow().applyStyles(this.commonStyle)
+            List().applyStyles(this.partialStyle) // warn
+            List().listDirection(Axis.Horizontal).applyStyles(this.partialStyle)
+            List().applyStyles((item: CommonMethod) => { item.width(100).height(200) })
         }
     }
 }
 
-// 10. V2, unrelated components and multiple attributes on one invalid component.
+// 12. V2, unrelated components and multiple attributes on one invalid component.
 @ComponentV2
 struct ScrollCasesV2 {
     build() {
