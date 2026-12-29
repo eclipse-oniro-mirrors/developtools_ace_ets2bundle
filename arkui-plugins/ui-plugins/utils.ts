@@ -17,6 +17,7 @@ import * as path from 'path';
 import * as arkts from '@koalaui/libarkts';
 import { matchPrefix, removeRelativePathSuffix } from '../common/arkts-utils';
 import {
+    ARKTS_DECLARATION_EXTENSIONS,
     ARKUI_IMPORT_PREFIX_NAMES,
     CUSTOM_DIALOG_CONTROLLER_SOURCE_NAME,
     CustomComponentNames,
@@ -578,7 +579,7 @@ export function findLocalSourceNameToImport(
     }
     if (isDeclForDynamicStaticInterop) {
         const declOriPath = getDeclOriPath(declRelativePath);
-        return !!declOriPath ? removeRelativePathSuffix(declOriPath) : undefined;
+        return !!declOriPath ? removeRelativePathSuffix(declOriPath, ARKTS_DECLARATION_EXTENSIONS) : undefined;
     }
     if (!!declModuleName && matchPrefix(ARKUI_IMPORT_PREFIX_NAMES, declModuleName)) {
         return declModuleName;

@@ -15,8 +15,16 @@
 
 import * as arkts from '@koalaui/libarkts';
 import * as path from 'path';
-import { isAnnotation } from '../../common/arkts-utils';
-import { StructDecoratorNames, EntryParamNames, EntryWrapperNames, ARKUI_NAVIGATION_SOURCE_NAME, NavigationNames, ARKUI_NAV_DESTINATION_SOURCE_NAME } from '../../common/predefines';
+import { isAnnotation, removeRelativePathSuffix } from '../../common/arkts-utils';
+import {
+    ARKTS_SOURCE_EXTENSIONS,
+    StructDecoratorNames,
+    EntryParamNames,
+    EntryWrapperNames,
+    ARKUI_NAVIGATION_SOURCE_NAME,
+    NavigationNames,
+    ARKUI_NAV_DESTINATION_SOURCE_NAME,
+} from '../../common/predefines';
 
 export function isEntryWrapperClass(node: arkts.AstNode): node is arkts.ClassDeclaration {
     if (!arkts.isClassDeclaration(node)) return false;
@@ -48,13 +56,11 @@ export function getEntryRouteParam(node: arkts.ClassDefinition): arkts.ClassProp
 }
 
 /**
- * Computes and formats a relative path by removing `.ets` extension and normalizing path separators to `/`.
+ * Computes and formats a relative path by removing the ArkTS source extension and normalizing path separators to `/`.
  */
 export function getRelativePagePath(from: string, to: string): string {
-    return path
-        .relative(from, to)
-        .replace(/\\/g, '/')
-        .replace(/\.ets$/, '');
+    const relativePath = path.relative(from, to).replace(/\\/g, '/');
+    return removeRelativePathSuffix(relativePath, ARKTS_SOURCE_EXTENSIONS);
 }
 
 /**

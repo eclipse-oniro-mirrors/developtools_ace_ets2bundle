@@ -29,6 +29,7 @@ import {
     APIComparison,
     APIVersions,
     ARKTS_FILE_EXTENSION_LIST,
+    ARKTS_SOURCE_EXTENSIONS,
     ETSGLOBAL,
 } from './predefines';
 import {
@@ -502,7 +503,13 @@ export function getMainPages(projectConfig?: ProjectConfig): string[] {
         if (!mainPages.src || !Array.isArray(mainPages.src)) {
             return [];
         }
-        return mainPages.src.map((page) => path.resolve(moduleRootPath, APPLICATION_MAIN_ETS_PATH, `${page}.ets`));
+        const pagePaths: string[] = [];
+        for (const page of mainPages.src) {
+            for (const extension of ARKTS_SOURCE_EXTENSIONS) {
+                pagePaths.push(path.resolve(moduleRootPath, APPLICATION_MAIN_ETS_PATH, `${page}${extension}`));
+            }
+        }
+        return pagePaths;
     } else {
         return [];
     }

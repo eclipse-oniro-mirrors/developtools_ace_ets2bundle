@@ -21,6 +21,7 @@ import {
     filterDefined,
     isDecoratorAnnotation,
     removeAnnotationByName,
+    removeRelativePathSuffix,
     forEachArgWithParam,
     annotation,
     collect,
@@ -66,6 +67,7 @@ import { factory as TypeFactory } from '../type-translators/factory';
 import { factory as UIFactory } from '../ui-factory';
 import {
     AnimationNames,
+    ARKTS_SOURCE_EXTENSIONS,
     ARKUI_BUILDER_SOURCE_NAME,
     DecoratorNames,
     InnerComponentNames,
@@ -834,8 +836,10 @@ export class factory {
         const projectConfig = MetaDataCollector.getInstance().projectConfig;
         const fileAbsName = MetaDataCollector.getInstance().fileAbsName;
         const moduleName = projectConfig?.moduleName ?? '';
-        const filePath = path.relative(projectConfig?.projectRootPath ?? '', fileAbsName ?? '').replace(/\.ets$/, '');
-        const pagePath = projectConfig?.moduleType === ModuleType.HAR ? '' : filePath;
+        const filePath = path.relative(projectConfig?.projectRootPath ?? '', fileAbsName ?? '');
+        const pagePath = projectConfig?.moduleType === ModuleType.HAR
+            ? ''
+            : removeRelativePathSuffix(filePath, ARKTS_SOURCE_EXTENSIONS);
         const properties: arkts.Property[] = [
             arkts.factory.createProperty(
                 arkts.Es2pandaPropertyKind.PROPERTY_KIND_INIT,
