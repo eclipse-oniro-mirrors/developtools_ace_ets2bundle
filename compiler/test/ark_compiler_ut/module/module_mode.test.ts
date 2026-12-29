@@ -126,6 +126,28 @@ function checkGenerateEs2AbcCmdExpect(cmdArgs: Array<object>, compatibleSdkVersi
   expect(cmdArgs[6].indexOf(compatibleSdkVersion) > 0).to.be.true;
 }
 
+const deduplicatedHarInfo = { deduplicateHarList: ['har', '@scope/another-har'], moduleName: 'entry' };
+
+function readHarDeduplicationContext(rollup: RollUpPluginMock, compileShared: boolean, options: object) {
+  rollup.build();
+  Object.assign(rollup.share.projectConfig, {
+    compileShared,
+    moduleName: compileShared ? 'sharedLibrary' : 'entry',
+    useNormalizedOHMUrl: true,
+    byteCodeHarInfo: { bytecodeLibrary: { abcPath: path.join(PROJECT_ROOT, 'bytecodeLibrary', 'modules.abc') } },
+    deduplicatedHarInfo,
+    ...options
+  });
+  const moduleMode = new ModuleMode(rollup);
+  moduleMode.generateEs2AbcCmd();
+  const contextIndex = moduleMode.cmdArgs.indexOf('--compile-context-info');
+  expect(contextIndex).to.be.at.least(0);
+  expect(moduleMode.cmdArgs[contextIndex + 1]).to.equal(`"${moduleMode.compileContextInfoPath}"`);
+  const context = JSON.parse(fs.readFileSync(moduleMode.compileContextInfoPath, 'utf8'));
+  expect(context).not.to.have.property('deduplicateHar');
+  return context;
+}
+
 mocha.describe('test module_mode file api', function () {
   mocha.before(function () {
     this.rollup = new RollUpPluginMock();
@@ -2606,6 +2628,32 @@ mocha.describe('test module_mode file api', function () {
     moduleMode.generateCompileContextInfoMock(this.rollup);
     expect(moduleMode.checkGenerateCompileContextInfo(this.rollup) === true).to.be.true;
     SourceMapGenerator.cleanSourceMapObject();
+  });
+
+  mocha.it('18-19: test generateCompileContext with HAR deduplication enabled for an HSP', function () {
+    const context = readHarDeduplicationContext(this.rollup, true, { deduplicateHar: true });
+    expect(context.deduplicatedHarInfo).to.deep.equal(deduplicatedHarInfo);
+  });
+
+  mocha.it('18-20: test generateCompileContext with HAR deduplication disabled for an HSP', function () {
+    const context = readHarDeduplicationContext(this.rollup, true, { deduplicateHar: false });
+    expect(context).not.to.have.property('deduplicatedHarInfo');
+  });
+
+  mocha.it('18-21: test generateCompileContext without the HAR deduplication flag for an HSP', function () {
+    const context = readHarDeduplicationContext(this.rollup, true, {});
+    expect(context).not.to.have.property('deduplicatedHarInfo');
+  });
+
+  mocha.it('18-22: test generateCompileContext with an empty HAR deduplication list for an HSP', function () {
+    const harInfo = { deduplicateHarList: [], moduleName: 'entry' };
+    const context = readHarDeduplicationContext(this.rollup, true, { deduplicateHar: true, deduplicatedHarInfo: harInfo });
+    expect(context.deduplicatedHarInfo).to.deep.equal(harInfo);
+  });
+
+  mocha.it('18-23: test generateCompileContext with HAR deduplication enabled for a HAP', function () {
+    const context = readHarDeduplicationContext(this.rollup, false, { deduplicateHar: true });
+    expect(context).not.to.have.property('deduplicatedHarInfo');
   });
 
   mocha.it('19-1: test the error message of removeCompilationCache', function () {
