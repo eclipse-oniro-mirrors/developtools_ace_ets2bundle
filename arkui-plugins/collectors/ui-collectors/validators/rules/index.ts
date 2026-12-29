@@ -60,6 +60,7 @@ export * from './check-require-decorator-regular';
 export * from './check-reusable-component-in-V2';
 export * from './check-reusableV2-decorator';
 export * from './check-reuse-attribute';
+export * from './check-scroll-container-size';
 export * from './check-specific-component-children';
 export * from './check-static-param-require';
 export * from './check-struct-attribute-no-type';
