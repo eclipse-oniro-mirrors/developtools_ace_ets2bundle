@@ -17,6 +17,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { getStaticDriverPath } = require('../../../../../test/sdk_paths');
 const {
   COMPILER_ROOT,
   StageFailure,
@@ -56,7 +57,7 @@ function toolchainReport(toolchain) {
   requireExecutable(toolchain.dynamicDisassembler, 'INTEROP_UI_DYNAMIC_ARK_DISASM');
   const openHarmonyRoot = path.join(toolchain.sdkRoot, 'default/openharmony');
   const sdkPackagePath = path.join(openHarmonyRoot, 'ets/oh-uni-package.json');
-  const driver = path.join(openHarmonyRoot, 'ets/static/build-tools/driver/build-system/dist/entry.js');
+  const driver = getStaticDriverPath(toolchain.sdkRoot);
   requireFile(sdkPackagePath, 'INTEROP_UI_SDK ets package');
   requireFile(driver, 'INTEROP_UI_SDK static driver');
   const nodeResult = runProcess(toolchain.node, ['--version']);
@@ -250,8 +251,7 @@ function verifyHvigorExit(result) {
 }
 
 function executeRepositoryStaticCompile(workspace, toolchain, paths, options = {}) {
-  const driver = path.join(toolchain.sdkRoot,
-    'default/openharmony/ets/static/build-tools/driver/build-system/dist/entry.js');
+  const driver = getStaticDriverPath(toolchain.sdkRoot);
   requireFile(driver, 'INTEROP_UI_SDK static driver');
   const result = runProcess(toolchain.node, [driver, paths.projectionPath], {
     cwd: workspace.root,

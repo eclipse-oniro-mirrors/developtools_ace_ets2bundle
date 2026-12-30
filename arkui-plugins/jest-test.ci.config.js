@@ -15,6 +15,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { getStaticSdkDirectory } = require('../test/sdk_paths');
 
 function findSingleSubdirectorySync(basePath) {
     const items = fs.readdirSync(basePath);
@@ -33,7 +34,7 @@ function findSingleSubdirectorySync(basePath) {
 
 const rootPath = path.resolve(__dirname, '../../../');
 const sdkPrefixPath = findSingleSubdirectorySync(path.resolve(rootPath, './prebuilts/ohos-sdk/linux/'))
-const sdkPath = path.join(sdkPrefixPath, 'ets', 'static');
+const sdkPath = getStaticSdkDirectory(sdkPrefixPath);
 const pandaSdkPath = path.resolve(sdkPath, './build-tools/ets2panda');
 const apiPath = path.resolve(sdkPath, './api');
 const kitPath = path.resolve(sdkPath, './kits');

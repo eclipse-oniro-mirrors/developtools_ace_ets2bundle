@@ -17,6 +17,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { getStaticDriverPath } = require('../../../../../test/sdk_paths');
 const {
   DIRECTION,
   StageFailure,
@@ -257,8 +258,7 @@ function prepareRepositoryProjection(workspace, project, generated) {
 }
 
 function executeRepositoryStaticCompile(workspace, toolchain, projection, options = {}) {
-  const driver = path.join(toolchain.sdkRoot,
-    'default/openharmony/ets/static/build-tools/driver/build-system/dist/entry.js');
+  const driver = getStaticDriverPath(toolchain.sdkRoot);
   requireFile(driver, 'INTEROP_UI_SDK static driver');
   const result = runProcess(toolchain.node, [driver, projection.projectionPath], {
     cwd: workspace.root,

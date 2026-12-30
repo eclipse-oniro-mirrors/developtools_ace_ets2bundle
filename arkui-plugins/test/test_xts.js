@@ -27,14 +27,6 @@ const colors = {
   dim: '\x1b[2m',
 };
 
-function changePathToAbsPath(p) {
-  return path.resolve(p);
-}
-
-function replaceWorkspace(p, workspace) {
-  return p.replace(/workspace/g, workspace);
-}
-
 function formatDuration(ms) {
   if (ms < 1000) return `${ms}ms`;
   if (ms < 60000) return `${(ms / 1000).toFixed(1)}s`;
@@ -43,15 +35,9 @@ function formatDuration(ms) {
   return `${minutes}m ${seconds}s`;
 }
 
-// Get workspace directory
-const currentDirectory = process.cwd();
-let workspace = currentDirectory;
-for (let i = 0; i < 4; i++) {
-  workspace = path.dirname(workspace);
-}
-
-// Entry point for compilation
-const entryJsPath = path.join(workspace, 'out/sdk/ohos-sdk/linux/ets/static/build-tools/driver/build-system/dist/entry.js');
+const { workspace, buildTools, parseSdkConfig } = require('./sdk_config');
+const entryJsPath = path.join(buildTools, 'driver/build-system/dist/entry.js');
+const libraryPath = path.join(buildTools, 'ets2panda/lib');
 
 // Paths
 const pythonScript = path.join(__dirname, 'test_xts.py');
@@ -123,33 +109,7 @@ for (const configFile of configFiles) {
   try {
     // Read and process the config
     const data = fs.readFileSync(configPath, 'utf8');
-    let jsonData = JSON.parse(data);
-
-    // Apply workspace replacement and absolute path transformations
-    if (jsonData.buildSdkPath) {
-      jsonData.buildSdkPath = replaceWorkspace(jsonData.buildSdkPath, workspace);
-    }
-    if (jsonData.plugins?.ui_syntax_plugin) {
-      jsonData.plugins.ui_syntax_plugin = replaceWorkspace(jsonData.plugins.ui_syntax_plugin, workspace);
-    }
-    if (jsonData.plugins?.ui_plugin) {
-      jsonData.plugins.ui_plugin = replaceWorkspace(jsonData.plugins.ui_plugin, workspace);
-    }
-    if (jsonData.plugins?.memo_plugin) {
-      jsonData.plugins.memo_plugin = replaceWorkspace(jsonData.plugins.memo_plugin, workspace);
-    }
-    if (jsonData.pandaSdkPath) {
-      jsonData.pandaSdkPath = replaceWorkspace(jsonData.pandaSdkPath, workspace);
-    }
-    if (jsonData.abcLinkerPath) {
-      jsonData.abcLinkerPath = replaceWorkspace(jsonData.abcLinkerPath, workspace);
-    }
-    if (jsonData.dependencyAnalyzerPath) {
-      jsonData.dependencyAnalyzerPath = replaceWorkspace(jsonData.dependencyAnalyzerPath, workspace);
-    }
-    if (jsonData.externalApiPaths) {
-      jsonData.externalApiPaths = jsonData.externalApiPaths.map((p) => replaceWorkspace(p, workspace));
-    }
+    const jsonData = parseSdkConfig(data);
 
     // Write processed config
     const processedConfigPath = configPath.replace('.json', '_processed.json');
@@ -160,7 +120,6 @@ for (const configFile of configFiles) {
       successCount++;
     } else {
       // Compile the app and capture output
-      const libraryPath = path.join(workspace, 'out/sdk/ohos-sdk/linux/ets/static/build-tools/ets2panda/lib');
       const compileEnv = { ...process.env, LD_LIBRARY_PATH: libraryPath };
 
       console.log(`${colors.dim}[${index}/${configFiles.length}]${colors.reset} Compiling: ${appName}...`);

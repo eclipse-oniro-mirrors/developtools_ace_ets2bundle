@@ -15,6 +15,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { parseSdkConfig } = require('../sdk_config');
 import * as m from './model';
 import {extractErrorWarningBlocks, LookingFor} from '../utils/parse-string';
 
@@ -22,16 +23,6 @@ function changePathToAbsPath(p) {
     return path.resolve(p);
 }
 
-function replaceWorkspace(p, workspace) {
-    return p.replace(/workspace/g, workspace);
-}
-
-// 获取当前目录
-const currentDirectory = process.cwd();
-let workspace = currentDirectory;
-for (let i = 0; i < 4; i++) {
-    workspace = path.dirname(workspace);
-}
 // JSON 文件路径
 const jsonFilePath = path.join(__dirname, '../demo/localtest/unit_config_template.json');
 const unitPath = path.join(__dirname, '../demo/localtest/entry/src/main/ets/unit');
@@ -48,23 +39,7 @@ const JEST_TIMEOUT_MS = 1000000;
 try {
     // 读取 JSON 文件内容
     const data = fs.readFileSync(jsonFilePath, 'utf8');
-    const jsonData = JSON.parse(data);
-
-    // 处理 baseUrl 字段
-    if (jsonData.buildSdkPath) {
-        jsonData.buildSdkPath = replaceWorkspace(jsonData.buildSdkPath, workspace);
-    }
-
-    // 处理 plugins 字段
-    if (jsonData.plugins.ui_syntax_plugin) {
-        jsonData.plugins.ui_syntax_plugin = replaceWorkspace(jsonData.plugins.ui_syntax_plugin, workspace);
-    }
-    if (jsonData.plugins.ui_plugin) {
-        jsonData.plugins.ui_plugin = replaceWorkspace(jsonData.plugins.ui_plugin, workspace);
-    }
-    if (jsonData.plugins.memo_plugin) {
-        jsonData.plugins.memo_plugin = replaceWorkspace(jsonData.plugins.memo_plugin, workspace);
-    }
+    const jsonData = parseSdkConfig(data);
 
     // moduleRootPath
     if (jsonData.moduleRootPath) {
@@ -91,30 +66,11 @@ try {
         jsonData.aceModuleJsonPath = changePathToAbsPath(jsonData.aceModuleJsonPath);
     }
 
-    // externalApiPaths
-    if (jsonData.externalApiPaths) {
-        jsonData.externalApiPaths = jsonData.externalApiPaths.map((p) => replaceWorkspace(p, workspace));
-    }
-
-    // externalApiPaths
+    // codeRootPath
     if (jsonData.codeRootPath) {
         jsonData.codeRootPath = changePathToAbsPath(jsonData.codeRootPath);
     }
 
-    // abcLinkerPath
-    if (jsonData.pandaSdkPath) {
-        jsonData.pandaSdkPath = replaceWorkspace(jsonData.pandaSdkPath, workspace);
-    }
-
-    // abcLinkerPath
-    if (jsonData.abcLinkerPath) {
-        jsonData.abcLinkerPath = replaceWorkspace(jsonData.abcLinkerPath, workspace);
-    }
-
-    // dependencyAnalyzerPath
-    if (jsonData.dependencyAnalyzerPath) {
-        jsonData.dependencyAnalyzerPath = replaceWorkspace(jsonData.dependencyAnalyzerPath, workspace);
-    }
     TEST_DATA = jsonData;
 }
 catch (error) {

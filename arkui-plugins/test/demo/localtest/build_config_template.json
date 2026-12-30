@@ -1,8 +1,8 @@
 {
   "plugins": {
-    "ui_syntax_plugin": "workspace/out/sdk/ohos-sdk/linux/ets/static/build-tools/ui-plugins/lib/ui-syntax-plugins/index",
-    "ui_plugin": "workspace/out/sdk/ohos-sdk/linux/ets/static/build-tools/ui-plugins/lib/ui-plugins/index",
-    "memo_plugin": "workspace/out/sdk/ohos-sdk/linux/ets/static/build-tools/ui-plugins/lib/memo-plugins/index"
+    "ui_syntax_plugin": "staticSdk/build-tools/ui-plugins/lib/ui-syntax-plugins/index",
+    "ui_plugin": "staticSdk/build-tools/ui-plugins/lib/ui-plugins/index",
+    "memo_plugin": "staticSdk/build-tools/ui-plugins/lib/memo-plugins/index"
   },
   "compileFiles": [
     "./demo/localtest/entry/src/main/ets/pages/new.ets"
@@ -23,7 +23,10 @@
   "useNormalizedOHMUrl": true,
   "buildType": "build",
   "packageName": "entry",
-  "buildSdkPath": "workspace/out/sdk/ohos-sdk/linux/ets/static/",
+  "buildSdkPath": "staticSdk/",
+  "interopApiPaths": [
+    "interopSdk/"
+  ],
   "sourceRoots": [
     "./"
   ],
@@ -36,9 +39,9 @@
   "allowEmptyBundleName": false,
   "declgenV2OutPath": "",
   "externalApiPaths": [
-    "workspace/out/sdk/ohos-sdk/linux/ets/static/build-tools/ets-loader/runtimeapi/api",
-    "workspace/out/sdk/ohos-sdk/linux/ets/static/build-tools/ets-loader/runtimeapi/kits",
-    "workspace/out/sdk/ohos-sdk/linux/ets/static/build-tools/ets-loader/runtimeapi/arkts"
+    "staticSdk/build-tools/ets-loader/runtimeapi/api",
+    "staticSdk/build-tools/ets-loader/runtimeapi/kits",
+    "staticSdk/build-tools/ets-loader/runtimeapi/arkts"
   ],
   "deviceTypes": [
     "phone"
@@ -59,9 +62,9 @@
   },
   "dependencyModuleList": [],
   "isBuildConfigModified": false,
-  "pandaSdkPath": "workspace/out/sdk/ohos-sdk/linux/ets/static/build-tools/ets2panda",
-  "abcLinkerPath": "workspace/out/sdk/ohos-sdk/linux/ets/static/build-tools/ets2panda/bin/ark_link",
-  "dependencyAnalyzerPath": "workspace/out/sdk/ohos-sdk/linux/ets/static/build-tools/ets2panda/bin/dependency_analyzer",
+  "pandaSdkPath": "staticSdk/build-tools/ets2panda",
+  "abcLinkerPath": "staticSdk/build-tools/ets2panda/bin/ark_link",
+  "dependencyAnalyzerPath": "staticSdk/build-tools/ets2panda/bin/dependency_analyzer",
   "aliasConfig": {},
   "sdkAliasMap": {},
   "interopSDKPaths": {},

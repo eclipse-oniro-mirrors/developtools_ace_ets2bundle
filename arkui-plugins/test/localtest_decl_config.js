@@ -16,32 +16,14 @@
 const fs = require('fs');
 const path = require('path');
 
-const currentDirectory = process.cwd();
-let workSpace = currentDirectory;
-for (let i = 0; i < 4; i++) {
-  workSpace = path.dirname(workSpace);
-}
+const { parseSdkConfig } = require('./sdk_config');
 
 const jsonFilePath = path.join(__dirname, 'demo/localtest/build_decl_config_template.json');
 const outJsonFilePath = path.join(__dirname, 'demo/localtest/build_decl_config.json');
 
 try {
   const data = fs.readFileSync(jsonFilePath, 'utf8');
-  const jsonData = JSON.parse(data);
-
-  if (jsonData.buildSdkPath) {
-      jsonData.buildSdkPath = jsonData.buildSdkPath.replace(/workspace/g, workSpace);
-  }
-
-  if (jsonData.plugins.interop_plugin) {
-    jsonData.plugins.interop_plugin = jsonData.plugins.interop_plugin.replace(/workspace/g, workSpace);
-  }
-
-  if (jsonData.declgenV1OutPath) {
-    jsonData.declgenV1OutPath = jsonData.declgenV1OutPath.replace(/workspace/g, workSpace);
-  }
-
-
+  const jsonData = parseSdkConfig(data);
   fs.writeFileSync(outJsonFilePath, JSON.stringify(jsonData, null, 2), 'utf8');
 } catch (error) {
   console.error('writeFile error:', error);

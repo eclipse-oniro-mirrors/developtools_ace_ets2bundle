@@ -15,8 +15,7 @@
 
 const path = require('path');
 
-const rootPath = path.resolve(__dirname, '../../../');
-const sdkPath = path.resolve(rootPath, './out/sdk/ohos-sdk/linux/ets/static');
+const { staticSdk: sdkPath } = require('./test/sdk_config');
 const pandaSdkPath = path.resolve(sdkPath, './build-tools/ets2panda');
 const apiPath = path.resolve(sdkPath, './api');
 const kitPath = path.resolve(sdkPath, './kits');
