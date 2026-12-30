@@ -24,6 +24,7 @@ import {
     checkConstructPrivateParameter,
     checkConstructParameter,
     checkSpecificComponentChildren,
+    checkScrollContainerSize,
     checkConstructParameterLiteral,
     checkConstructParameterLinkSourceData,
     checkVariableInitializationPassing,
@@ -106,6 +107,7 @@ function reportInStructCall(this: CallValidator, node: arkts.CallExpression, met
  */
 function reportInNonStructCall(this: CallValidator, node: arkts.CallExpression, metadata: CallInfo): void {
     checkSpecificComponentChildren.bind(this)(node);
+    checkScrollContainerSize.bind(this)(node);
     checkWrapBuilder.bind(this)(node);
     checkUIConsistent.bind(this)(node);
     checkAttributeNoInvoke.bind(this)(node);

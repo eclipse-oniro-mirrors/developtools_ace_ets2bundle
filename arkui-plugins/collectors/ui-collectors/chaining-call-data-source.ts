@@ -21,6 +21,7 @@ export class ChainingCallDataSource {
     rootCallInfo: CallRecordInfo | undefined;
     chainingCallInfos: CallInfo[] = [];
     chainingCalls: arkts.CallExpression[] = [];
+    isComplete: boolean = false;
     private static instance: ChainingCallDataSource;
 
     private constructor() {
@@ -54,6 +55,7 @@ export class ChainingCallDataSource {
     }
 
     reset(): void {
+        this.isComplete = false;
         this.rootCallInfo = undefined;
         this.chainingCallInfos = [];
         this.chainingCalls = [];

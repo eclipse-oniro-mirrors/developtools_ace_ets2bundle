@@ -196,7 +196,8 @@ function collectCallAndAllParentCalls(
         currParent = currParent.parent;
     }
     const { call: lastCall, callRecord: lastCallRecord } = this.lastCallInfo ?? { call, callRecord };
-    // validate collected calls
+    // Attribute calls can also be validated while the chain is still being collected.
+    this.chainingCallData.isComplete = true;
     ValidatorBuilder.build(CallValidator).checkIsViolated(lastCall, lastCallRecord.toRecord());
     NodeCacheFactory.getInstance().getCache(NodeCacheNames.UI).collect(lastCall, lastCallRecord.toJSON());
     this.chainingCallData.reset();
