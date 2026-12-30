@@ -224,7 +224,7 @@ mocha.describe('test interop_manager file api', function () {
   });
 
   mocha.it('1-10: test source code file from hybrid module', function() {
-    const filePath = '/MyApplication16/hybrid/build/default/intermediates/declgen/default/declgenV1/file1';
+    const filePath = '/MyApplication16/hybrid/build/default/intermediates/declgen/default/declgenV1/file1.d.ets';
     const result = FileManager.getInstance().getLanguageVersionByFilePath(filePath);
     expect(result?.languageVersion).to.equal(ARKTS_1_2);
     expect(result?.pkgName).to.equal('hybrid');
